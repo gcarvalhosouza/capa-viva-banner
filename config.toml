@@ -1,0 +1,23 @@
+rodape = "Capa gerada automaticamente | metricas atualizadas a cada 6 h"
+
+[perfil]
+nome = "Guilherme"
+titulo = "Engenharia de Dados | Automacao e Analise Exploratoria"
+localizacao = "Brasil"
+linkedin_slug = ""
+
+[imagem]
+largura = 1584
+altura = 396
+fonte = ""
+fonte_regular = ""
+
+[cores]
+fundo_inicio = "#0B1020"
+fundo_fim = "#17203A"
+acento = "#5EEAD4"
+acento_secundario = "#818CF8"
+texto = "#F8FAFC"
+texto_suave = "#94A3B8"
+positivo = "#4ADE80"
+negativo = "#FB7185"

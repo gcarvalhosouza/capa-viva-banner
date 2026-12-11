@@ -1,0 +1,36 @@
+{
+  "metricas": [
+    {
+      "chave": "linhas_analisadas",
+      "rotulo": "linhas de dados analisadas",
+      "valor": 1285000,
+      "formato": "compacto",
+      "sparkline": true,
+      "dias_tendencia": 7
+    },
+    {
+      "chave": "datasets_tratados",
+      "rotulo": "datasets tratados",
+      "valor": 86,
+      "formato": "inteiro",
+      "sparkline": true,
+      "dias_tendencia": 7
+    },
+    {
+      "chave": "obras_acompanhadas",
+      "rotulo": "obras acompanhadas",
+      "valor": 34,
+      "formato": "inteiro",
+      "sparkline": true,
+      "dias_tendencia": 7
+    },
+    {
+      "chave": "projetos_desenvolvidos",
+      "rotulo": "projetos desenvolvidos",
+      "valor": 21,
+      "formato": "inteiro",
+      "sparkline": true,
+      "dias_tendencia": 7
+    }
+  ]
+}

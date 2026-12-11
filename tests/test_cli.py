@@ -1,0 +1,49 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from capa_viva.cli import main
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_metrics_set_and_add(tmp_path: Path) -> None:
+    metrics_file = tmp_path / "metricas.json"
+    history_file = tmp_path / "historico.json"
+
+    assert (
+        main(["--metrics-file", str(metrics_file), "--history-file", str(history_file), "metrics", "init"])
+        == 0
+    )
+    assert main(["--metrics-file", str(metrics_file), "metrics", "set", "datasets_tratados", "10"]) == 0
+    assert main(["--metrics-file", str(metrics_file), "metrics", "add", "datasets_tratados", "5"]) == 0
+
+    from capa_viva.metrics import load_metrics
+
+    metrics = {metric.chave: metric.valor for metric in load_metrics(metrics_file)}
+    assert metrics["datasets_tratados"] == 15
+
+
+def test_generate_writes_banner_and_history(tmp_path: Path) -> None:
+    metrics_file = tmp_path / "metricas.json"
+    history_file = tmp_path / "historico.json"
+    output = tmp_path / "banner.png"
+
+    main(["--config", str(ROOT / "config.toml"), "--metrics-file", str(metrics_file), "metrics", "init"])
+    exit_code = main(
+        [
+            "--config",
+            str(ROOT / "config.toml"),
+            "--metrics-file",
+            str(metrics_file),
+            "--history-file",
+            str(history_file),
+            "generate",
+            "--output",
+            str(output),
+        ]
+    )
+
+    assert exit_code == 0
+    assert output.exists()
+    assert history_file.exists()
