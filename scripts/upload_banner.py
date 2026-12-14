@@ -12,6 +12,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
@@ -243,30 +244,95 @@ def _js_click_change_photo(page: Page) -> str | None:
     return str(result) if isinstance(result, str) else None
 
 
-def _enter_upload_modal(page: Page, timeout: int) -> bool:
+def _js_click_upload_button(page: Page) -> str | None:
+    result = page.evaluate(
+        """() => {
+            const items = Array.from(document.querySelectorAll('button'));
+            const re = /(carregar foto|upload single photo|upload photo|enviar foto|selecionar foto)/i;
+            const target = items.find(
+                (el) => re.test((el.innerText || '').trim()) && el.offsetParent !== null
+            );
+            if (!target) return null;
+            const text = (target.innerText || '').trim();
+            target.click();
+            return text;
+        }"""
+    )
+    return str(result) if isinstance(result, str) else None
+
+
+def _click_and_attach_file(
+    page: Page, banner: Path, click_action: Callable[[], str | None]
+) -> tuple[str | None, bool]:
+    clicked: str | None = None
+    try:
+        with page.expect_file_chooser(timeout=4000) as chooser_info:
+            clicked = click_action()
+        if clicked is None:
+            return None, False
+        chooser_info.value.set_files(str(banner))
+        page.wait_for_timeout(3000)
+        return clicked, True
+    except PlaywrightTimeoutError:
+        return clicked, False
+
+
+def _set_files_from_inputs(page: Page, banner: Path) -> bool:
+    file_inputs = page.locator('input[type="file"]')
+    total = file_inputs.count()
+    if total == 0:
+        return False
+    try:
+        file_inputs.last.set_input_files(str(banner))
+        page.wait_for_timeout(3000)
+        return True
+    except PlaywrightError as error:
+        print(f"  falha ao definir arquivo no input: {error}", flush=True)
+        return False
+
+
+def _select_banner_file(page: Page, banner: Path, timeout: int) -> tuple[bool, bool]:
     print("  aguardando menu de capa...", flush=True)
     page.wait_for_timeout(1500)
     menu_items = page.locator('[role="menu"] [role="menuitem"]')
     if menu_items.count() > 0:
         print(f"  menu de capa com {menu_items.count()} itens", flush=True)
-        clicked_text = _js_click_cover_menu_item(page)
-        if clicked_text is None:
-            return False
-        print(f"  item clicado: {clicked_text}", flush=True)
-        with contextlib.suppress(PlaywrightTimeoutError):
-            page.wait_for_load_state("domcontentloaded", timeout=15000)
-        page.wait_for_timeout(2000)
-
-    change_text = _js_click_change_photo(page)
-    if change_text is not None:
-        print(f"  botao clicado: {change_text}", flush=True)
-        with contextlib.suppress(PlaywrightTimeoutError):
-            page.wait_for_load_state("domcontentloaded", timeout=15000)
+        clicked, uploaded = _click_and_attach_file(page, banner, lambda: _js_click_cover_menu_item(page))
+        if clicked is None:
+            return False, False
+        print(f"  item clicado: {clicked}", flush=True)
+        if uploaded:
+            print("  arquivo selecionado direto pelo menu", flush=True)
+            return True, True
         page.wait_for_timeout(1500)
+
+    page.wait_for_timeout(1000)
+    if _set_files_from_inputs(page, banner):
+        print("  arquivo definido via input file", flush=True)
+        return True, True
+
+    clicked, uploaded = _click_and_attach_file(page, banner, lambda: _js_click_change_photo(page))
+    if clicked is not None:
+        print(f"  botao clicado: {clicked}", flush=True)
+        if uploaded:
+            print("  arquivo selecionado via alterar foto", flush=True)
+            return True, True
+        page.wait_for_timeout(1500)
+
+    clicked, uploaded = _click_and_attach_file(page, banner, lambda: _js_click_upload_button(page))
+    if clicked is not None:
+        print(f"  botao clicado: {clicked}", flush=True)
+        if uploaded:
+            print("  arquivo selecionado via botao de upload", flush=True)
+            return True, True
+
+    if _set_files_from_inputs(page, banner):
+        print("  arquivo definido via input file (fallback)", flush=True)
+        return True, True
 
     upload_buttons = page.locator("button").filter(has_text=UPLOAD_BUTTON_PATTERN)
     print(f"  botoes de upload encontrados: {upload_buttons.count()}", flush=True)
-    return True
+    return True, False
 
 
 def _upload_file(page: Page, banner: Path, timeout: int) -> bool:
