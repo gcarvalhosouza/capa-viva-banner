@@ -354,11 +354,22 @@ def _open_session(
             channel=channel,
             args=launch_args,
         )
-        context = browser.new_context(
-            storage_state=cast(Any, state),
-            viewport={"width": 1440, "height": 900},
-            locale="pt-BR",
-        )
+        storage = {"cookies": state["cookies"], "origins": state["origins"]}
+        context_meta = state.get("context")
+        context_kwargs: dict[str, Any] = {
+            "storage_state": cast(Any, storage),
+            "viewport": {"width": 1440, "height": 900},
+        }
+        if isinstance(context_meta, dict):
+            if isinstance(context_meta.get("user_agent"), str):
+                context_kwargs["user_agent"] = context_meta["user_agent"]
+            if isinstance(context_meta.get("locale"), str):
+                context_kwargs["locale"] = context_meta["locale"]
+            if isinstance(context_meta.get("timezone_id"), str):
+                context_kwargs["timezone_id"] = context_meta["timezone_id"]
+        else:
+            context_kwargs["locale"] = "pt-BR"
+        context = browser.new_context(**context_kwargs)
         page = context.new_page()
         page.set_default_timeout(args.timeout)
         return page, context, browser

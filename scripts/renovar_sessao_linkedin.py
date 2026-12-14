@@ -59,18 +59,35 @@ def _is_authenticated(context: BrowserContext, page: Page) -> bool:
 
 
 def _verify_state(
-    playwright: Playwright, channel: str | None, state: dict[str, Any]
+    playwright: Playwright,
+    channel: str | None,
+    state: dict[str, Any],
+    context_meta: dict[str, str],
 ) -> dict[str, Any] | None:
     browser = playwright.chromium.launch(headless=True, channel=channel)
     try:
-        context = browser.new_context(storage_state=cast(Any, state), viewport={"width": 1440, "height": 900})
+        storage = {"cookies": state["cookies"], "origins": state["origins"]}
+        context_kwargs: dict[str, Any] = {
+            "storage_state": cast(Any, storage),
+            "viewport": {"width": 1440, "height": 900},
+        }
+        if context_meta.get("user_agent"):
+            context_kwargs["user_agent"] = context_meta["user_agent"]
+        if context_meta.get("locale"):
+            context_kwargs["locale"] = context_meta["locale"]
+        if context_meta.get("timezone_id"):
+            context_kwargs["timezone_id"] = context_meta["timezone_id"]
+        context = browser.new_context(**context_kwargs)
         page = context.new_page()
         page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=45000)
         page.wait_for_timeout(4000)
         if not _is_authenticated(context, page):
             return None
         updated = filter_linkedin_state(context.storage_state())
-        return updated if has_linkedin_session(updated) else None
+        if not has_linkedin_session(updated):
+            return None
+        updated["context"] = context_meta
+        return updated
     except PlaywrightError:
         return None
     finally:
@@ -114,9 +131,19 @@ def main(argv: list[str] | None = None) -> int:
                     page.wait_for_timeout(4000)
                     if _is_authenticated(context, page):
                         page.wait_for_timeout(4000)
+                        context_meta = {
+                            "user_agent": str(page.evaluate("navigator.userAgent")),
+                            "locale": str(page.evaluate("navigator.language") or "pt-BR"),
+                            "timezone_id": str(
+                                page.evaluate("Intl.DateTimeFormat().resolvedOptions().timeZone") or ""
+                            ),
+                        }
                         state = filter_linkedin_state(context.storage_state())
+                        state["context"] = {key: value for key, value in context_meta.items() if value}
                         verified = (
-                            _verify_state(playwright, channel, state) if has_linkedin_session(state) else None
+                            _verify_state(playwright, channel, state, state["context"])
+                            if has_linkedin_session(state)
+                            else None
                         )
                         if verified is not None:
                             args.output.parent.mkdir(parents=True, exist_ok=True)

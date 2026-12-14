@@ -58,3 +58,23 @@ def test_example_export_does_not_include_other_domains() -> None:
     state = filter_linkedin_state(RAW_STATE)
     serialized = json.dumps(state)
     assert "google" not in serialized
+
+
+def test_context_metadata_survives_base64_roundtrip() -> None:
+    payload = {
+        **RAW_STATE,
+        "context": {
+            "user_agent": "Mozilla/5.0 Chrome/158",
+            "locale": "pt-BR",
+            "timezone_id": "America/Sao_Paulo",
+            "ignored": "valor",
+        },
+    }
+    state = filter_linkedin_state(payload)
+    assert state["context"] == {
+        "user_agent": "Mozilla/5.0 Chrome/158",
+        "locale": "pt-BR",
+        "timezone_id": "America/Sao_Paulo",
+    }
+    decoded = decode_state_base64(encode_state_base64(state))
+    assert decoded == state

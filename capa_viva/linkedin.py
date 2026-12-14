@@ -16,8 +16,20 @@ def _is_linkedin_domain(domain: object) -> bool:
     return normalized == LINKEDIN_DOMAIN or normalized.endswith(f".{LINKEDIN_DOMAIN}")
 
 
+def _clean_context(payload: dict[str, Any]) -> dict[str, str]:
+    raw = payload.get("context")
+    if not isinstance(raw, dict):
+        return {}
+    context: dict[str, str] = {}
+    for key in ("user_agent", "locale", "timezone_id"):
+        value = raw.get(key)
+        if isinstance(value, str) and value.strip():
+            context[key] = value.strip()
+    return context
+
+
 def filter_linkedin_state(payload: Any) -> dict[str, Any]:
-    """Mantem apenas cookies e origens do dominio linkedin.com."""
+    """Mantem apenas cookies, origens e contexto do dominio linkedin.com."""
     if not isinstance(payload, dict):
         raise ValueError("storage_state invalido: esperado um objeto JSON")
     cookies_raw = payload.get("cookies", [])
@@ -48,7 +60,11 @@ def filter_linkedin_state(payload: Any) -> dict[str, Any]:
                 }
             )
 
-    return {"cookies": cookies, "origins": origins}
+    state: dict[str, Any] = {"cookies": cookies, "origins": origins}
+    context = _clean_context(payload)
+    if context:
+        state["context"] = context
+    return state
 
 
 def has_linkedin_session(payload: Any) -> bool:
