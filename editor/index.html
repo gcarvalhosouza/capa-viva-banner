@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Editor Capa Viva</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #070b16;
+        --panel: #101827;
+        --panel-2: #0c1322;
+        --border: rgba(148, 163, 184, 0.18);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #5eead4;
+        --accent-2: #818cf8;
+        --danger: #fb7185;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at 85% -10%, #1b2550, var(--bg) 45%);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 14px;
+      }
+      button, input, select { font: inherit; }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 16px 24px;
+        background: rgba(7, 11, 22, 0.88);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border);
+      }
+      .topbar h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+      .topbar .sub { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+      .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+      .btn {
+        border: 1px solid var(--border);
+        background: #182235;
+        color: var(--text);
+        border-radius: 10px;
+        padding: 9px 14px;
+        cursor: pointer;
+        transition: transform 0.12s ease, filter 0.12s ease, border-color 0.12s ease;
+      }
+      .btn:hover { filter: brightness(1.12); border-color: rgba(94, 234, 212, 0.5); }
+      .btn:active { transform: translateY(1px); }
+      .btn:disabled { opacity: 0.55; cursor: wait; }
+      .btn.primary {
+        background: linear-gradient(135deg, #0f766e, #2563eb);
+        border-color: rgba(94, 234, 212, 0.5);
+        font-weight: 700;
+      }
+      .btn.ghost { background: transparent; }
+      .btn.danger { color: var(--danger); border-color: rgba(251, 113, 133, 0.35); background: rgba(251, 113, 133, 0.08); }
+      .btn.small { padding: 5px 9px; border-radius: 8px; font-size: 12px; }
+      .status {
+        margin: 14px 24px 0;
+        padding: 11px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(24, 34, 53, 0.8);
+        color: #cbd5e1;
+        display: none;
+      }
+      .status.visible { display: block; }
+      .status.ok { border-color: rgba(74, 222, 128, 0.45); color: #bbf7d0; background: rgba(22, 101, 52, 0.18); }
+      .status.error { border-color: rgba(251, 113, 133, 0.5); color: #fecdd3; background: rgba(159, 18, 57, 0.2); }
+      .status.info { border-color: rgba(129, 140, 248, 0.5); color: #c7d2fe; background: rgba(49, 46, 129, 0.25); }
+      .status a { color: var(--accent); }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr);
+        gap: 22px;
+        padding: 22px 24px 60px;
+        max-width: 1680px;
+        margin: 0 auto;
+      }
+      @media (max-width: 1050px) { main { grid-template-columns: 1fr; } }
+      .panel {
+        background: linear-gradient(180deg, rgba(16, 24, 39, 0.94), rgba(12, 19, 34, 0.94));
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 18px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+      }
+      .panel h2 { margin: 0 0 14px; font-size: 15px; color: #e2e8f0; }
+      .panel .hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 8px 0 0; }
+      .grid { display: grid; gap: 12px; }
+      .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      @media (max-width: 700px) { .grid.two, .grid.three { grid-template-columns: 1fr; } }
+      .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+      .field label { color: var(--muted); font-size: 12px; }
+      input[type="text"], input[type="number"], select {
+        width: 100%;
+        background: #0a1120;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 8px 10px;
+        outline: none;
+      }
+      input[type="text"]:focus, input[type="number"]:focus, select:focus { border-color: var(--accent); }
+      input[type="color"] {
+        width: 38px;
+        height: 34px;
+        padding: 2px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #0a1120;
+        cursor: pointer;
+      }
+      input[type="range"] { width: 100%; accent-color: var(--accent); }
+      .color-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      @media (max-width: 620px) { .color-grid { grid-template-columns: 1fr; } }
+      .color-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #0b1221;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 7px 9px;
+      }
+      .color-row label { flex: 1; color: #cbd5e1; font-size: 12px; }
+      .color-row input[type="text"] { width: 86px; text-align: center; font-family: ui-monospace, monospace; font-size: 12px; }
+      .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      .preset {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: #0b1221;
+        border: 1px solid var(--border);
+        color: #dbeafe;
+        border-radius: 999px;
+        padding: 6px 11px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .preset:hover { border-color: var(--accent); }
+      .preset .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); }
+      .bg-preview {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .bg-thumb {
+        width: 210px;
+        height: 56px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        object-fit: cover;
+        background: linear-gradient(135deg, #0b1020, #17203a);
+      }
+      .bg-meta { flex: 1; min-width: 180px; }
+      .bg-path { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent); word-break: break-all; }
+      .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      .file-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; }
+      .file-btn input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+      .metric-card {
+        background: #0b1322;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 13px;
+        margin-bottom: 12px;
+      }
+      .metric-card.hidden-card { opacity: 0.65; border-style: dashed; }
+      .metric-head { display: flex; align-items: center; gap: 8px; margin-bottom: 11px; flex-wrap: wrap; }
+      .metric-head strong { font-size: 13px; }
+      .badge {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        background: rgba(94, 234, 212, 0.12);
+        color: var(--accent);
+        border: 1px solid rgba(94, 234, 212, 0.3);
+        border-radius: 999px;
+        padding: 2px 7px;
+      }
+      .badge.muted { color: var(--muted); border-color: var(--border); background: rgba(148,163,184,0.08); }
+      .spacer { flex: 1; }
+      .inline-check { display: flex; align-items: center; gap: 7px; color: #cbd5e1; font-size: 12px; cursor: pointer; }
+      .inline-check input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; }
+      .warn {
+        color: #fde68a;
+        background: rgba(146, 64, 14, 0.25);
+        border: 1px solid rgba(251, 191, 36, 0.35);
+        border-radius: 9px;
+        padding: 8px 11px;
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+      .preview-col { min-width: 0; }
+      .preview-card {
+        position: sticky;
+        top: 92px;
+        background: linear-gradient(180deg, rgba(16, 24, 39, 0.96), rgba(10, 16, 30, 0.96));
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      }
+      .preview-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+      .preview-head h2 { margin: 0; font-size: 15px; }
+      #preview-status { color: var(--muted); font-size: 12px; }
+      #preview-img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1584 / 396;
+        object-fit: contain;
+        background: #0b1020;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+      .preview-hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 12px; }
+      code { color: var(--accent); font-family: ui-monospace, monospace; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>Editor Capa Viva</h1>
+        <p class="sub">Ajuste visual, indicadores e background sem editar código. A prévia usa o mesmo motor do banner.</p>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="btn-reload">Recarregar</button>
+        <button class="btn" id="btn-save">Salvar local</button>
+        <button class="btn primary" id="btn-publish">Publicar no GitHub</button>
+      </div>
+    </header>
+
+    <div class="status" id="status"></div>
+
+    <main>
+      <section class="controls">
+        <section class="panel">
+          <h2>Perfil e rodapé</h2>
+          <div class="grid two">
+            <div class="field">
+              <label for="p-nome">Nome</label>
+              <input type="text" id="p-nome" />
+            </div>
+            <div class="field">
+              <label for="p-local">Localização</label>
+              <input type="text" id="p-local" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1">
+              <label for="p-titulo">Título / descrição</label>
+              <input type="text" id="p-titulo" />
+            </div>
+            <div class="field">
+              <label for="p-slug">Slug do LinkedIn (opcional)</label>
+              <input type="text" id="p-slug" placeholder="seu-usuario" />
+            </div>
+            <div class="field">
+              <label for="p-rodape">Texto do rodapé</label>
+              <input type="text" id="p-rodape" />
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Cores e estilo</h2>
+          <div class="color-grid">
+            <div class="color-row"><label>Fundo início</label><input type="color" data-color="fundo_inicio" /><input type="text" data-hex="fundo_inicio" maxlength="7" /></div>
+            <div class="color-row"><label>Fundo fim</label><input type="color" data-color="fundo_fim" /><input type="text" data-hex="fundo_fim" maxlength="7" /></div>
+            <div class="color-row"><label>Acento principal</label><input type="color" data-color="acento" /><input type="text" data-hex="acento" maxlength="7" /></div>
+            <div class="color-row"><label>Acento secundário</label><input type="color" data-color="acento_secundario" /><input type="text" data-hex="acento_secundario" maxlength="7" /></div>
+            <div class="color-row"><label>Texto</label><input type="color" data-color="texto" /><input type="text" data-hex="texto" maxlength="7" /></div>
+            <div class="color-row"><label>Texto suave</label><input type="color" data-color="texto_suave" /><input type="text" data-hex="texto_suave" maxlength="7" /></div>
+            <div class="color-row"><label>Variação positiva</label><input type="color" data-color="positivo" /><input type="text" data-hex="positivo" maxlength="7" /></div>
+            <div class="color-row"><label>Variação negativa</label><input type="color" data-color="negativo" /><input type="text" data-hex="negativo" maxlength="7" /></div>
+          </div>
+          <div class="presets" id="presets"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Background do banner</h2>
+          <div class="bg-preview">
+            <img id="bg-thumb" class="bg-thumb" alt="Prévia do background" />
+            <div class="bg-meta">
+              <div class="bg-path" id="bg-path">Gradiente (sem imagem)</div>
+              <div class="field" style="margin-top: 10px">
+                <label for="bg-opacity">Opacidade do background: <span id="bg-opacity-value">35%</span></label>
+                <input type="range" id="bg-opacity" min="0" max="100" step="1" />
+              </div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn small" id="btn-bg-default">Usar background padrão</button>
+            <button class="btn small danger" id="btn-bg-remove">Remover background</button>
+            <label class="btn small file-btn">
+              Enviar imagem de fundo
+              <input type="file" id="bg-upload" accept="image/png,image/jpeg,image/webp" />
+            </label>
+          </div>
+          <p class="hint">O background padrão fica em <code>assets/fundo-padrao.png</code>. Imagens enviadas são salvas em <code>assets/fundo.png</code> e recortadas automaticamente no formato do banner. A opacidade controla a mistura com o gradiente para manter os textos legíveis.</p>
+        </section>
+
+        <section class="panel">
+          <h2>Dimensões e fontes</h2>
+          <div class="grid three">
+            <div class="field">
+              <label for="i-largura">Largura (px)</label>
+              <input type="number" id="i-largura" min="320" max="3000" />
+            </div>
+            <div class="field">
+              <label for="i-altura">Altura (px)</label>
+              <input type="number" id="i-altura" min="120" max="1200" />
+            </div>
+            <div class="field">
+              <label for="i-fonte">Fonte bold (.ttf)</label>
+              <input type="text" id="i-fonte" placeholder="vazio = fonte do sistema" />
+            </div>
+            <div class="field">
+              <label for="i-fonte-regular">Fonte regular (.ttf)</label>
+              <input type="text" id="i-fonte-regular" placeholder="vazio = fonte do sistema" />
+            </div>
+          </div>
+          <p class="hint">O padrão do LinkedIn é 1584 × 396. Para usar fonte personalizada no GitHub, coloque o arquivo <code>.ttf</code> no repositório e informe o caminho relativo.</p>
+        </section>
+
+        <section class="panel">
+          <h2>Indicadores numéricos e gráficos</h2>
+          <div id="metrics-warning" class="warn" hidden></div>
+          <div id="metrics-list"></div>
+          <button class="btn small" id="btn-add-metric">+ Adicionar indicador</button>
+          <p class="hint">Até 4 indicadores aparecem no banner, na ordem desta lista. <code>sparkline</code> desenha o mini gráfico usando o histórico; marcar <code>meta</code> transforma o card em barra de progresso. O badge de variação usa <code>dias_tendencia</code>.</p>
+        </section>
+      </section>
+
+      <aside class="preview-col">
+        <div class="preview-card">
+          <div class="preview-head">
+            <h2>Prévia ao vivo</h2>
+            <span id="preview-status">Carregando…</span>
+          </div>
+          <img id="preview-img" alt="Prévia do banner" />
+          <p class="preview-hint">“Salvar local” grava <code>config.toml</code> e <code>data/metricas.json</code>. “Publicar no GitHub” faz commit, push e dispara o workflow que gera o banner e envia ao LinkedIn.</p>
+        </div>
+      </aside>
+    </main>
+
+    <script>
+      const COLOR_PRESETS = {
+        padrao: {
+          label: "Padrão",
+          colors: { fundo_inicio: "#0B1020", fundo_fim: "#17203A", acento: "#5EEAD4", acento_secundario: "#818CF8", texto: "#F8FAFC", texto_suave: "#94A3B8", positivo: "#4ADE80", negativo: "#FB7185" }
+        },
+        aurora: {
+          label: "Aurora",
+          colors: { fundo_inicio: "#071A1A", fundo_fim: "#123B3A", acento: "#5EEAD4", acento_secundario: "#A78BFA", texto: "#F0FDFA", texto_suave: "#99F6E4", positivo: "#86EFAC", negativo: "#FDA4AF" }
+        },
+        oceano: {
+          label: "Oceano",
+          colors: { fundo_inicio: "#061826", fundo_fim: "#0B3A5B", acento: "#38BDF8", acento_secundario: "#60A5FA", texto: "#F0F9FF", texto_suave: "#93C5FD", positivo: "#34D399", negativo: "#FB7185" }
+        },
+        sunset: {
+          label: "Sunset",
+          colors: { fundo_inicio: "#1F0A1E", fundo_fim: "#4A1D3F", acento: "#FB923C", acento_secundario: "#F472B6", texto: "#FFF7ED", texto_suave: "#FDBA74", positivo: "#4ADE80", negativo: "#FB7185" }
+        },
+        grafite: {
+          label: "Grafite",
+          colors: { fundo_inicio: "#0A0A0B", fundo_fim: "#1F2937", acento: "#FBBF24", acento_secundario: "#94A3B8", texto: "#F8FAFC", texto_suave: "#9CA3AF", positivo: "#4ADE80", negativo: "#FB7185" }
+        },
+        papel: {
+          label: "Papel",
+          colors: { fundo_inicio: "#F8FAFC", fundo_fim: "#E2E8F0", acento: "#0F766E", acento_secundario: "#4338CA", texto: "#0F172A", texto_suave: "#475569", positivo: "#15803D", negativo: "#BE123C" }
+        }
+      };
+
+      let state = null;
+      let extras = { background_padrao: "assets/fundo-padrao.png", background_padrao_url: "/assets/fundo-padrao.png" };
+      let previewTimer = null;
+      let previewSeq = 0;
+      let busy = false;
+
+      const $ = (id) => document.getElementById(id);
+      const statusEl = $("status");
+
+      function showStatus(message, kind = "info", link = null) {
+        statusEl.className = "status visible " + kind;
+        statusEl.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = message;
+        statusEl.appendChild(span);
+        if (link) {
+          statusEl.appendChild(document.createTextNode(" "));
+          const anchor = document.createElement("a");
+          anchor.href = link;
+          anchor.target = "_blank";
+          anchor.rel = "noreferrer";
+          anchor.textContent = "Abrir Actions";
+          statusEl.appendChild(anchor);
+        }
+      }
+
+      function hideStatus() {
+        statusEl.className = "status";
+      }
+
+      function normalizeMetric(metric) {
+        return {
+          chave: String(metric.chave ?? ""),
+          rotulo: String(metric.rotulo ?? ""),
+          valor: Number(metric.valor ?? 0),
+          formato: metric.formato || "inteiro",
+          ...(metric.cor ? { cor: metric.cor } : {}),
+          ...(metric.meta !== undefined && metric.meta !== null ? { meta: Number(metric.meta) } : {}),
+          sparkline: Boolean(metric.sparkline),
+          dias_tendencia: Number(metric.dias_tendencia ?? 7),
+          ...(Array.isArray(metric.tags) && metric.tags.length ? { tags: metric.tags } : {})
+        };
+      }
+
+      function collectState() {
+        return {
+          rodape: state.rodape,
+          perfil: { ...state.perfil },
+          imagem: {
+            ...state.imagem,
+            largura: Number(state.imagem.largura) || 1584,
+            altura: Number(state.imagem.altura) || 396,
+            fundo_opacidade: Number(state.imagem.fundo_opacidade)
+          },
+          cores: { ...state.cores },
+          metricas: state.metricas.map(normalizeMetric)
+        };
+      }
+
+      function updateColorInputs() {
+        document.querySelectorAll("[data-color]").forEach((input) => {
+          input.value = state.cores[input.dataset.color];
+        });
+        document.querySelectorAll("[data-hex]").forEach((input) => {
+          input.value = state.cores[input.dataset.hex];
+        });
+      }
+
+      function renderPresets() {
+        const container = $("presets");
+        container.innerHTML = "";
+        Object.entries(COLOR_PRESETS).forEach(([key, preset]) => {
+          const button = document.createElement("button");
+          button.className = "preset";
+          button.type = "button";
+          button.dataset.preset = key;
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          dot.style.background = `linear-gradient(135deg, ${preset.colors.fundo_inicio}, ${preset.colors.acento})`;
+          button.appendChild(dot);
+          button.appendChild(document.createTextNode(preset.label));
+          button.addEventListener("click", () => {
+            state.cores = { ...state.cores, ...preset.colors };
+            updateColorInputs();
+            schedulePreview();
+          });
+          container.appendChild(button);
+        });
+      }
+
+      function updateBackgroundUi() {
+        const path = state.imagem.fundo_imagem || "";
+        $("bg-path").textContent = path || "Gradiente (sem imagem)";
+        const opacity = Math.round(Number(state.imagem.fundo_opacidade ?? 0.35) * 100);
+        $("bg-opacity").value = opacity;
+        $("bg-opacity-value").textContent = opacity + "%";
+        const thumb = $("bg-thumb");
+        if (path) {
+          thumb.hidden = false;
+          thumb.src = "/" + path.replace(/^\/+/, "") + "?t=" + Date.now();
+        } else {
+          thumb.hidden = true;
+          thumb.removeAttribute("src");
+        }
+      }
+
+      function buildMetricCard(metric, index) {
+        const card = document.createElement("div");
+        card.className = "metric-card" + (index >= 4 ? " hidden-card" : "");
+
+        const head = document.createElement("div");
+        head.className = "metric-head";
+        const title = document.createElement("strong");
+        title.textContent = `Indicador ${index + 1}`;
+        head.appendChild(title);
+        const badge = document.createElement("span");
+        badge.className = "badge" + (index >= 4 ? " muted" : "");
+        badge.textContent = index < 4 ? "visível no banner" : "não exibido";
+        head.appendChild(badge);
+        const spacer = document.createElement("span");
+        spacer.className = "spacer";
+        head.appendChild(spacer);
+
+        const move = (direction) => {
+          const target = index + direction;
+          if (target < 0 || target >= state.metricas.length) return;
+          const temp = state.metricas[index];
+          state.metricas[index] = state.metricas[target];
+          state.metricas[target] = temp;
+          renderMetrics();
+          schedulePreview();
+        };
+        const up = document.createElement("button");
+        up.type = "button";
+        up.className = "btn small ghost";
+        up.textContent = "↑";
+        up.title = "Mover para cima";
+        up.disabled = index === 0;
+        up.addEventListener("click", () => move(-1));
+        head.appendChild(up);
+        const down = document.createElement("button");
+        down.type = "button";
+        down.className = "btn small ghost";
+        down.textContent = "↓";
+        down.title = "Mover para baixo";
+        down.disabled = index === state.metricas.length - 1;
+        down.addEventListener("click", () => move(1));
+        head.appendChild(down);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn small danger";
+        remove.textContent = "Remover";
+        remove.addEventListener("click", () => {
+          state.metricas.splice(index, 1);
+          renderMetrics();
+          schedulePreview();
+        });
+        head.appendChild(remove);
+        card.appendChild(head);
+
+        const grid = document.createElement("div");
+        grid.className = "grid two";
+
+        const addField = (labelText, input) => {
+          const field = document.createElement("div");
+          field.className = "field";
+          const label = document.createElement("label");
+          label.textContent = labelText;
+          field.appendChild(label);
+          field.appendChild(input);
+          grid.appendChild(field);
+          return field;
+        };
+
+        const keyInput = document.createElement("input");
+        keyInput.type = "text";
+        keyInput.value = metric.chave || "";
+        keyInput.placeholder = "chave_unica";
+        keyInput.addEventListener("input", () => { metric.chave = keyInput.value.trim(); schedulePreview(); });
+        addField("Chave (identificador)", keyInput);
+
+        const labelInput = document.createElement("input");
+        labelInput.type = "text";
+        labelInput.value = metric.rotulo || "";
+        labelInput.addEventListener("input", () => { metric.rotulo = labelInput.value; schedulePreview(); });
+        addField("Rótulo exibido", labelInput);
+
+        const valueInput = document.createElement("input");
+        valueInput.type = "number";
+        valueInput.step = "any";
+        valueInput.value = metric.valor ?? 0;
+        valueInput.addEventListener("input", () => {
+          const value = parseFloat(valueInput.value);
+          metric.valor = Number.isFinite(value) ? value : 0;
+          schedulePreview();
+        });
+        addField("Valor numérico", valueInput);
+
+        const formatSelect = document.createElement("select");
+        [["inteiro", "Inteiro (1.234)"], ["compacto", "Compacto (1,23 mi)"], ["decimal", "Decimal (12,3)"], ["percentual", "Percentual (12,3%)"]].forEach(([value, text]) => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = text;
+          formatSelect.appendChild(option);
+        });
+        formatSelect.value = metric.formato || "inteiro";
+        formatSelect.addEventListener("change", () => { metric.formato = formatSelect.value; schedulePreview(); });
+        addField("Formato", formatSelect);
+
+        const trendInput = document.createElement("input");
+        trendInput.type = "number";
+        trendInput.min = "1";
+        trendInput.step = "1";
+        trendInput.value = metric.dias_tendencia ?? 7;
+        trendInput.addEventListener("input", () => {
+          const days = parseInt(trendInput.value, 10);
+          metric.dias_tendencia = Number.isFinite(days) && days >= 1 ? days : 7;
+          schedulePreview();
+        });
+        addField("Dias de tendência", trendInput);
+
+        const sparkWrap = document.createElement("label");
+        sparkWrap.className = "inline-check";
+        const sparkCheck = document.createElement("input");
+        sparkCheck.type = "checkbox";
+        sparkCheck.checked = Boolean(metric.sparkline);
+        sparkCheck.addEventListener("change", () => { metric.sparkline = sparkCheck.checked; schedulePreview(); });
+        sparkWrap.appendChild(sparkCheck);
+        sparkWrap.appendChild(document.createTextNode("Mostrar mini gráfico (sparkline)"));
+        const sparkField = document.createElement("div");
+        sparkField.className = "field";
+        sparkField.style.justifyContent = "flex-end";
+        sparkField.appendChild(sparkWrap);
+        grid.appendChild(sparkField);
+
+        const colorWrap = document.createElement("label");
+        colorWrap.className = "inline-check";
+        const colorCheck = document.createElement("input");
+        colorCheck.type = "checkbox";
+        colorCheck.checked = Boolean(metric.cor);
+        const colorInput = document.createElement("input");
+        colorInput.type = "color";
+        colorInput.value = metric.cor || "#5EEAD4";
+        colorInput.disabled = !colorCheck.checked;
+        colorWrap.appendChild(colorCheck);
+        colorWrap.appendChild(document.createTextNode("Cor personalizada do card"));
+        const colorField = document.createElement("div");
+        colorField.className = "field";
+        colorField.style.flexDirection = "row";
+        colorField.style.alignItems = "center";
+        colorField.style.justifyContent = "space-between";
+        colorField.appendChild(colorWrap);
+        colorField.appendChild(colorInput);
+        colorCheck.addEventListener("change", () => {
+          colorInput.disabled = !colorCheck.checked;
+          if (colorCheck.checked) metric.cor = colorInput.value.toUpperCase();
+          else delete metric.cor;
+          schedulePreview();
+        });
+        colorInput.addEventListener("input", () => {
+          if (colorCheck.checked) { metric.cor = colorInput.value.toUpperCase(); schedulePreview(); }
+        });
+        grid.appendChild(colorField);
+
+        const metaWrap = document.createElement("label");
+        metaWrap.className = "inline-check";
+        const metaCheck = document.createElement("input");
+        metaCheck.type = "checkbox";
+        metaCheck.checked = metric.meta !== undefined && metric.meta !== null;
+        const metaInput = document.createElement("input");
+        metaInput.type = "number";
+        metaInput.step = "any";
+        metaInput.style.width = "110px";
+        metaInput.placeholder = "valor da meta";
+        metaInput.value = metric.meta ?? 100;
+        metaInput.disabled = !metaCheck.checked;
+        metaWrap.appendChild(metaCheck);
+        metaWrap.appendChild(document.createTextNode("Meta (barra de progresso)"));
+        const metaField = document.createElement("div");
+        metaField.className = "field";
+        metaField.style.flexDirection = "row";
+        metaField.style.alignItems = "center";
+        metaField.style.justifyContent = "space-between";
+        metaField.appendChild(metaWrap);
+        metaField.appendChild(metaInput);
+        metaCheck.addEventListener("change", () => {
+          metaInput.disabled = !metaCheck.checked;
+          if (metaCheck.checked) metric.meta = parseFloat(metaInput.value) || 100;
+          else delete metric.meta;
+          schedulePreview();
+        });
+        metaInput.addEventListener("input", () => {
+          if (metaCheck.checked) {
+            const value = parseFloat(metaInput.value);
+            metric.meta = Number.isFinite(value) ? value : 100;
+            schedulePreview();
+          }
+        });
+        grid.appendChild(metaField);
+
+        card.appendChild(grid);
+        return card;
+      }
+
+      function renderMetrics() {
+        const list = $("metrics-list");
+        list.innerHTML = "";
+        state.metricas.forEach((metric, index) => {
+          list.appendChild(buildMetricCard(metric, index));
+        });
+        const warning = $("metrics-warning");
+        if (state.metricas.length > 4) {
+          warning.hidden = false;
+          warning.textContent = `Você tem ${state.metricas.length} indicadores cadastrados, mas apenas os 4 primeiros aparecem no banner. Use as setas para reordenar.`;
+        } else if (state.metricas.length === 0) {
+          warning.hidden = false;
+          warning.textContent = "Nenhum indicador cadastrado — o banner será gerado sem cards.";
+        } else {
+          warning.hidden = true;
+        }
+      }
+
+      function schedulePreview() {
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(refreshPreview, 280);
+      }
+
+      async function refreshPreview() {
+        if (!state) return;
+        const seq = ++previewSeq;
+        $("preview-status").textContent = "Gerando prévia…";
+        try {
+          const response = await fetch("/api/preview", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(collectState())
+          });
+          if (!response.ok) {
+            let message = "Erro ao gerar prévia";
+            try {
+              const data = await response.json();
+              if (data && data.error) message = data.error;
+            } catch (_) {}
+            if (seq === previewSeq) $("preview-status").textContent = message;
+            return;
+          }
+          const blob = await response.blob();
+          if (seq !== previewSeq) return;
+          const image = $("preview-img");
+          if (image.dataset.url) URL.revokeObjectURL(image.dataset.url);
+          const url = URL.createObjectURL(blob);
+          image.src = url;
+          image.dataset.url = url;
+          $("preview-status").textContent = "Prévia atualizada";
+        } catch (error) {
+          if (seq === previewSeq) $("preview-status").textContent = "Erro ao gerar prévia";
+        }
+      }
+
+      function fillForm() {
+        $("p-nome").value = state.perfil.nome || "";
+        $("p-titulo").value = state.perfil.titulo || "";
+        $("p-local").value = state.perfil.localizacao || "";
+        $("p-slug").value = state.perfil.linkedin_slug || "";
+        $("p-rodape").value = state.rodape || "";
+        $("i-largura").value = state.imagem.largura;
+        $("i-altura").value = state.imagem.altura;
+        $("i-fonte").value = state.imagem.fonte || "";
+        $("i-fonte-regular").value = state.imagem.fonte_regular || "";
+        updateColorInputs();
+        updateBackgroundUi();
+        renderMetrics();
+      }
+
+      function bindSimpleInputs() {
+        const bindProfile = (id, key) => {
+          const input = $(id);
+          input.addEventListener("input", () => {
+            state.perfil[key] = input.value;
+            schedulePreview();
+          });
+        };
+        bindProfile("p-nome", "nome");
+        bindProfile("p-titulo", "titulo");
+        bindProfile("p-local", "localizacao");
+        bindProfile("p-slug", "linkedin_slug");
+        $("p-rodape").addEventListener("input", () => {
+          state.rodape = $("p-rodape").value;
+          schedulePreview();
+        });
+        $("i-largura").addEventListener("input", () => {
+          state.imagem.largura = parseInt($("i-largura").value, 10) || 1584;
+          schedulePreview();
+        });
+        $("i-altura").addEventListener("input", () => {
+          state.imagem.altura = parseInt($("i-altura").value, 10) || 396;
+          schedulePreview();
+        });
+        $("i-fonte").addEventListener("input", () => {
+          state.imagem.fonte = $("i-fonte").value.trim();
+          schedulePreview();
+        });
+        $("i-fonte-regular").addEventListener("input", () => {
+          state.imagem.fonte_regular = $("i-fonte-regular").value.trim();
+          schedulePreview();
+        });
+
+        document.querySelectorAll("[data-color]").forEach((input) => {
+          input.addEventListener("input", () => {
+            const key = input.dataset.color;
+            state.cores[key] = input.value.toUpperCase();
+            const hexInput = document.querySelector(`[data-hex="${key}"]`);
+            if (hexInput) hexInput.value = state.cores[key];
+            schedulePreview();
+          });
+        });
+        document.querySelectorAll("[data-hex]").forEach((input) => {
+          input.addEventListener("input", () => {
+            const key = input.dataset.hex;
+            const value = input.value.trim();
+            if (/^#[0-9a-fA-F]{6}$/.test(value)) {
+              state.cores[key] = value.toUpperCase();
+              const colorInput = document.querySelector(`[data-color="${key}"]`);
+              if (colorInput) colorInput.value = state.cores[key];
+              schedulePreview();
+            }
+          });
+        });
+
+        $("bg-opacity").addEventListener("input", () => {
+          const percent = parseInt($("bg-opacity").value, 10);
+          state.imagem.fundo_opacidade = Math.max(0, Math.min(1, percent / 100));
+          $("bg-opacity-value").textContent = percent + "%";
+          schedulePreview();
+        });
+        $("btn-bg-default").addEventListener("click", () => {
+          state.imagem.fundo_imagem = extras.background_padrao || "assets/fundo-padrao.png";
+          if (!state.imagem.fundo_opacidade) state.imagem.fundo_opacidade = 0.45;
+          updateBackgroundUi();
+          schedulePreview();
+          showStatus("Background padrão selecionado. Salve ou publique para aplicar.", "info");
+        });
+        $("btn-bg-remove").addEventListener("click", () => {
+          state.imagem.fundo_imagem = "";
+          updateBackgroundUi();
+          schedulePreview();
+        });
+        $("bg-upload").addEventListener("change", async (event) => {
+          const file = event.target.files && event.target.files[0];
+          event.target.value = "";
+          if (!file) return;
+          if (file.size > 12 * 1024 * 1024) {
+            showStatus("Imagem muito grande (limite de 12 MB).", "error");
+            return;
+          }
+          showStatus("Enviando background…", "info");
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error("Falha ao ler o arquivo"));
+            reader.readAsDataURL(file);
+          });
+          try {
+            const response = await fetch("/api/upload-background", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ filename: file.name, data: dataUrl })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Falha no upload");
+            state.imagem.fundo_imagem = data.path;
+            if (!state.imagem.fundo_opacidade) state.imagem.fundo_opacidade = 0.45;
+            updateBackgroundUi();
+            schedulePreview();
+            showStatus(`Background enviado (${data.width}×${data.height}). Salve ou publique para aplicar.`, "ok");
+          } catch (error) {
+            showStatus("Erro no upload do background: " + error.message, "error");
+          }
+        });
+
+        $("btn-add-metric").addEventListener("click", () => {
+          const existing = new Set(state.metricas.map((metric) => metric.chave));
+          let suffix = state.metricas.length + 1;
+          let key = `indicador_${suffix}`;
+          while (existing.has(key)) { suffix += 1; key = `indicador_${suffix}`; }
+          state.metricas.push({
+            chave: key,
+            rotulo: "Novo indicador",
+            valor: 0,
+            formato: "inteiro",
+            sparkline: true,
+            dias_tendencia: 7
+          });
+          renderMetrics();
+          schedulePreview();
+        });
+      }
+
+      function setBusy(value) {
+        busy = value;
+        ["btn-save", "btn-publish", "btn-reload"].forEach((id) => { $(id).disabled = value; });
+      }
+
+      async function saveLocal() {
+        if (busy) return;
+        setBusy(true);
+        try {
+          const response = await fetch("/api/save", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(collectState())
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Erro ao salvar");
+          showStatus(data.message || "Alterações salvas localmente.", "ok");
+        } catch (error) {
+          showStatus("Erro ao salvar: " + error.message, "error");
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function publishGitHub() {
+        if (busy) return;
+        setBusy(true);
+        showStatus("Salvando, fazendo commit/push e disparando o workflow no GitHub…", "info");
+        try {
+          const response = await fetch("/api/publish", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(collectState())
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Erro ao publicar");
+          showStatus(data.message || "Publicado no GitHub.", "ok", data.actions_url || null);
+        } catch (error) {
+          showStatus("Erro ao publicar: " + error.message, "error");
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function loadState() {
+        hideStatus();
+        $("preview-status").textContent = "Carregando…";
+        try {
+          const response = await fetch("/api/state");
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Erro ao carregar configuração");
+          if (data.extras) {
+            extras = data.extras;
+            delete data.extras;
+          }
+          state = {
+            rodape: data.rodape || "",
+            perfil: { nome: "", titulo: "", localizacao: "", linkedin_slug: "", ...(data.perfil || {}) },
+            imagem: {
+              largura: 1584, altura: 396, fonte: "", fonte_regular: "",
+              fundo_imagem: "", fundo_opacidade: 0.35, ...(data.imagem || {})
+            },
+            cores: { ...(data.cores || {}) },
+            metricas: (data.metricas || []).map(normalizeMetric)
+          };
+          fillForm();
+          await refreshPreview();
+        } catch (error) {
+          showStatus("Erro ao carregar o editor: " + error.message, "error");
+        }
+      }
+
+      $("btn-save").addEventListener("click", saveLocal);
+      $("btn-publish").addEventListener("click", publishGitHub);
+      $("btn-reload").addEventListener("click", () => {
+        if (confirm("Descartar alterações não salvas e recarregar do disco?")) loadState();
+      });
+
+      renderPresets();
+      bindSimpleInputs();
+      loadState();
+    </script>
+  </body>
+</html>

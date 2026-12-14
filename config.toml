@@ -11,6 +11,8 @@ largura = 1584
 altura = 396
 fonte = ""
 fonte_regular = ""
+fundo_imagem = "assets/fundo-padrao.png"
+fundo_opacidade = 0.35
 
 [cores]
 fundo_inicio = "#0B1020"

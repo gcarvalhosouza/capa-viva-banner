@@ -21,14 +21,20 @@ capa-viva/
 ├── public/
 │   ├── banner.png              # saida gerada (1584x396)
 │   └── index.html              # pagina simples para o link da secao "Em Destaque"
+├── editor/
+│   └── index.html              # editor visual local (HTML/CSS/JS)
+├── assets/
+│   └── fundo-padrao.png        # background padrao opcional do banner
 ├── capa_viva/                  # pacote com o gerador
 │   ├── cli.py                  # comandos: generate, metrics, history
-│   ├── config.py               # leitura do config.toml
+│   ├── config.py               # leitura/escrita do config.toml
+│   ├── editor.py               # validacao/serializacao do editor visual
 │   ├── metrics.py              # modelo e formatacao das metricas
 │   ├── history.py              # snapshots, deltas e series diarias
 │   ├── render.py               # desenho do banner com Pillow
 │   ├── linkedin.py             # filtro/validacao da sessao do LinkedIn
 │   └── storage.py              # leitura/escrita atomica de JSON
+├── scripts/editor_capa.py      # servidor local do editor visual
 ├── scripts/upload_banner.py    # upload automatico da capa via Playwright
 ├── scripts/renovar_sessao_linkedin.py  # login manual + validacao da sessao
 ├── scripts/exportar_sessao_linkedin.py
@@ -64,6 +70,8 @@ largura = 1584
 altura = 396
 fonte = ""                       # vazio = fonte do sistema (DejaVu no CI, Segoe no Windows)
 fonte_regular = ""
+fundo_imagem = "assets/fundo-padrao.png"  # vazio = apenas gradiente
+fundo_opacidade = 0.35           # 0 a 1: mistura da imagem com o gradiente
 
 [cores]
 fundo_inicio = "#0B1020"
@@ -121,6 +129,30 @@ Para integrar com o seu pipeline de dados (ETL, notebook, cron), chame no final:
 ```bash
 python -m capa_viva metrics add linhas_analisadas "$(python -c "import pandas as pd; print(len(pd.read_parquet('dados.parquet')))")"
 ```
+
+## Editor visual (sem mexer no codigo)
+
+```bash
+cd capa-viva
+python scripts/editor_capa.py
+```
+
+Abre `http://127.0.0.1:8765` no navegador com:
+
+- **Perfil e rodape**: nome, titulo, localizacao, slug e texto do rodape.
+- **Cores e estilo**: 8 cores editaveis + presets (Padrao, Aurora, Oceano, Sunset, Grafite, Papel).
+- **Background**: usar/remover o background padrao (`assets/fundo-padrao.png`), enviar uma
+  imagem propria (salva em `assets/fundo.png`) e ajustar a opacidade da mistura com o gradiente.
+- **Dimensoes e fontes**: largura, altura e caminhos de fontes `.ttf` opcionais.
+- **Indicadores**: adicionar, remover, reordenar e editar rotulo, valor, formato, cor, sparkline,
+  dias de tendencia e meta (barra de progresso). Apenas os 4 primeiros cards aparecem no banner.
+- **Previa ao vivo**: gerada pelo mesmo `capa_viva.render`, sem gravar no historico.
+- **Salvar local**: grava `config.toml` e `data/metricas.json`.
+- **Publicar no GitHub**: grava os arquivos, faz commit/push e dispara o workflow
+  `atualizar-capa.yml` (que gera o banner e atualiza o LinkedIn).
+
+O editor usa apenas bibliotecas ja instaladas (Pillow + stdlib), roda em `127.0.0.1` e nao expoe
+tokens no navegador; a publicacao usa o `git` e o `gh` autenticados na sua maquina.
 
 ## GitHub Actions (geracao + upload no LinkedIn)
 

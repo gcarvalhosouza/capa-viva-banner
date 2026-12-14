@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import json
+import os
+import tempfile
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,6 +24,8 @@ DEFAULT_IMAGE: dict[str, Any] = {
     "altura": 396,
     "fonte": None,
     "fonte_regular": None,
+    "fundo_imagem": "",
+    "fundo_opacidade": 0.35,
 }
 
 
@@ -50,6 +55,8 @@ class ImageSettings:
     altura: int
     fonte: str | None
     fonte_regular: str | None
+    fundo_imagem: str = ""
+    fundo_opacidade: float = 0.35
 
 
 @dataclass(frozen=True)
@@ -90,6 +97,56 @@ def load_config(path: Path) -> Config:
         altura=int(image_data["altura"]),
         fonte=image_data.get("fonte"),
         fonte_regular=image_data.get("fonte_regular"),
+        fundo_imagem=str(image_data.get("fundo_imagem") or ""),
+        fundo_opacidade=max(0.0, min(1.0, float(image_data.get("fundo_opacidade", 0.35)))),
     )
     rodape = str(data.get("rodape", "Capa gerada automaticamente"))
     return Config(profile=profile, colors=colors, image=image, rodape=rodape, path=path)
+
+
+def _toml_string(value: str) -> str:
+    return json.dumps(value, ensure_ascii=False)
+
+
+def save_config(config: Config) -> None:
+    lines = [
+        f"rodape = {_toml_string(config.rodape)}",
+        "",
+        "[perfil]",
+        f"nome = {_toml_string(config.profile.nome)}",
+        f"titulo = {_toml_string(config.profile.titulo)}",
+        f"localizacao = {_toml_string(config.profile.localizacao)}",
+        f"linkedin_slug = {_toml_string(config.profile.linkedin_slug)}",
+        "",
+        "[imagem]",
+        f"largura = {config.image.largura}",
+        f"altura = {config.image.altura}",
+        f"fonte = {_toml_string(config.image.fonte or '')}",
+        f"fonte_regular = {_toml_string(config.image.fonte_regular or '')}",
+        f"fundo_imagem = {_toml_string(config.image.fundo_imagem)}",
+        f"fundo_opacidade = {config.image.fundo_opacidade:.2f}",
+        "",
+        "[cores]",
+        f"fundo_inicio = {_toml_string(config.colors.fundo_inicio)}",
+        f"fundo_fim = {_toml_string(config.colors.fundo_fim)}",
+        f"acento = {_toml_string(config.colors.acento)}",
+        f"acento_secundario = {_toml_string(config.colors.acento_secundario)}",
+        f"texto = {_toml_string(config.colors.texto)}",
+        f"texto_suave = {_toml_string(config.colors.texto_suave)}",
+        f"positivo = {_toml_string(config.colors.positivo)}",
+        f"negativo = {_toml_string(config.colors.negativo)}",
+    ]
+    text = "\n".join(lines) + "\n"
+    config.path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        dir=config.path.parent,
+        prefix=f".{config.path.name}.",
+        suffix=".tmp",
+    )
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.replace(temporary_name, config.path)
+    except BaseException:
+        Path(temporary_name).unlink(missing_ok=True)
+        raise

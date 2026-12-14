@@ -118,13 +118,39 @@ def _glow(
     return layer
 
 
+def _resolve_background_path(config: Config) -> Path | None:
+    raw = config.image.fundo_imagem.strip()
+    if not raw:
+        return None
+    candidate = Path(raw)
+    if candidate.is_absolute():
+        return candidate if candidate.is_file() else None
+    resolved = config.path.parent / candidate
+    return resolved if resolved.is_file() else None
+
+
 def _background(width: int, height: int, config: Config) -> Image.Image:
-    base = _gradient(
+    gradient = _gradient(
         width,
         height,
         hex_to_rgb(config.colors.fundo_inicio),
         hex_to_rgb(config.colors.fundo_fim),
-    ).convert("RGBA")
+    )
+    background_path = _resolve_background_path(config)
+    if background_path is not None:
+        opacity = max(0.0, min(1.0, config.image.fundo_opacidade))
+        if opacity > 0:
+            try:
+                with Image.open(background_path) as source:
+                    fitted = ImageOps.fit(
+                        source.convert("RGB"),
+                        (width, height),
+                        method=Image.Resampling.LANCZOS,
+                    )
+                gradient = Image.blend(gradient, fitted, opacity)
+            except (OSError, ValueError):
+                pass
+    base = gradient.convert("RGBA")
     base = Image.alpha_composite(
         base, _glow(width, height, hex_to_rgb(config.colors.acento), (0.82, 0.12), 0.22)
     )
