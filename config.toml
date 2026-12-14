@@ -1,4 +1,4 @@
-rodape = "Capa gerada automaticamente | metricas atualizadas a cada 2 h"
+rodape = "Capa gerada automaticamente | metricas atualizadas a cada hora"
 fuso_horario = "America/Sao_Paulo"
 
 [perfil]

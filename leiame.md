@@ -5,7 +5,7 @@ linhas analisadas, datasets tratados, obras acompanhadas e projetos desenvolvido
 periodica, mini graficos de tendencia e timestamp de atualizacao.
 
 - **Geracao**: Python + Pillow (`capa_viva/`), sem dependencia de browser.
-- **Agendamento**: GitHub Actions (`cron` a cada 2 h) gera o PNG, commita no repo, publica no Pages
+- **Agendamento**: GitHub Actions (`cron` a cada hora) gera o PNG, commita no repo, publica no Pages
   e envia o banner para a capa do LinkedIn.
 - **Publicacao no LinkedIn**: Playwright (`scripts/upload_banner.py`), local ou no GitHub Actions com a
   sessao do LinkedIn guardada em secret.
@@ -57,7 +57,7 @@ playwright install chromium      # navegador usado no upload
 `config.toml`:
 
 ```toml
-rodape = "Capa gerada automaticamente | metricas atualizadas a cada 2 h"
+rodape = "Capa gerada automaticamente | metricas atualizadas a cada hora"
 fuso_horario = "America/Sao_Paulo"   # timestamp no fuso de Brasilia/SP (UTC-3)
 
 [perfil]
@@ -163,7 +163,7 @@ tokens no navegador; a publicacao usa o `git` e o `gh` autenticados na sua maqui
 
 1. Crie um repositorio e copie o conteudo de `capa-viva/` para a raiz dele.
 2. Em **Settings > Pages**, defina **Source: GitHub Actions**.
-3. `.github/workflows/atualizar-capa.yml` roda `0 */2 * * *`: gera o banner, commita `public/banner.png`
+3. `.github/workflows/atualizar-capa.yml` roda `0 * * * *`: gera o banner, commita `public/banner.png`
    e `data/historico.json`, publica a pasta `public/` no GitHub Pages e executa o job
    `publicar-linkedin`, que envia o banner para a capa do perfil.
 4. URL publica do banner: `https://<usuario>.github.io/<repo>/banner.png`.
@@ -217,7 +217,7 @@ python scripts/upload_banner.py --slug seu-usuario --channel chrome
   pula o upload se forem iguais), `--force`.
 - Evidencia do ultimo upload: `output/ultimo-upload.png`.
 
-Agendamento local no Windows (Task Scheduler, a cada 2 h):
+Agendamento local no Windows (Task Scheduler, a cada hora):
 
 ```bash
 python C:\caminho\capa-viva\scripts\upload_banner.py --slug seu-usuario --remote-url https://<usuario>.github.io/<repo>/banner.png
