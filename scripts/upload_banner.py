@@ -172,16 +172,16 @@ def _click_first_visible(
     no_wait_after: bool = False,
     force: bool = False,
 ) -> bool:
+    call_deadline = deadline if deadline is not None else time.monotonic() + timeout / 1000
     total = min(locator.count(), 12)
     for index in range(total):
-        if deadline is not None and time.monotonic() >= deadline:
+        remaining = call_deadline - time.monotonic()
+        if remaining <= 0:
             return False
         candidate = locator.nth(index)
         try:
             if candidate.is_visible():
-                effective_timeout = timeout
-                if deadline is not None:
-                    effective_timeout = max(1, int(min(timeout, (deadline - time.monotonic()) * 1000)))
+                effective_timeout = max(1, int(min(timeout, remaining * 1000)))
                 candidate.click(
                     timeout=effective_timeout,
                     no_wait_after=no_wait_after,
