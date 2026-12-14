@@ -8,6 +8,7 @@ import hashlib
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -106,7 +107,15 @@ def _resolve_target_url(args: argparse.Namespace) -> str:
 
 def _is_login_page(page: Page) -> bool:
     url = page.url.lower()
-    return any(marker in url for marker in LOGIN_MARKERS)
+    if any(marker in url for marker in LOGIN_MARKERS):
+        return True
+    try:
+        login_fields = page.locator(
+            'input#username, input[name="session_key"], input#password, input[name="session_password"]'
+        )
+        return login_fields.count() > 0
+    except PlaywrightError:
+        return False
 
 
 def _wait_for_login(page: Page, target_url: str, timeout: int, allow_interactive: bool) -> str:
@@ -151,7 +160,7 @@ def _click_first_visible(
     no_wait_after: bool = False,
     force: bool = False,
 ) -> bool:
-    total = locator.count()
+    total = min(locator.count(), 25)
     for index in range(total):
         candidate = locator.nth(index)
         try:
@@ -164,8 +173,13 @@ def _click_first_visible(
 
 
 def _open_cover_menu(page: Page, timeout: int) -> bool:
+    deadline = time.monotonic() + timeout
     for selector in COVER_EDIT_SELECTORS:
-        if _click_first_visible(page.locator(selector), timeout=min(timeout, 15000)):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return False
+        click_timeout = max(1, int(min(remaining, 8000)))
+        if _click_first_visible(page.locator(selector), timeout=click_timeout):
             page.wait_for_timeout(1200)
             return True
     return False
@@ -326,13 +340,6 @@ def _resolve_channel(channel: str | None) -> str | None:
     return cleaned
 
 
-def _browser_user_agent(version: str) -> str:
-    return (
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-        f"(KHTML, like Gecko) Chrome/{version} Safari/537.36"
-    )
-
-
 def _open_session(
     playwright: Playwright, args: argparse.Namespace
 ) -> tuple[Page, BrowserContext, Browser | None]:
@@ -351,7 +358,6 @@ def _open_session(
             storage_state=cast(Any, state),
             viewport={"width": 1440, "height": 900},
             locale="pt-BR",
-            user_agent=_browser_user_agent(browser.version),
         )
         page = context.new_page()
         page.set_default_timeout(args.timeout)
@@ -405,7 +411,10 @@ def main(argv: list[str] | None = None) -> int:
         try:
             return _run_upload_on_page(page, banner, args, output_dir, allow_interactive)
         except (PlaywrightTimeoutError, PlaywrightError, RuntimeError) as error:
-            print(f"Falha no upload: {error}")
+            screenshot = output_dir / "falha-upload.png"
+            with contextlib.suppress(PlaywrightError):
+                page.screenshot(path=str(screenshot), full_page=True)
+            print(f"Falha no upload: {error}", flush=True)
             return 1
         finally:
             with contextlib.suppress(PlaywrightError):

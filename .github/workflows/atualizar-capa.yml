@@ -118,7 +118,9 @@ jobs:
 
       - name: Enviar banner ao LinkedIn
         if: steps.config.outputs.enabled == 'true'
+        timeout-minutes: 15
         env:
+          PYTHONUNBUFFERED: "1"
           LINKEDIN_STORAGE_STATE: ${{ secrets.LINKEDIN_STORAGE_STATE }}
         run: |
           command -v xvfb-run >/dev/null || (sudo apt-get update && sudo apt-get install -y xvfb)

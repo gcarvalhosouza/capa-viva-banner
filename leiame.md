@@ -30,6 +30,7 @@ capa-viva/
 │   ├── linkedin.py             # filtro/validacao da sessao do LinkedIn
 │   └── storage.py              # leitura/escrita atomica de JSON
 ├── scripts/upload_banner.py    # upload automatico da capa via Playwright
+├── scripts/renovar_sessao_linkedin.py  # login manual + validacao da sessao
 ├── scripts/exportar_sessao_linkedin.py
 ├── tests/                      # pytest
 └── .github/workflows/atualizar-capa.yml
@@ -136,8 +137,9 @@ O job `publicar-linkedin` so roda quando o secret `LINKEDIN_STORAGE_STATE` exist
 cookies do dominio `linkedin.com` (incluindo `li_at`), filtrados a partir do `storage_state.json` local:
 
 ```bash
-# 1) Gere/atualize a sessao local (faca login manualmente se necessario)
-python scripts/login_save.py
+# 1) Abra o Chrome e faca login manualmente (2FA obrigatorio e feito por voce).
+#    O script so salva a sessao depois de valida-la em um contexto novo.
+python scripts/renovar_sessao_linkedin.py
 
 # 2) Valide e envie a sessao filtrada em base64 para o GitHub (nao imprime os cookies)
 python scripts/exportar_sessao_linkedin.py --base64 | gh secret set LINKEDIN_STORAGE_STATE -R gcarvalhosouza/capa-viva-banner
