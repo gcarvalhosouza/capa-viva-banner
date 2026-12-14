@@ -359,6 +359,157 @@ def _draw_node_emblem(
     )
 
 
+def _draw_header_insights(
+    draw: ImageDraw.ImageDraw,
+    fonts: FontSet,
+    config: Config,
+    timeline: Timeline,
+    now: datetime,
+) -> None:
+    width = config.image.largura
+    scale = _scale_for(width, config.image.altura)
+    light = _is_light_background(config)
+    accent = hex_to_rgb(config.colors.acento)
+    text_color = hex_to_rgb(config.colors.texto)
+    muted = hex_to_rgb(config.colors.texto_suave)
+    today = now.date()
+    dates = timeline.dates(today)
+    counts = timeline.active_counts(today)
+    today_index = dates.index(today) if today in dates else None
+    active_today = counts[today_index] if today_index is not None and today_index < len(counts) else 0
+    average = (
+        sum(project.progresso for project in timeline.projetos) / len(timeline.projetos)
+        if timeline.projetos
+        else 0
+    )
+
+    def x(value: float) -> int:
+        return round(scale.x(value))
+
+    def y(value: float) -> int:
+        return round(scale.y(value))
+
+    u = scale.u
+    cursor = x(650)
+    number_font = fonts.bold(u(50))
+    label_font = fonts.bold(u(17))
+    active_text = str(active_today)
+    draw.text((cursor, y(24)), active_text, font=number_font, fill=text_color + (255,))
+    active_width = draw.textlength(active_text, font=number_font)
+    label_x = cursor + active_width + u(10)
+    _draw_text_mid(draw, label_x, y(52), "ativos hoje", label_font, text_color + (255,))
+    label_width = draw.textlength("ativos hoje", font=label_font)
+
+    separator_x = label_x + label_width + u(22)
+    draw.line(
+        (separator_x, y(32), separator_x, y(76)),
+        fill=(15, 23, 42, 45) if light else (255, 255, 255, 50),
+        width=max(1, u(1)),
+    )
+    second_x = separator_x + u(24)
+    average_text = f"{average:.0f}%"
+    average_font = fonts.bold(u(40))
+    draw.text((second_x, y(33)), average_text, font=average_font, fill=text_color + (255,))
+    average_width = draw.textlength(average_text, font=average_font)
+    _draw_text_mid(
+        draw,
+        second_x + average_width + u(10),
+        y(54),
+        "média",
+        label_font,
+        muted + (255,),
+    )
+
+    graph_x0 = x(1040)
+    graph_x1 = x(1318)
+    graph_top = y(40)
+    graph_bottom = y(96)
+    caption_font = fonts.bold(u(14))
+    draw.text((graph_x0, y(14)), "ATIVIDADE", font=caption_font, fill=muted + (255,))
+    if not counts:
+        return
+    baseline_color = (15, 23, 42, 55) if light else (255, 255, 255, 40)
+    draw.line((graph_x0, graph_bottom, graph_x1, graph_bottom), fill=baseline_color, width=max(1, u(1)))
+    max_count = max(1, max(counts))
+    slot_width = (graph_x1 - graph_x0) / len(counts)
+    column_width = slot_width * 0.32
+    points: list[tuple[float, float, bool]] = []
+    for index, count in enumerate(counts):
+        center_x = graph_x0 + (index + 0.5) * slot_width
+        value_y = graph_bottom - (graph_bottom - graph_top) * (count / max_count if count > 0 else 0)
+        is_today = index == today_index
+        points.append((center_x, value_y, is_today))
+        if count > 0:
+            if is_today:
+                column_fill = (17, 17, 17, 235) if light else accent + (235,)
+            else:
+                column_fill = (107, 114, 128, 44) if light else (255, 255, 255, 42)
+            draw.rounded_rectangle(
+                (
+                    center_x - column_width / 2,
+                    value_y,
+                    center_x + column_width / 2,
+                    graph_bottom,
+                ),
+                radius=max(1, u(2)),
+                fill=column_fill,
+            )
+    if len(points) > 1:
+        line_color = (15, 23, 42, 140) if light else (255, 255, 255, 95)
+        draw.line(
+            [(px, py) for px, py, _ in points],
+            fill=line_color,
+            width=max(1, u(1.4)),
+            joint="curve",
+        )
+    ring_color = (107, 114, 128, 255) if light else (203, 213, 225, 220)
+    for center_x, value_y, is_today in points:
+        if is_today:
+            node_radius = u(5.5)
+            draw.ellipse(
+                (
+                    center_x - node_radius,
+                    value_y - node_radius,
+                    center_x + node_radius,
+                    value_y + node_radius,
+                ),
+                fill=accent + (255,),
+            )
+            inner_radius = u(2)
+            draw.ellipse(
+                (
+                    center_x - inner_radius,
+                    value_y - inner_radius,
+                    center_x + inner_radius,
+                    value_y + inner_radius,
+                ),
+                fill=(255, 255, 255, 255),
+            )
+        else:
+            node_radius = u(4.5)
+            draw.ellipse(
+                (
+                    center_x - node_radius,
+                    value_y - node_radius,
+                    center_x + node_radius,
+                    value_y + node_radius,
+                ),
+                fill=(255, 255, 255, 255) if light else (15, 23, 42, 255),
+                outline=ring_color,
+                width=max(1, u(1.5)),
+            )
+    if today_index is not None:
+        today_x = graph_x0 + (today_index + 0.5) * slot_width
+        today_font = fonts.bold(u(14))
+        today_width = draw.textlength("hoje", font=today_font)
+        draw.text(
+            (today_x - today_width / 2, graph_bottom + u(4)),
+            "hoje",
+            font=today_font,
+            fill=text_color + (255,),
+        )
+
+
 def _draw_header(
     draw: ImageDraw.ImageDraw,
     fonts: FontSet,
@@ -367,6 +518,7 @@ def _draw_header(
     *,
     compact: bool = False,
     window_text: str = "",
+    timeline: Timeline | None = None,
 ) -> None:
     width = config.image.largura
     scale = _scale_for(width, config.image.altura)
@@ -380,9 +532,9 @@ def _draw_header(
 
     quanton_badge = light and compact
     if compact:
-        badge_font = fonts.bold(scale.u(11))
+        badge_font = fonts.bold(scale.u(15))
         badge_text = "TIMELINE DE PROJETOS"
-        badge_width = int(draw.textlength(badge_text, font=badge_font)) + scale.u(48 if quanton_badge else 28)
+        badge_width = int(draw.textlength(badge_text, font=badge_font)) + scale.u(52 if quanton_badge else 28)
         badge_y0 = round(scale.y(16))
         badge_y1 = round(scale.y(42))
     else:
@@ -400,8 +552,8 @@ def _draw_header(
         )
         _draw_node_emblem(
             draw,
-            (margin + scale.u(18), (badge_y0 + badge_y1) / 2),
-            scale.u(8),
+            (margin + scale.u(19), (badge_y0 + badge_y1) / 2),
+            scale.u(9),
             badge_foreground + (255,),
             width=max(1, scale.u(1)),
             background=badge_background_rgba,
@@ -410,7 +562,7 @@ def _draw_header(
         text_height = bbox[3] - bbox[1]
         text_y = badge_y0 + ((badge_y1 - badge_y0) - text_height) // 2 - bbox[1]
         draw.text(
-            (margin + scale.u(32), text_y),
+            (margin + scale.u(35), text_y),
             badge_text,
             font=badge_font,
             fill=badge_foreground + (255,),
@@ -429,7 +581,7 @@ def _draw_header(
         )
 
     if compact and window_text:
-        window_font = fonts.regular(scale.u(11))
+        window_font = fonts.regular(scale.u(15))
         _draw_text_mid(
             draw,
             margin + badge_width + scale.x(14),
@@ -442,7 +594,7 @@ def _draw_header(
     draw.text(
         (margin, round(scale.y(42 if compact else 76))),
         config.profile.nome,
-        font=fonts.bold(scale.u(32 if compact else 42)),
+        font=fonts.bold(scale.u(38 if compact else 42)),
         fill=text_color + (255,),
     )
 
@@ -452,12 +604,12 @@ def _draw_header(
     draw.text(
         (margin, round(scale.y(86 if compact else 130))),
         subtitle,
-        font=fonts.regular(scale.u(15 if compact else 20)),
+        font=fonts.regular(scale.u(18 if compact else 20)),
         fill=muted + (255,),
     )
 
     stamp = f"{now.day:02d} {MONTHS[now.month - 1]} {now.year}, {now:%H:%M}"
-    stamp_font = fonts.regular(scale.u(12 if compact else 14))
+    stamp_font = fonts.regular(scale.u(14))
     stamp_width = draw.textlength(stamp, font=stamp_font)
     draw.text(
         (width - margin - stamp_width, round(scale.y(20 if compact else 48))),
@@ -465,6 +617,8 @@ def _draw_header(
         font=stamp_font,
         fill=muted + (255,),
     )
+    if compact and timeline is not None:
+        _draw_header_insights(draw, fonts, config, timeline, now)
 
 
 def _draw_card(
@@ -651,9 +805,9 @@ def _draw_footer(
     margin = round(scale.x(60))
     left_margin = round(scale.x(360)) if safe_left else margin
     muted = hex_to_rgb(config.colors.texto_suave)
-    footer_font = fonts.regular(scale.u(13))
+    footer_font = fonts.regular(scale.u(15))
     footer_y = config.image.altura - round(scale.y(32))
-    draw.text((left_margin, footer_y), config.rodape, font=footer_font, fill=muted + (200,))
+    draw.text((left_margin, footer_y), config.rodape, font=footer_font, fill=muted + (225,))
     if config.profile.linkedin_slug:
         slug = f"linkedin.com/in/{config.profile.linkedin_slug}"
         width = draw.textlength(slug, font=footer_font)
@@ -661,7 +815,7 @@ def _draw_footer(
             (config.image.largura - margin - width, footer_y),
             slug,
             font=footer_font,
-            fill=muted + (160,),
+            fill=muted + (190,),
         )
 
 
@@ -686,11 +840,11 @@ def _draw_timeline(
     today = now.date()
     dates = timeline.dates(today)
     accent = hex_to_rgb(config.colors.acento)
-    accent2 = hex_to_rgb(config.colors.acento_secundario)
     text_color = hex_to_rgb(config.colors.texto)
     muted = hex_to_rgb(config.colors.texto_suave)
     light = _is_light_background(config)
     outline = max(1, u(1))
+    crisp = max(1, round(scale.uniform * 1.2))
 
     # Reserva a area da foto de perfil do LinkedIn (canto inferior esquerdo).
     panel_x0 = x(360)
@@ -698,68 +852,60 @@ def _draw_timeline(
     panel_y0 = y(116)
     panel_y1 = y(352)
     if light:
-        cut = u(14)
+        cut = u(16)
         _draw_chamfered_rect(
             draw,
-            (panel_x0, panel_y0 + u(4), panel_x1, panel_y1 + u(4)),
+            (panel_x0, panel_y0 + u(5), panel_x1, panel_y1 + u(5)),
             cut,
-            fill=(15, 23, 42, 9),
+            fill=(15, 23, 42, 14),
         )
         _draw_chamfered_rect(
             draw,
             (panel_x0, panel_y0, panel_x1, panel_y1),
             cut,
-            fill=(255, 255, 255, 238),
-            outline=(10, 10, 10, 55),
-            width=outline,
+            fill=(255, 255, 255, 244),
+            outline=(10, 10, 10, 75),
+            width=crisp,
         )
     else:
         draw.rounded_rectangle(
             (panel_x0, panel_y0, panel_x1, panel_y1),
             radius=u(18),
             fill=(255, 255, 255, 14),
-            outline=(255, 255, 255, 28),
+            outline=(255, 255, 255, 32),
             width=outline,
         )
-    pad_x = x(14)
-    pad_y = y(12)
+    pad_x = x(16)
+    pad_y = y(10)
     inner_x0 = panel_x0 + pad_x
     inner_x1 = panel_x1 - pad_x
     inner_y0 = panel_y0 + pad_y
     inner_y1 = panel_y1 - pad_y
 
-    label_width = x(196)
-    grid_gap = x(10)
-    right_width = x(238)
-    right_gap = x(14)
+    label_width = x(272)
+    grid_gap = x(14)
     grid_x0 = inner_x0 + label_width + grid_gap
-    grid_x1 = inner_x1 - right_width - right_gap
-    right_x0 = grid_x1 + right_gap
-    right_x1 = inner_x1
+    grid_x1 = inner_x1
     col_width = (grid_x1 - grid_x0) / max(1, len(dates))
-    header_height = y(40 if light else 30)
+    header_height = y(38)
     rows_top = inner_y0 + header_height
     rows_bottom = inner_y1
-    grid_line = (15, 23, 42, 18) if light else (255, 255, 255, 16)
+    grid_line = (15, 23, 42, 24) if light else (255, 255, 255, 16)
 
     for index in range(len(dates) + 1):
         gx = grid_x0 + index * col_width
-        draw.line(
-            (gx, inner_y0 + (u(2) if light else 0), gx, rows_bottom),
-            fill=grid_line,
-            width=outline,
-        )
+        draw.line((gx, inner_y0 + u(2), gx, rows_bottom), fill=grid_line, width=outline)
 
     today_index = dates.index(today) if today in dates else None
     if today_index is not None:
-        tx0 = grid_x0 + today_index * col_width + u(2)
-        tx1 = grid_x0 + (today_index + 1) * col_width - u(2)
+        tx0 = grid_x0 + today_index * col_width + u(3)
+        tx1 = grid_x0 + (today_index + 1) * col_width - u(3)
         if light:
             draw.rounded_rectangle(
                 (tx0, inner_y0 + u(1), tx1, rows_bottom),
-                radius=u(4),
-                fill=(15, 23, 42, 8),
-                outline=(15, 23, 42, 42),
+                radius=u(6),
+                fill=(15, 23, 42, 15),
+                outline=(15, 23, 42, 78),
                 width=outline,
             )
         else:
@@ -771,55 +917,62 @@ def _draw_timeline(
         line_x = grid_x0 + (today_index + 0.5) * col_width
         draw.line(
             (line_x, rows_top - u(2), line_x, rows_bottom),
-            fill=(15, 23, 42, 45) if light else accent + (70,),
+            fill=(15, 23, 42, 55) if light else accent + (70,),
             width=outline,
         )
 
-    if light:
-        rail_y = inner_y0 + u(7)
-        first_center = grid_x0 + 0.5 * col_width
-        last_center = grid_x0 + (len(dates) - 0.5) * col_width
-        draw.line((first_center, rail_y, last_center, rail_y), fill=(15, 23, 42, 60), width=outline)
-        for index, day in enumerate(dates):
-            center_x = grid_x0 + (index + 0.5) * col_width
-            if day == today:
-                node_radius = u(5)
-                draw.ellipse(
-                    (
-                        center_x - node_radius,
-                        rail_y - node_radius,
-                        center_x + node_radius,
-                        rail_y + node_radius,
-                    ),
-                    fill=accent + (255,),
-                )
-                inner_radius = u(1.8)
-                draw.ellipse(
-                    (
-                        center_x - inner_radius,
-                        rail_y - inner_radius,
-                        center_x + inner_radius,
-                        rail_y + inner_radius,
-                    ),
-                    fill=(255, 255, 255, 255),
-                )
+    rail_y = inner_y0 + u(7)
+    first_center = grid_x0 + 0.5 * col_width
+    last_center = grid_x0 + (len(dates) - 0.5) * col_width
+    draw.line(
+        (first_center, rail_y, last_center, rail_y),
+        fill=(15, 23, 42, 80) if light else (255, 255, 255, 45),
+        width=outline,
+    )
+    for index, day in enumerate(dates):
+        center_x = grid_x0 + (index + 0.5) * col_width
+        if day == today:
+            node_radius = u(5.5)
+            draw.ellipse(
+                (
+                    center_x - node_radius,
+                    rail_y - node_radius,
+                    center_x + node_radius,
+                    rail_y + node_radius,
+                ),
+                fill=accent + (255,),
+            )
+            inner_radius = u(2)
+            draw.ellipse(
+                (
+                    center_x - inner_radius,
+                    rail_y - inner_radius,
+                    center_x + inner_radius,
+                    rail_y + inner_radius,
+                ),
+                fill=(255, 255, 255, 255),
+            )
+        else:
+            node_radius = u(4.5)
+            if light:
+                ring_color = (15, 23, 42, 185) if day == today - timedelta(days=1) else (15, 23, 42, 120)
+                node_fill = (255, 255, 255, 255)
             else:
-                node_radius = u(4)
-                ring_color = (15, 23, 42, 160) if day == today - timedelta(days=1) else (15, 23, 42, 110)
-                draw.ellipse(
-                    (
-                        center_x - node_radius,
-                        rail_y - node_radius,
-                        center_x + node_radius,
-                        rail_y + node_radius,
-                    ),
-                    fill=(255, 255, 255, 255),
-                    outline=ring_color,
-                    width=outline,
-                )
+                ring_color = (255, 255, 255, 150) if day == today - timedelta(days=1) else (255, 255, 255, 80)
+                node_fill = (15, 23, 42, 255)
+            draw.ellipse(
+                (
+                    center_x - node_radius,
+                    rail_y - node_radius,
+                    center_x + node_radius,
+                    rail_y + node_radius,
+                ),
+                fill=node_fill,
+                outline=ring_color,
+                width=outline,
+            )
 
-    header_font = fonts.bold(u(11))
-    date_font = fonts.regular(u(9))
+    header_font = fonts.bold(u(17))
     for index, day in enumerate(dates):
         center_x = grid_x0 + (index + 0.5) * col_width
         if day == today:
@@ -833,30 +986,20 @@ def _draw_timeline(
             color = muted
         label_width_px = draw.textlength(label, font=header_font)
         draw.text(
-            (center_x - label_width_px / 2, inner_y0 + u(15 if light else 2)),
+            (center_x - label_width_px / 2, inner_y0 + u(15)),
             label,
             font=header_font,
             fill=color + (255,),
         )
-        date_text = f"{day.day:02d}/{day.month:02d}"
-        date_width = draw.textlength(date_text, font=date_font)
-        draw.text(
-            (center_x - date_width / 2, inner_y0 + u(28 if light else 16)),
-            date_text,
-            font=date_font,
-            fill=muted + (230,),
-        )
 
-    palette = [
-        config.colors.acento,
-        config.colors.acento_secundario,
-        "#2563EB",
-        "#D97706",
-    ]
+    if light:
+        palette = [config.colors.acento, config.colors.acento_secundario, "#64748B", "#94A3B8"]
+    else:
+        palette = [config.colors.acento, config.colors.acento_secundario, "#38BDF8", "#FBBF24"]
     projects = timeline.projetos[:4]
     if not projects:
         message = "Nenhum projeto cadastrado para o periodo"
-        message_font = fonts.regular(u(14))
+        message_font = fonts.regular(u(18))
         message_width = draw.textlength(message, font=message_font)
         _draw_text_mid(
             draw,
@@ -864,71 +1007,108 @@ def _draw_timeline(
             (rows_top + rows_bottom) / 2,
             message,
             message_font,
-            muted + (220,),
+            muted + (230,),
         )
-    else:
-        gap = u(5)
-        available = rows_bottom - rows_top
-        row_height = min(u(42), max(u(18), int((available - gap * (len(projects) - 1)) / len(projects))))
-        total_height = row_height * len(projects) + gap * (len(projects) - 1)
-        start_y = rows_top + max(0, (available - total_height) // 2)
-        name_font = fonts.bold(u(13))
-        sub_font = fonts.regular(u(9))
-        bar_font = fonts.bold(u(9))
-        text_white: tuple[int, int, int, int] = (248, 250, 252, 235)
+        return
 
-        for index, project in enumerate(projects):
-            row_y0 = start_y + index * (row_height + gap)
-            center_y = row_y0 + row_height / 2
-            color = hex_to_rgb(project.cor or palette[index % len(palette)])
-            dot_radius = u(5 if light else 4)
-            dot_x = inner_x0 + u(6)
-            draw.ellipse(
-                (dot_x - dot_radius, center_y - dot_radius, dot_x + dot_radius, center_y + dot_radius),
-                fill=color + (255,),
-            )
-            if light:
-                core_radius = u(2.1)
-                draw.ellipse(
-                    (
-                        dot_x - core_radius,
-                        center_y - core_radius,
-                        dot_x + core_radius,
-                        center_y + core_radius,
-                    ),
-                    fill=(255, 255, 255, 255),
-                )
-            label_x = dot_x + dot_radius + u(9)
-            _draw_text_mid(draw, label_x, center_y - u(7), project.nome, name_font, text_color + (255,))
-            subtitle = (
-                f"{project.etapa} | {project.progresso:.0f}%"
-                if project.etapa
-                else f"{project.progresso:.0f}%"
-            )
-            _draw_text_mid(draw, label_x, center_y + u(8), subtitle, sub_font, muted + (230,))
+    gap = u(6)
+    available = rows_bottom - rows_top
+    row_height = min(
+        u(44),
+        max(u(22), int((available - gap * (len(projects) - 1)) / len(projects))),
+    )
+    total_height = row_height * len(projects) + gap * (len(projects) - 1)
+    start_y = rows_top + max(0, (available - total_height) // 2)
+    name_font = fonts.bold(u(20))
+    sub_font = fonts.regular(u(15))
 
-            start = project.start_date(today)
-            end = project.end_date(today)
-            if end < dates[0] or start > dates[-1]:
-                continue
-            start_index = max(0, (start - dates[0]).days)
-            end_index = min(len(dates) - 1, (end - dates[0]).days)
-            bar_x0 = grid_x0 + start_index * col_width + u(5)
-            bar_x1 = grid_x0 + (end_index + 1) * col_width - u(5)
-            bar_height = min(u(18), max(u(10), row_height - u(12)))
-            bar_y0 = center_y - bar_height / 2
-            bar_y1 = center_y + bar_height / 2
+    for index, project in enumerate(projects):
+        row_y0 = start_y + index * (row_height + gap)
+        center_y = row_y0 + row_height / 2
+        color = hex_to_rgb(project.cor or palette[index % len(palette)])
+        dot_radius = u(6)
+        dot_x = inner_x0 + u(8)
+        draw.ellipse(
+            (dot_x - dot_radius, center_y - dot_radius, dot_x + dot_radius, center_y + dot_radius),
+            fill=color + (255,),
+        )
+        core_radius = u(2.4)
+        draw.ellipse(
+            (
+                dot_x - core_radius,
+                center_y - core_radius,
+                dot_x + core_radius,
+                center_y + core_radius,
+            ),
+            fill=(255, 255, 255, 255),
+        )
+        label_x = dot_x + dot_radius + u(11)
+        _draw_text_mid(draw, label_x, center_y - u(9), project.nome, name_font, text_color + (255,))
+        subtitle = (
+            f"{project.etapa} · {project.progresso:.0f}%" if project.etapa else f"{project.progresso:.0f}%"
+        )
+        _draw_text_mid(draw, label_x, center_y + u(10), subtitle, sub_font, muted + (255,))
+
+        start = project.start_date(today)
+        end = project.end_date(today)
+        if end < dates[0] or start > dates[-1]:
+            continue
+        start_index = max(0, (start - dates[0]).days)
+        end_index = min(len(dates) - 1, (end - dates[0]).days)
+        bar_x0 = grid_x0 + start_index * col_width + u(6)
+        bar_x1 = grid_x0 + (end_index + 1) * col_width - u(6)
+        bar_height = min(u(26), max(u(16), row_height - u(12)))
+        bar_y0 = center_y - bar_height / 2
+        bar_y1 = center_y + bar_height / 2
+        if light:
             draw.rounded_rectangle(
                 (bar_x0, bar_y0, bar_x1, bar_y1),
-                radius=u(4) if light else bar_height / 2,
-                fill=color + ((24 if light else 58),),
-                outline=color + ((150 if light else 190),),
+                radius=u(7),
+                fill=color + (26,),
+                outline=color + (185,),
+                width=crisp,
+            )
+        else:
+            draw.rounded_rectangle(
+                (bar_x0, bar_y0, bar_x1, bar_y1),
+                radius=bar_height / 2,
+                fill=color + (58,),
+                outline=color + (190,),
                 width=outline,
             )
-            ratio = max(0.0, min(1.0, project.progresso / 100))
-            if ratio > 0:
-                fill_x1 = bar_x0 + (bar_x1 - bar_x0) * ratio
-                if fill_x1 - bar_x0 >= u(2):
+        ratio = max(0.0, min(1.0, project.progresso / 100))
+        if ratio > 0:
+            fill_x1 = bar_x0 + (bar_x1 - bar_x0) * ratio
+            if fill_x1 - bar_x0 >= u(2):
+                if light:
+                    fill_right = min(fill_x1, bar_x1 - u(2))
+                    draw.rounded_rectangle(
+                        (
+                            bar_x0 + u(2),
+                            bar_y0 + u(2),
+                            max(bar_x0 + u(5), fill_right),
+                            bar_y1 - u(2),
+                        ),
+                        radius=max(1, u(5)),
+                        fill=color + (255,),
+                    )
+                    endpoint_radius = u(5)
+                    endpoint_x = min(
+                        max(fill_x1 - u(1), bar_x0 + u(5)),
+                        bar_x1 - u(5),
+                    )
+                    draw.ellipse(
+                        (
+                            endpoint_x - endpoint_radius,
+                            center_y - endpoint_radius,
+                            endpoint_x + endpoint_radius,
+                            center_y + endpoint_radius,
+                        ),
+                        fill=(255, 255, 255, 255),
+                        outline=color + (255,),
+                        width=max(1, u(2)),
+                    )
+                else:
                     draw.rounded_rectangle(
                         (
                             bar_x0 + max(1, u(1)),
@@ -936,245 +1116,9 @@ def _draw_timeline(
                             max(bar_x0 + u(2), fill_x1),
                             bar_y1 - max(1, u(1)),
                         ),
-                        radius=max(1, u(3 if light else 6)),
-                        fill=color + ((230 if light else 205),),
+                        radius=max(1, u(6)),
+                        fill=color + (205,),
                     )
-                    if light:
-                        endpoint_radius = u(4)
-                        endpoint_x = min(max(fill_x1, bar_x0 + u(4)), bar_x1 - u(4))
-                        draw.ellipse(
-                            (
-                                endpoint_x - endpoint_radius,
-                                center_y - endpoint_radius,
-                                endpoint_x + endpoint_radius,
-                                center_y + endpoint_radius,
-                            ),
-                            fill=(255, 255, 255, 255),
-                            outline=color + (255,),
-                            width=max(1, u(2)),
-                        )
-            if bar_x1 - bar_x0 > u(54):
-                percent = f"{project.progresso:.0f}%"
-                percent_width = draw.textlength(percent, font=bar_font)
-                if light:
-                    tag_width = max(u(30), int(percent_width) + u(12))
-                    tag_height = max(u(10), min(bar_height - u(2), u(14)))
-                    tag_x1 = bar_x1 - u(3)
-                    tag_x0 = tag_x1 - tag_width
-                    draw.rounded_rectangle(
-                        (
-                            tag_x0,
-                            center_y - tag_height / 2,
-                            tag_x1,
-                            center_y + tag_height / 2,
-                        ),
-                        radius=u(4),
-                        fill=(255, 255, 255, 248),
-                        outline=color + (170,),
-                        width=outline,
-                    )
-                    _draw_text_mid(
-                        draw,
-                        tag_x0 + (tag_width - percent_width) / 2,
-                        center_y,
-                        percent,
-                        bar_font,
-                        text_color + (245,),
-                    )
-                else:
-                    draw.text(
-                        (bar_x1 - u(8) - percent_width, center_y - u(5)),
-                        percent,
-                        font=bar_font,
-                        fill=text_white,
-                    )
-
-    right_fill_light = (250, 250, 251, 245)
-    if light:
-        _draw_chamfered_rect(
-            draw,
-            (right_x0, inner_y0, right_x1, inner_y1),
-            u(11),
-            fill=right_fill_light,
-            outline=(10, 10, 10, 48),
-            width=outline,
-        )
-    else:
-        draw.rounded_rectangle(
-            (right_x0, inner_y0, right_x1, inner_y1),
-            radius=u(12),
-            fill=(255, 255, 255, 10),
-            outline=(255, 255, 255, 22),
-            width=outline,
-        )
-    right_pad = u(12)
-    rx = right_x0 + right_pad
-    title_y = inner_y0 + u(10)
-    title_font = fonts.bold(u(10))
-    draw.text((rx, title_y), "VISAO DA SEMANA", font=title_font, fill=accent + (230,))
-    if light:
-        _draw_node_emblem(
-            draw,
-            (right_x1 - u(17), title_y + u(6)),
-            u(5),
-            (15, 23, 42, 150),
-            width=outline,
-            background=right_fill_light,
-        )
-
-    counts = timeline.active_counts(today)
-    active_today = counts[today_index] if today_index is not None and today_index < len(counts) else 0
-    big_font = fonts.bold(u(28))
-    big_text = str(active_today)
-    big_y = title_y + u(14)
-    draw.text((rx, big_y), big_text, font=big_font, fill=text_color + (255,))
-    big_width = draw.textlength(big_text, font=big_font)
-    small_font = fonts.regular(u(10))
-    _draw_text_mid(
-        draw,
-        rx + big_width + u(8),
-        big_y + u(16),
-        "ativos hoje",
-        small_font,
-        muted + (235,),
-    )
-    average = (
-        sum(project.progresso for project in timeline.projetos) / len(timeline.projetos)
-        if timeline.projetos
-        else 0
-    )
-    summary = f"{len(timeline.projetos)} projetos | media {average:.0f}%"
-    draw.text((rx, big_y + u(34)), summary, font=small_font, fill=muted + (215,))
-
-    chart_top = inner_y0 + u(94 if light else 86)
-    chart_bottom = inner_y1 - u(28)
-    chart_height = max(u(20), chart_bottom - chart_top)
-    max_count = max(counts) if counts else 0
-    max_count = max(1, max_count)
-    slot_width = (right_x1 - rx - u(8)) / max(1, len(counts))
-    bar_font = fonts.bold(u(8))
-    label_font = fonts.regular(u(7))
-    base_offset = today_index if today_index is not None else 0
-
-    if light:
-        draw.line(
-            (rx + u(2), chart_bottom, right_x1 - u(10), chart_bottom),
-            fill=(15, 23, 42, 45),
-            width=outline,
-        )
-        column_width = slot_width * 0.36
-        points: list[tuple[float, float, int, bool]] = []
-        for index, count in enumerate(counts):
-            center_x = rx + u(4) + index * slot_width + slot_width / 2
-            value_y = chart_bottom - chart_height * (count / max_count if count > 0 else 0)
-            is_today = index == base_offset
-            points.append((center_x, value_y, count, is_today))
-            if count > 0:
-                draw.rounded_rectangle(
-                    (
-                        center_x - column_width / 2,
-                        value_y,
-                        center_x + column_width / 2,
-                        chart_bottom,
-                    ),
-                    radius=max(1, u(2)),
-                    fill=(17, 17, 17, 220) if is_today else (107, 114, 128, 34),
-                )
-        if len(points) > 1:
-            draw.line(
-                [(px, py) for px, py, _, _ in points],
-                fill=(15, 23, 42, 120),
-                width=outline,
-                joint="curve",
-            )
-        for center_x, value_y, count, is_today in points:
-            node_radius = u(5 if is_today else 4)
-            if is_today:
-                draw.ellipse(
-                    (
-                        center_x - node_radius,
-                        value_y - node_radius,
-                        center_x + node_radius,
-                        value_y + node_radius,
-                    ),
-                    fill=accent + (255,),
-                )
-                inner_radius = u(1.8)
-                draw.ellipse(
-                    (
-                        center_x - inner_radius,
-                        value_y - inner_radius,
-                        center_x + inner_radius,
-                        value_y + inner_radius,
-                    ),
-                    fill=(255, 255, 255, 255),
-                )
-            else:
-                draw.ellipse(
-                    (
-                        center_x - node_radius,
-                        value_y - node_radius,
-                        center_x + node_radius,
-                        value_y + node_radius,
-                    ),
-                    fill=(255, 255, 255, 255),
-                    outline=(107, 114, 128, 255),
-                    width=outline,
-                )
-            if count > 0:
-                value = str(count)
-                value_width = draw.textlength(value, font=bar_font)
-                draw.text(
-                    (center_x - value_width / 2, value_y - u(14)),
-                    value,
-                    font=bar_font,
-                    fill=(text_color if is_today else muted) + (240,),
-                )
-        for index in range(len(counts)):
-            center_x = rx + u(4) + index * slot_width + slot_width / 2
-            offset = index - base_offset
-            label = "hoje" if offset == 0 else f"{offset:+d}"
-            label_width_px = draw.textlength(label, font=label_font)
-            draw.text(
-                (center_x - label_width_px / 2, chart_bottom + u(6)),
-                label,
-                font=label_font,
-                fill=(accent if offset == 0 else muted) + (220,),
-            )
-    else:
-        bar_width = slot_width * 0.56
-        today_bar_alpha = 210
-        other_bar_alpha = 140
-        for index, count in enumerate(counts):
-            bx0 = rx + u(4) + index * slot_width + (slot_width - bar_width) / 2
-            bx1 = bx0 + bar_width
-            bar_h = int(chart_height * count / max_count) if count > 0 else 0
-            is_today = index == base_offset
-            if bar_h > 0:
-                by0 = chart_bottom - bar_h
-                color = accent if is_today else accent2
-                draw.rounded_rectangle(
-                    (bx0, by0, bx1, chart_bottom),
-                    radius=max(1, u(3)),
-                    fill=color + (today_bar_alpha if is_today else other_bar_alpha,),
-                )
-                value = str(count)
-                value_width = draw.textlength(value, font=bar_font)
-                draw.text(
-                    (bx0 + (bar_width - value_width) / 2, by0 - u(11)),
-                    value,
-                    font=bar_font,
-                    fill=(text_color if is_today else muted) + (230,),
-                )
-            offset = index - base_offset
-            label = "hoje" if offset == 0 else f"{offset:+d}"
-            label_width_px = draw.textlength(label, font=label_font)
-            draw.text(
-                (bx0 + (bar_width - label_width_px) / 2, chart_bottom + u(5)),
-                label,
-                font=label_font,
-                fill=(accent if offset == 0 else muted) + (220,),
-            )
 
 
 def _save_png_within_limit(image: Image.Image, output_path: Path, max_bytes: int) -> None:
@@ -1223,6 +1167,7 @@ def render_banner(
             moment,
             compact=True,
             window_text=f"{before_label} e {after_label}",
+            timeline=timeline,
         )
         _draw_timeline(draw, fonts, config, timeline, moment)
     else:

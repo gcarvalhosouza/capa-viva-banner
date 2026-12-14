@@ -92,8 +92,9 @@ negativo = "#D93025"
 ```
 
 O renderer detecta automaticamente fundo claro ou escuro: com fundo claro usa o estilo geometrico
-QuantON (paineis brancos com cantos chanfrados, nos circulares, linhas conectadas, destaque preto e
-grafico de rede por dia); com fundo escuro mantem os paineis translucidos e os brilhos coloridos.
+QuantON (paineis brancos com cantos chanfrados, nos circulares, linhas conectadas, destaque preto,
+indicadores grandes no topo e grafico de rede por dia); com fundo escuro mantem os paineis
+translucidos e os brilhos coloridos.
 
 `data/metricas.json` — ate 4 cards aparecem no banner:
 
@@ -198,8 +199,9 @@ tokens no navegador; a publicacao usa o `git` e o `gh` autenticados na sua maqui
 - `inicio_offset`/`fim_offset` sao dias relativos a hoje (`-1` = ontem, `0` = hoje, `7` = +7 dias).
   Opcionalmente use datas ISO reais nos campos `inicio`/`fim` (`AAAA-MM-DD`), que tem prioridade.
 - `progresso` vai de 0 a 100 e preenche a barra do projeto; `cor` e opcional (`#RRGGBB`).
-- O painel a direita mostra quantos projetos estao ativos hoje, a media de progresso e um grafico
-  de projetos ativos por dia em toda a janela.
+- O topo do banner mostra quantos projetos estao ativos hoje, a media de progresso e um grafico
+  de projetos ativos por dia em toda a janela; a tipografia e as barras sao ampliadas para manter
+  destaque e leitura no tamanho reduzido em que o LinkedIn exibe a capa.
 
 ## GitHub Actions (geracao + upload no LinkedIn)
 
