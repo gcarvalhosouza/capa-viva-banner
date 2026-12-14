@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -116,8 +117,8 @@ def state_to_config(payload: Any, config_path: Path) -> tuple[Config, list[Metri
     )
     background = _validate_background(_as_text(image_data.get("fundo_imagem"), "Fundo"), config_path)
     image = ImageSettings(
-        largura=_as_int(image_data.get("largura", 1584), "Largura", 320, 3000),
-        altura=_as_int(image_data.get("altura", 396), "Altura", 120, 1200),
+        largura=_as_int(image_data.get("largura", 7680), "Largura", 320, 8000),
+        altura=_as_int(image_data.get("altura", 1920), "Altura", 120, 4500),
         fonte=_as_text(image_data.get("fonte"), "Fonte") or None,
         fonte_regular=_as_text(image_data.get("fonte_regular"), "Fonte regular") or None,
         fundo_imagem=background,
@@ -180,4 +181,13 @@ def render_preview(
 ) -> Path:
     config, metrics = state_to_config(payload, config_path)
     history = History.load(history_path)
+    preview_width = min(1584, config.image.largura)
+    if preview_width < config.image.largura:
+        ratio = preview_width / config.image.largura
+        preview_image = replace(
+            config.image,
+            largura=preview_width,
+            altura=max(1, int(round(config.image.altura * ratio))),
+        )
+        config = replace(config, image=preview_image)
     return render_banner(config, metrics, history, output_path, datetime.now().astimezone())

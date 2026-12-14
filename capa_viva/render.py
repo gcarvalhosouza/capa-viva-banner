@@ -44,6 +44,32 @@ MONTHS = (
     "dez",
 )
 
+DESIGN_WIDTH = 1584
+DESIGN_HEIGHT = 396
+MAX_OUTPUT_BYTES = 7_000_000
+
+
+@dataclass(frozen=True)
+class Scale:
+    sx: float
+    sy: float
+    uniform: float
+
+    def x(self, value: float) -> float:
+        return value * self.sx
+
+    def y(self, value: float) -> float:
+        return value * self.sy
+
+    def u(self, value: float) -> int:
+        return max(1, int(round(value * self.uniform)))
+
+
+def _scale_for(width: int, height: int) -> Scale:
+    sx = width / DESIGN_WIDTH
+    sy = height / DESIGN_HEIGHT
+    return Scale(sx=sx, sy=sy, uniform=min(sx, sy))
+
 
 def hex_to_rgb(value: str) -> tuple[int, int, int]:
     cleaned = value.strip().lstrip("#")
@@ -107,11 +133,15 @@ def _gradient(width: int, height: int, start: tuple[int, int, int], end: tuple[i
 def _glow(
     width: int, height: int, color: tuple[int, int, int], center: tuple[float, float], strength: float
 ) -> Image.Image:
-    size = max(width, height) * 2
+    factor = max(1, max(width, height) // 1024)
+    low_width = max(1, width // factor)
+    low_height = max(1, height // factor)
+    size = max(low_width, low_height) * 2
     mask = ImageOps.invert(Image.radial_gradient("L")).resize((size, size), Image.Resampling.BILINEAR)
-    left = int(size / 2 - center[0] * width)
-    top = int(size / 2 - center[1] * height)
-    mask = mask.crop((left, top, left + width, top + height))
+    left = int(size / 2 - center[0] * low_width)
+    top = int(size / 2 - center[1] * low_height)
+    mask = mask.crop((left, top, left + low_width, top + low_height))
+    mask = mask.resize((width, height), Image.Resampling.BILINEAR)
     mask = mask.point(lambda value: int(value * strength))
     layer = Image.new("RGBA", (width, height), color + (0,))
     layer.putalpha(mask)
@@ -160,9 +190,14 @@ def _background(width: int, height: int, config: Config) -> Image.Image:
 
     dots = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     dot_draw = ImageDraw.Draw(dots)
-    for x in range(24, width, 44):
-        for y in range(20, height, 44):
-            dot_draw.ellipse((x - 1, y - 1, x + 1, y + 1), fill=(255, 255, 255, 16))
+    scale = _scale_for(width, height)
+    start_x = max(1, int(round(scale.x(24))))
+    start_y = max(1, int(round(scale.y(20))))
+    step = max(4, scale.u(44))
+    radius = scale.u(1)
+    for x in range(start_x, width, step):
+        for y in range(start_y, height, step):
+            dot_draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=(255, 255, 255, 16))
     return Image.alpha_composite(base, dots)
 
 
@@ -198,6 +233,7 @@ def _rounded_badge(
     background: tuple[int, int, int],
     padding_x: int = 12,
     padding_y: int = 6,
+    outline_width: int = 1,
 ) -> int:
     x0, y0, x1, y1 = xy
     text_width = int(draw.textlength(text, font=font))
@@ -207,43 +243,70 @@ def _rounded_badge(
     text_x = x0 + (width - text_width) // 2
     text_y = y0 + (height - text_height) // 2 - font.getbbox("Ag")[1]
     draw.rounded_rectangle(
-        xy, radius=(height // 2), fill=background + (255,), outline=foreground + (90,), width=1
+        xy,
+        radius=(height // 2),
+        fill=background + (255,),
+        outline=foreground + (90,),
+        width=outline_width,
     )
     draw.text((text_x, text_y), text, font=font, fill=foreground + (255,))
     return x0 + width + padding_x
 
 
 def _draw_header(draw: ImageDraw.ImageDraw, fonts: FontSet, config: Config, now: datetime) -> None:
-    margin = 60
+    width = config.image.largura
+    scale = _scale_for(width, config.image.altura)
+    margin = round(scale.x(60))
     accent = hex_to_rgb(config.colors.acento)
     text_color = hex_to_rgb(config.colors.texto)
     muted = hex_to_rgb(config.colors.texto_suave)
 
-    badge_font = fonts.bold(13)
+    badge_font = fonts.bold(scale.u(13))
     badge_text = "DADOS EM TEMPO REAL"
-    badge_width = int(draw.textlength(badge_text, font=badge_font)) + 36
+    badge_width = int(draw.textlength(badge_text, font=badge_font)) + scale.u(36)
     _rounded_badge(
         draw,
-        (margin, 40, margin + badge_width, 68),
+        (
+            margin,
+            round(scale.y(40)),
+            margin + badge_width,
+            round(scale.y(68)),
+        ),
         badge_text,
         badge_font,
         accent,
         (18, 28, 52),
         padding_x=0,
         padding_y=0,
+        outline_width=scale.u(1),
     )
 
-    draw.text((margin, 76), config.profile.nome, font=fonts.bold(42), fill=text_color + (255,))
+    draw.text(
+        (margin, round(scale.y(76))),
+        config.profile.nome,
+        font=fonts.bold(scale.u(42)),
+        fill=text_color + (255,),
+    )
 
     subtitle = config.profile.titulo
     if config.profile.localizacao:
         subtitle = f"{subtitle}  |  {config.profile.localizacao}"
-    draw.text((margin, 130), subtitle, font=fonts.regular(20), fill=muted + (255,))
+    draw.text(
+        (margin, round(scale.y(130))),
+        subtitle,
+        font=fonts.regular(scale.u(20)),
+        fill=muted + (255,),
+    )
 
     stamp = f"{now.day:02d} {MONTHS[now.month - 1]} {now.year}, {now:%H:%M}"
-    stamp_font = fonts.regular(14)
+    stamp_font = fonts.regular(scale.u(14))
     stamp_width = draw.textlength(stamp, font=stamp_font)
-    draw.text((config.image.largura - margin - stamp_width, 48), stamp, font=stamp_font, fill=muted + (255,))
+    draw.text(
+        (width - margin - stamp_width, round(scale.y(48))),
+        stamp,
+        font=stamp_font,
+        fill=muted + (255,),
+    )
 
 
 def _draw_card(
@@ -256,17 +319,35 @@ def _draw_card(
     box: tuple[int, int, int, int],
 ) -> None:
     x0, y0, x1, y1 = box
-    padding = 22
+    scale = _scale_for(config.image.largura, config.image.altura)
+    padding = round(scale.x(22))
+    line_height = round(scale.y(20))
+    outline = scale.u(1)
     accent = hex_to_rgb(metric.cor or config.colors.acento)
     text_color = hex_to_rgb(config.colors.texto)
     muted = hex_to_rgb(config.colors.texto_suave)
     positive = hex_to_rgb(config.colors.positivo)
     negative = hex_to_rgb(config.colors.negativo)
 
-    draw.rounded_rectangle(box, radius=18, fill=(255, 255, 255, 18), outline=(255, 255, 255, 30), width=1)
-    draw.rounded_rectangle((x0, y0 + 20, x0 + 4, y0 + 74), radius=2, fill=accent + (220,))
+    draw.rounded_rectangle(
+        box,
+        radius=scale.u(18),
+        fill=(255, 255, 255, 18),
+        outline=(255, 255, 255, 30),
+        width=outline,
+    )
+    draw.rounded_rectangle(
+        (x0, y0 + round(scale.y(20)), x0 + scale.u(4), y0 + round(scale.y(74))),
+        radius=scale.u(2),
+        fill=accent + (220,),
+    )
 
-    draw.text((x0 + padding, y0 + 16), format_value(metric), font=fonts.bold(36), fill=text_color + (255,))
+    draw.text(
+        (x0 + padding, y0 + round(scale.y(16))),
+        format_value(metric),
+        font=fonts.bold(scale.u(36)),
+        fill=text_color + (255,),
+    )
 
     delta_info = history.delta(metric.chave, metric.dias_tendencia, now)
     if delta_info is not None:
@@ -278,19 +359,19 @@ def _draw_card(
         else:
             color = muted
             label = "— 0%"
-        badge_font = fonts.bold(12)
-        badge_width = int(draw.textlength(label, font=badge_font)) + 20
-        badge_height = 24
+        badge_font = fonts.bold(scale.u(12))
+        badge_width = int(draw.textlength(label, font=badge_font)) + scale.u(20)
+        badge_height = scale.u(24)
         badge_x1 = x1 - padding
         badge_x0 = badge_x1 - badge_width
-        badge_y0 = y0 + 18
+        badge_y0 = y0 + round(scale.y(18))
         badge_y1 = badge_y0 + badge_height
         draw.rounded_rectangle(
             (badge_x0, badge_y0, badge_x1, badge_y1),
-            radius=12,
+            radius=scale.u(12),
             fill=color + (38,),
             outline=color + (110,),
-            width=1,
+            width=outline,
         )
         text_width = draw.textlength(label, font=badge_font)
         text_height = badge_font.getbbox("Ag")[3] - badge_font.getbbox("Ag")[1]
@@ -304,37 +385,55 @@ def _draw_card(
             fill=color + (255,),
         )
 
-    label_font = fonts.regular(15)
-    lines = _wrap_text(draw, metric.rotulo, label_font, (x1 - x0) - padding * 2, 2)
+    label_font = fonts.regular(scale.u(15))
+    lines = _wrap_text(draw, metric.rotulo, label_font, int((x1 - x0) - padding * 2), 2)
     for index, line in enumerate(lines):
-        draw.text((x0 + padding, y0 + 66 + index * 20), line, font=label_font, fill=muted + (255,))
+        draw.text(
+            (x0 + padding, y0 + round(scale.y(66)) + index * line_height),
+            line,
+            font=label_font,
+            fill=muted + (255,),
+        )
 
-    chart_top = y0 + 108
-    chart_bottom = y1 - 18
+    chart_top = y0 + round(scale.y(108))
+    chart_bottom = y1 - round(scale.y(18))
     if metric.meta:
         ratio = 0.0 if not metric.meta else max(0.0, min(1.0, metric.valor / metric.meta))
         percentage = f"{ratio * 100:.0f}%".replace(".", ",")
-        percent_font = fonts.regular(12)
+        percent_font = fonts.regular(scale.u(12))
         percent_width = draw.textlength(percentage, font=percent_font)
         draw.text(
-            (x1 - padding - percent_width, chart_top - 4), percentage, font=percent_font, fill=muted + (255,)
+            (x1 - padding - percent_width, chart_top - round(scale.y(4))),
+            percentage,
+            font=percent_font,
+            fill=muted + (255,),
         )
-        bar_height = 8
+        bar_height = scale.u(8)
         bar_top = chart_bottom - bar_height
         draw.rounded_rectangle(
-            (x0 + padding, bar_top, x1 - padding, bar_top + bar_height), radius=4, fill=(255, 255, 255, 30)
+            (x0 + padding, bar_top, x1 - padding, bar_top + bar_height),
+            radius=scale.u(4),
+            fill=(255, 255, 255, 30),
         )
         filled = x0 + padding + int((x1 - x0 - padding * 2) * ratio)
         if filled > x0 + padding:
             draw.rounded_rectangle(
-                (x0 + padding, bar_top, filled, bar_top + bar_height), radius=4, fill=accent + (230,)
+                (x0 + padding, bar_top, filled, bar_top + bar_height),
+                radius=scale.u(4),
+                fill=accent + (230,),
             )
         return
 
     if metric.sparkline:
         series = history.daily_series(metric.chave, days=metric.dias_tendencia * 3, now=now)
         if series:
-            _draw_sparkline(draw, (x0 + padding, chart_top, x1 - padding, chart_bottom), series, accent)
+            _draw_sparkline(
+                draw,
+                (x0 + padding, chart_top, x1 - padding, chart_bottom),
+                series,
+                accent,
+                line_width=scale.u(2),
+            )
 
 
 def _draw_sparkline(
@@ -342,6 +441,7 @@ def _draw_sparkline(
     box: tuple[int, int, int, int],
     series: list[float],
     color: tuple[int, int, int],
+    line_width: int = 2,
 ) -> None:
     x0, y0, x1, y1 = box
     minimum = min(series)
@@ -353,7 +453,7 @@ def _draw_sparkline(
         ratio_y = 0.5 if span <= 0 else (value - minimum) / span
         points.append((x0 + (x1 - x0) * ratio_x, y1 - (y1 - y0) * ratio_y))
     draw.polygon([(x0, y1), *points, (x1, y1)], fill=color + (40,))
-    draw.line(points, fill=color + (210,), width=2, joint="curve")
+    draw.line(points, fill=color + (210,), width=line_width, joint="curve")
 
 
 def _draw_cards(
@@ -369,10 +469,11 @@ def _draw_cards(
         return
     width = config.image.largura
     height = config.image.altura
-    margin = 60
-    gap = 20
-    card_top = 186
-    card_height = max(height - card_top - 54, 90)
+    scale = _scale_for(width, height)
+    margin = round(scale.x(60))
+    gap = round(scale.x(20))
+    card_top = round(scale.y(186))
+    card_height = max(height - card_top - round(scale.y(54)), scale.u(90))
     card_width = (width - margin * 2 - gap * (len(visible) - 1)) // len(visible)
     for index, metric in enumerate(visible):
         x0 = margin + index * (card_width + gap)
@@ -382,19 +483,34 @@ def _draw_cards(
 
 
 def _draw_footer(draw: ImageDraw.ImageDraw, fonts: FontSet, config: Config) -> None:
-    margin = 60
+    scale = _scale_for(config.image.largura, config.image.altura)
+    margin = round(scale.x(60))
     muted = hex_to_rgb(config.colors.texto_suave)
-    footer_font = fonts.regular(13)
-    draw.text((margin, config.image.altura - 32), config.rodape, font=footer_font, fill=muted + (200,))
+    footer_font = fonts.regular(scale.u(13))
+    footer_y = config.image.altura - round(scale.y(32))
+    draw.text((margin, footer_y), config.rodape, font=footer_font, fill=muted + (200,))
     if config.profile.linkedin_slug:
         slug = f"linkedin.com/in/{config.profile.linkedin_slug}"
         width = draw.textlength(slug, font=footer_font)
         draw.text(
-            (config.image.largura - margin - width, config.image.altura - 32),
+            (config.image.largura - margin - width, footer_y),
             slug,
             font=footer_font,
             fill=muted + (160,),
         )
+
+
+def _save_png_within_limit(image: Image.Image, output_path: Path, max_bytes: int) -> None:
+    candidate = image
+    while True:
+        candidate.save(output_path, format="PNG", optimize=True, compress_level=9)
+        if output_path.stat().st_size <= max_bytes:
+            return
+        if candidate.width <= 320:
+            return
+        new_width = max(320, int(candidate.width * 0.92))
+        new_height = max(1, int(round(candidate.height * new_width / candidate.width)))
+        candidate = candidate.resize((new_width, new_height), Image.Resampling.LANCZOS)
 
 
 def render_banner(
@@ -416,5 +532,5 @@ def render_banner(
     _draw_footer(draw, fonts, config)
     result = Image.alpha_composite(base.convert("RGBA"), overlay).convert("RGB")
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    result.save(output_path, format="PNG", optimize=True)
+    _save_png_within_limit(result, output_path, MAX_OUTPUT_BYTES)
     return output_path

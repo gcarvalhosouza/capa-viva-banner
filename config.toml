@@ -7,8 +7,8 @@ localizacao = "Brasil"
 linkedin_slug = ""
 
 [imagem]
-largura = 1584
-altura = 396
+largura = 7680
+altura = 1920
 fonte = ""
 fonte_regular = ""
 fundo_imagem = "assets/fundo-padrao.png"

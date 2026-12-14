@@ -316,11 +316,11 @@
           <div class="grid three">
             <div class="field">
               <label for="i-largura">Largura (px)</label>
-              <input type="number" id="i-largura" min="320" max="3000" />
+              <input type="number" id="i-largura" min="320" max="8000" />
             </div>
             <div class="field">
               <label for="i-altura">Altura (px)</label>
-              <input type="number" id="i-altura" min="120" max="1200" />
+              <input type="number" id="i-altura" min="120" max="4500" />
             </div>
             <div class="field">
               <label for="i-fonte">Fonte bold (.ttf)</label>
@@ -331,7 +331,13 @@
               <input type="text" id="i-fonte-regular" placeholder="vazio = fonte do sistema" />
             </div>
           </div>
-          <p class="hint">O padrão do LinkedIn é 1584 × 396. Para usar fonte personalizada no GitHub, coloque o arquivo <code>.ttf</code> no repositório e informe o caminho relativo.</p>
+          <div class="btn-row">
+            <button class="btn small" type="button" data-size="1920x480">HD 1920×480</button>
+            <button class="btn small" type="button" data-size="2560x640">QHD 2560×640</button>
+            <button class="btn small" type="button" data-size="3840x960">4K 3840×960</button>
+            <button class="btn small primary" type="button" data-size="7680x1920">8K 7680×1920</button>
+          </div>
+          <p class="hint">Padrão atual: <strong>8K (7680 × 1920)</strong>, mesma proporção 4:1 do banner. A geração é feita em alta resolução real (vetorial) e o renderer reduz automaticamente se o PNG passar de 7 MB. A prévia ao vivo é renderizada em 1584 × 396 para ser rápida. Para usar fonte personalizada no GitHub, coloque o arquivo <code>.ttf</code> no repositório e informe o caminho relativo.</p>
         </section>
 
         <section class="panel">
@@ -789,6 +795,16 @@
           state.imagem.fonte_regular = $("i-fonte-regular").value.trim();
           schedulePreview();
         });
+        document.querySelectorAll("[data-size]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const [width, height] = button.dataset.size.split("x").map((value) => parseInt(value, 10));
+            state.imagem.largura = width;
+            state.imagem.altura = height;
+            $("i-largura").value = width;
+            $("i-altura").value = height;
+            schedulePreview();
+          });
+        });
 
         document.querySelectorAll("[data-color]").forEach((input) => {
           input.addEventListener("input", () => {
@@ -940,7 +956,7 @@
             rodape: data.rodape || "",
             perfil: { nome: "", titulo: "", localizacao: "", linkedin_slug: "", ...(data.perfil || {}) },
             imagem: {
-              largura: 1584, altura: 396, fonte: "", fonte_regular: "",
+              largura: 7680, altura: 1920, fonte: "", fonte_regular: "",
               fundo_imagem: "", fundo_opacidade: 0.35, ...(data.imagem || {})
             },
             cores: { ...(data.cores || {}) },

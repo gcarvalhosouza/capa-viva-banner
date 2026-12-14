@@ -113,3 +113,17 @@ def test_render_preview_applies_background_image(tmp_path: Path) -> None:
     with Image.open(output_with_bg) as with_bg, Image.open(output_without_bg) as without_bg:
         assert with_bg.size == (640, 160)
         assert with_bg.getpixel((4, 4)) != without_bg.getpixel((4, 4))
+
+
+def test_render_preview_downscales_8k_state(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.toml"
+    history_path = tmp_path / "historico.json"
+    output = tmp_path / "preview.png"
+    state = _state(tmp_path)
+    state["imagem"]["largura"] = 7680
+    state["imagem"]["altura"] = 1920
+
+    render_preview(state, config_path, history_path, output)
+
+    with Image.open(output) as preview:
+        assert preview.size == (1584, 396)

@@ -66,8 +66,8 @@ localizacao = "Brasil"
 linkedin_slug = "seu-usuario"   # usado pelo upload automatico
 
 [imagem]
-largura = 1584
-altura = 396
+largura = 7680                   # 8K com proporcao 4:1 (o renderer escala o layout)
+altura = 1920
 fonte = ""                       # vazio = fonte do sistema (DejaVu no CI, Segoe no Windows)
 fonte_regular = ""
 fundo_imagem = "assets/fundo-padrao.png"  # vazio = apenas gradiente
@@ -143,7 +143,10 @@ Abre `http://127.0.0.1:8765` no navegador com:
 - **Cores e estilo**: 8 cores editaveis + presets (Padrao, Aurora, Oceano, Sunset, Grafite, Papel).
 - **Background**: usar/remover o background padrao (`assets/fundo-padrao.png`), enviar uma
   imagem propria (salva em `assets/fundo.png`) e ajustar a opacidade da mistura com o gradiente.
-- **Dimensoes e fontes**: largura, altura e caminhos de fontes `.ttf` opcionais.
+- **Dimensoes e fontes**: largura, altura, presets HD/QHD/4K/8K e caminhos de fontes `.ttf` opcionais.
+  O padrao e **8K (7680 x 1920, proporcao 4:1)**; o layout e desenhado em alta resolucao real
+  (fontes, cards, linhas e brilhos escalados) e o PNG e otimizado para ficar **abaixo de 7 MB**
+  (se necessario, o renderer reduz gradualmente a resolucao mantendo a proporcao).
 - **Indicadores**: adicionar, remover, reordenar e editar rotulo, valor, formato, cor, sparkline,
   dias de tendencia e meta (barra de progresso). Apenas os 4 primeiros cards aparecem no banner.
 - **Previa ao vivo**: gerada pelo mesmo `capa_viva.render`, sem gravar no historico.
