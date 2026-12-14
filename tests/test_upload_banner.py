@@ -1,0 +1,52 @@
+from __future__ import annotations
+
+import importlib
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_upload_module() -> Any:
+    scripts_dir = str(ROOT / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    return importlib.import_module("upload_banner")
+
+
+def test_resolve_target_url_defaults_to_logged_account() -> None:
+    module = _load_upload_module()
+    parser = module.build_parser()
+
+    assert module._resolve_target_url(parser.parse_args([])) == "https://www.linkedin.com/in/me/"
+    assert (
+        module._resolve_target_url(parser.parse_args(["--slug", "meu-perfil/"]))
+        == "https://www.linkedin.com/in/meu-perfil"
+    )
+    assert (
+        module._resolve_target_url(parser.parse_args(["--profile-url", "https://www.linkedin.com/in/outro/"]))
+        == "https://www.linkedin.com/in/outro"
+    )
+
+
+def test_resolve_channel_accepts_bundled() -> None:
+    module = _load_upload_module()
+    assert module._resolve_channel("bundled") is None
+    assert module._resolve_channel("") is None
+    assert module._resolve_channel("chrome") == "chrome"
+
+
+def test_headless_and_ci_are_non_interactive(monkeypatch: Any) -> None:
+    module = _load_upload_module()
+    parser = module.build_parser()
+
+    headless_args = parser.parse_args(["--headless"])
+    assert not module._is_interactive_run(headless_args)
+
+    monkeypatch.setenv("CI", "true")
+    headed_args = parser.parse_args([])
+    assert not module._is_interactive_run(headed_args)
+
+    monkeypatch.delenv("CI", raising=False)
+    assert module._is_interactive_run(headed_args)

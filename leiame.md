@@ -5,8 +5,10 @@ linhas analisadas, datasets tratados, obras acompanhadas e projetos desenvolvido
 periodica, mini graficos de tendencia e timestamp de atualizacao.
 
 - **Geracao**: Python + Pillow (`capa_viva/`), sem dependencia de browser.
-- **Agendamento**: GitHub Actions (`cron` a cada 6 h) gera o PNG, commita no repo e publica no Pages.
-- **Publicacao no LinkedIn**: script local com Playwright (`scripts/upload_banner.py`).
+- **Agendamento**: GitHub Actions (`cron` a cada 2 h) gera o PNG, commita no repo, publica no Pages
+  e envia o banner para a capa do LinkedIn.
+- **Publicacao no LinkedIn**: Playwright (`scripts/upload_banner.py`), local ou no GitHub Actions com a
+  sessao do LinkedIn guardada em secret.
 
 ## Estrutura
 
@@ -25,8 +27,10 @@ capa-viva/
 │   ├── metrics.py              # modelo e formatacao das metricas
 │   ├── history.py              # snapshots, deltas e series diarias
 │   ├── render.py               # desenho do banner com Pillow
+│   ├── linkedin.py             # filtro/validacao da sessao do LinkedIn
 │   └── storage.py              # leitura/escrita atomica de JSON
 ├── scripts/upload_banner.py    # upload automatico da capa via Playwright
+├── scripts/exportar_sessao_linkedin.py
 ├── tests/                      # pytest
 └── .github/workflows/atualizar-capa.yml
 ```
@@ -46,7 +50,7 @@ playwright install chromium      # navegador usado no upload
 `config.toml`:
 
 ```toml
-rodape = "Capa gerada automaticamente | metricas atualizadas a cada 6 h"
+rodape = "Capa gerada automaticamente | metricas atualizadas a cada 2 h"
 
 [perfil]
 nome = "Guilherme"
@@ -117,16 +121,34 @@ Para integrar com o seu pipeline de dados (ETL, notebook, cron), chame no final:
 python -m capa_viva metrics add linhas_analisadas "$(python -c "import pandas as pd; print(len(pd.read_parquet('dados.parquet')))")"
 ```
 
-## GitHub Actions (geracao automatica)
+## GitHub Actions (geracao + upload no LinkedIn)
 
 1. Crie um repositorio e copie o conteudo de `capa-viva/` para a raiz dele.
 2. Em **Settings > Pages**, defina **Source: GitHub Actions**.
-3. `.github/workflows/atualizar-capa.yml` roda `0 */6 * * *`: gera o banner, commita `public/banner.png`
-   e `data/historico.json`, e publica a pasta `public/` no GitHub Pages.
+3. `.github/workflows/atualizar-capa.yml` roda `0 */2 * * *`: gera o banner, commita `public/banner.png`
+   e `data/historico.json`, publica a pasta `public/` no GitHub Pages e executa o job
+   `publicar-linkedin`, que envia o banner para a capa do perfil.
 4. URL publica do banner: `https://<usuario>.github.io/<repo>/banner.png`.
 
-O workflow nao usa secrets. Se o branch padrao tiver protecao contra push, libere o bot `github-actions[bot]`
-ou troque o passo de commit por um deploy externo.
+### Configurar o secret `LINKEDIN_STORAGE_STATE`
+
+O job `publicar-linkedin` so roda quando o secret `LINKEDIN_STORAGE_STATE` existe. Ele usa apenas
+cookies do dominio `linkedin.com` (incluindo `li_at`), filtrados a partir do `storage_state.json` local:
+
+```bash
+# 1) Gere/atualize a sessao local (faca login manualmente se necessario)
+python scripts/login_save.py
+
+# 2) Valide e envie a sessao filtrada em base64 para o GitHub (nao imprime os cookies)
+python scripts/exportar_sessao_linkedin.py --base64 | gh secret set LINKEDIN_STORAGE_STATE -R gcarvalhosouza/capa-viva-banner
+```
+
+No CI o Playwright usa o Chromium embutido (`--channel bundled`), executa com `xvfb-run` e
+`--storage-state` (sem perfil persistente). Se o secret estiver ausente, o upload e ignorado com um
+aviso no log, sem quebrar o workflow de geracao. Quando a sessao expirar, repita os dois passos acima.
+
+O workflow nao imprime cookies nem o conteudo do secret. Se o branch padrao tiver protecao contra push,
+libere o bot `github-actions[bot]` ou troque o passo de commit por um deploy externo.
 
 ## Upload automatico da capa (local, Playwright)
 
@@ -136,12 +158,14 @@ python scripts/upload_banner.py --slug seu-usuario --channel chrome
 
 - Na primeira execucao o navegador abre sem sessao: faca login manualmente e aguarde o redirect.
   A sessao fica em `.perfil-navegador/` (ignorada pelo git).
-- O script abre `linkedin.com/in/<slug>/edit/`, injeta o PNG no campo de capa e clica em Salvar.
+- O script abre o perfil, aciona a edicao da imagem de fundo, injeta o PNG e clica em Salvar.
 - Opcoes: `--dry-run` (seleciona sem salvar), `--headless`, `--profile-url`, `--timeout`,
-  `--remote-url` (compara o hash com o banner remoto e pula o upload se forem iguais), `--force`.
+  `--storage-state CAMINHO` (usa um storage_state filtrado em vez do perfil persistente),
+  `--channel bundled` (Chromium do Playwright), `--remote-url` (compara o hash com o banner remoto e
+  pula o upload se forem iguais), `--force`.
 - Evidencia do ultimo upload: `output/ultimo-upload.png`.
 
-Agendamento local no Windows (Task Scheduler, a cada 6 h):
+Agendamento local no Windows (Task Scheduler, a cada 2 h):
 
 ```bash
 python C:\caminho\capa-viva\scripts\upload_banner.py --slug seu-usuario --remote-url https://<usuario>.github.io/<repo>/banner.png
@@ -156,9 +180,11 @@ e nenhum acesso a conta e Needed.
 ## Aviso importante
 
 Automatizar o browser do LinkedIn pode contrariar os Termos de Servico da plataforma e acionar
-verificacoes de seguranca ou bloqueios de conta. Use apenas na sua propria conta, com baixa
-frequencia, e nunca automatize login, captcha ou verificacoes. A rota da secao "Em Destaque" e
-totalmente dentro das regras.
+verificacoes de seguranca ou bloqueios de conta, especialmente a partir de IPs de datacenter do
+GitHub Actions. Use apenas na sua propria conta, com baixa frequencia, e nunca automatize login,
+captcha ou verificacoes. Se o LinkedIn bloquear/challengear a sessao, pare o job `publicar-linkedin` e
+use a rota da secao "Em Destaque", que e totalmente dentro das regras. O cookie `li_at` e sensivel:
+nunca commite `storage_state.json` (ele ja esta no `.gitignore`) e guarde-o somente em GitHub Secrets.
 
 ## Qualidade
 

@@ -2,7 +2,7 @@ name: Atualizar capa
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "0 */2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -45,6 +45,13 @@ jobs:
             git push
           fi
 
+      - name: Disponibilizar banner para publicacao
+        uses: actions/upload-artifact@v4
+        with:
+          name: banner
+          path: public/banner.png
+          retention-days: 1
+
       - name: Publicar no GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
@@ -60,3 +67,72 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+  publicar-linkedin:
+    needs: gerar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar secret da sessao do LinkedIn
+        id: config
+        env:
+          LINKEDIN_STORAGE_STATE: ${{ secrets.LINKEDIN_STORAGE_STATE }}
+        run: |
+          if [ -n "$LINKEDIN_STORAGE_STATE" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Secret LINKEDIN_STORAGE_STATE ausente; upload no LinkedIn ignorado."
+          fi
+
+      - name: Checkout
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Baixar banner gerado
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: banner
+          path: public
+
+      - name: Instalar dependencias
+        if: steps.config.outputs.enabled == 'true'
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Decodificar e validar sessao do LinkedIn
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          LINKEDIN_STORAGE_STATE: ${{ secrets.LINKEDIN_STORAGE_STATE }}
+        run: |
+          printf '%s' "$LINKEDIN_STORAGE_STATE" | base64 -d > "$RUNNER_TEMP/linkedin_state.json"
+          python scripts/exportar_sessao_linkedin.py --input "$RUNNER_TEMP/linkedin_state.json"
+
+      - name: Enviar banner ao LinkedIn
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          LINKEDIN_STORAGE_STATE: ${{ secrets.LINKEDIN_STORAGE_STATE }}
+        run: |
+          command -v xvfb-run >/dev/null || (sudo apt-get update && sudo apt-get install -y xvfb)
+          xvfb-run -a python scripts/upload_banner.py \
+            --banner public/banner.png \
+            --storage-state "$RUNNER_TEMP/linkedin_state.json" \
+            --channel bundled \
+            --timeout 60000
+
+      - name: Salvar evidencia do upload
+        if: always() && steps.config.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-linkedin
+          path: output/*.png
+          if-no-files-found: ignore
+          retention-days: 7
