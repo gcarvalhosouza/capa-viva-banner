@@ -210,7 +210,11 @@ def _js_click_cover_menu_item(page: Page) -> str | None:
     result = page.evaluate(
         """() => {
             const items = Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"]'));
-            const re = /(adicionar|editar|alterar|add|edit|change).{0,30}(imagem de capa|foto de capa|cover|background|fundo)/i;
+            const re = new RegExp(
+                '(adicionar|editar|alterar|add|edit|change).{0,30}' +
+                '(imagem de capa|foto de capa|cover|background|fundo)',
+                'i'
+            );
             let target = items.find((el) => re.test((el.innerText || '').trim()));
             if (!target) target = items[0];
             if (!target) return null;
