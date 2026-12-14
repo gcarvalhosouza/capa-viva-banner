@@ -267,6 +267,17 @@
               <input type="text" id="p-slug" placeholder="seu-usuario" />
             </div>
             <div class="field">
+              <label for="p-fuso">Fuso horário do timestamp</label>
+              <input type="text" id="p-fuso" list="fuso-opcoes" placeholder="America/Sao_Paulo" />
+              <datalist id="fuso-opcoes">
+                <option value="America/Sao_Paulo">Brasília / São Paulo (UTC-3)</option>
+                <option value="America/Manaus">Manaus (UTC-4)</option>
+                <option value="America/Rio_Branco">Rio Branco (UTC-5)</option>
+                <option value="America/Noronha">Fernando de Noronha (UTC-2)</option>
+                <option value="UTC">UTC</option>
+              </datalist>
+            </div>
+            <div class="field" style="grid-column: 1 / -1">
               <label for="p-rodape">Texto do rodapé</label>
               <input type="text" id="p-rodape" />
             </div>
@@ -436,6 +447,7 @@
       function collectState() {
         return {
           rodape: state.rodape,
+          fuso_horario: state.fuso_horario || "America/Sao_Paulo",
           perfil: { ...state.perfil },
           imagem: {
             ...state.imagem,
@@ -753,6 +765,7 @@
         $("p-titulo").value = state.perfil.titulo || "";
         $("p-local").value = state.perfil.localizacao || "";
         $("p-slug").value = state.perfil.linkedin_slug || "";
+        $("p-fuso").value = state.fuso_horario || "America/Sao_Paulo";
         $("p-rodape").value = state.rodape || "";
         $("i-largura").value = state.imagem.largura;
         $("i-altura").value = state.imagem.altura;
@@ -775,6 +788,10 @@
         bindProfile("p-titulo", "titulo");
         bindProfile("p-local", "localizacao");
         bindProfile("p-slug", "linkedin_slug");
+        $("p-fuso").addEventListener("input", () => {
+          state.fuso_horario = $("p-fuso").value.trim() || "America/Sao_Paulo";
+          schedulePreview();
+        });
         $("p-rodape").addEventListener("input", () => {
           state.rodape = $("p-rodape").value;
           schedulePreview();
@@ -954,6 +971,7 @@
           }
           state = {
             rodape: data.rodape || "",
+            fuso_horario: data.fuso_horario || "America/Sao_Paulo",
             perfil: { nome: "", titulo: "", localizacao: "", linkedin_slug: "", ...(data.perfil || {}) },
             imagem: {
               largura: 7680, altura: 1920, fonte: "", fonte_regular: "",

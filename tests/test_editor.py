@@ -21,6 +21,7 @@ def _state(tmp_path: Path) -> dict[str, Any]:
     Image.new("RGB", (64, 16), (200, 30, 30)).save(background)
     return {
         "rodape": "Rodape de teste",
+        "fuso_horario": "America/Sao_Paulo",
         "perfil": {
             "nome": "Guilherme",
             "titulo": "Dados",
@@ -68,6 +69,7 @@ def test_editor_state_roundtrip_and_save(tmp_path: Path) -> None:
     loaded_metrics = load_metrics(metrics_path)
 
     assert loaded.profile.nome == "Guilherme"
+    assert loaded.fuso_horario == "America/Sao_Paulo"
     assert loaded.image.fundo_imagem == "bg.png"
     assert loaded.image.fundo_opacidade == 0.5
     assert loaded.colors.acento == "#5EEAD4"

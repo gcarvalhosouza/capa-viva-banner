@@ -58,6 +58,7 @@ playwright install chromium      # navegador usado no upload
 
 ```toml
 rodape = "Capa gerada automaticamente | metricas atualizadas a cada 2 h"
+fuso_horario = "America/Sao_Paulo"   # timestamp no fuso de Brasilia/SP (UTC-3)
 
 [perfil]
 nome = "Guilherme"
@@ -139,7 +140,8 @@ python scripts/editor_capa.py
 
 Abre `http://127.0.0.1:8765` no navegador com:
 
-- **Perfil e rodape**: nome, titulo, localizacao, slug e texto do rodape.
+- **Perfil e rodape**: nome, titulo, localizacao, slug, fuso horario (padrao `America/Sao_Paulo`,
+  UTC-3), e texto do rodape.
 - **Cores e estilo**: 8 cores editaveis + presets (Padrao, Aurora, Oceano, Sunset, Grafite, Papel).
 - **Background**: usar/remover o background padrao (`assets/fundo-padrao.png`), enviar uma
   imagem propria (salva em `assets/fundo.png`) e ajustar a opacidade da mistura com o gradiente.

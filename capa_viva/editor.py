@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from .clock import now_in_timezone
 from .config import DEFAULT_COLORS, Colors, Config, ImageSettings, Profile, save_config
 from .history import History
 from .metrics import Metric, save_metrics
@@ -131,6 +131,8 @@ def state_to_config(payload: Any, config_path: Path) -> tuple[Config, list[Metri
         image=image,
         rodape=_as_text(data.get("rodape"), "Rodape"),
         path=config_path,
+        fuso_horario=_as_text(data.get("fuso_horario"), "Fuso horario", "America/Sao_Paulo")
+        or "America/Sao_Paulo",
     )
     return config, metrics
 
@@ -138,6 +140,7 @@ def state_to_config(payload: Any, config_path: Path) -> tuple[Config, list[Metri
 def config_to_state(config: Config, metrics: list[Metric]) -> dict[str, Any]:
     return {
         "rodape": config.rodape,
+        "fuso_horario": config.fuso_horario,
         "perfil": {
             "nome": config.profile.nome,
             "titulo": config.profile.titulo,
@@ -190,4 +193,4 @@ def render_preview(
             altura=max(1, int(round(config.image.altura * ratio))),
         )
         config = replace(config, image=preview_image)
-    return render_banner(config, metrics, history, output_path, datetime.now().astimezone())
+    return render_banner(config, metrics, history, output_path, now_in_timezone(config.fuso_horario))

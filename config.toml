@@ -1,4 +1,5 @@
 rodape = "Capa gerada automaticamente | metricas atualizadas a cada 2 h"
+fuso_horario = "America/Sao_Paulo"
 
 [perfil]
 nome = "Guilherme"

@@ -7,6 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from .clock import now_in_timezone
 from .config import Config
 from .history import History
 from .metrics import Metric, format_delta, format_value
@@ -520,7 +521,7 @@ def render_banner(
     output_path: Path,
     now: datetime | None = None,
 ) -> Path:
-    moment = now or datetime.now().astimezone()
+    moment = now or now_in_timezone(config.fuso_horario)
     width = config.image.largura
     height = config.image.altura
     base = _background(width, height, config)

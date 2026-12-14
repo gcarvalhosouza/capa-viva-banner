@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
 from pathlib import Path
 
+from .clock import now_in_timezone
 from .config import load_config
 from .history import History
 from .metrics import Metric, find_metric, format_value, load_metrics, save_metrics
@@ -80,7 +80,7 @@ def _command_generate(args: argparse.Namespace) -> int:
             f"Nenhuma metrica encontrada em {args.metrics_file}. Rode: python -m capa_viva metrics init"
         )
     history = History.load(args.history_file)
-    now = datetime.now().astimezone()
+    now = now_in_timezone(config.fuso_horario)
     output = render_banner(config, metrics, history, args.output, now)
     history.append(now, {metric.chave: metric.valor for metric in metrics})
     history.save(args.history_file)

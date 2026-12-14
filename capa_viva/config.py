@@ -66,6 +66,7 @@ class Config:
     image: ImageSettings
     rodape: str
     path: Path
+    fuso_horario: str = "America/Sao_Paulo"
 
 
 def _section(data: dict[str, Any], name: str) -> dict[str, Any]:
@@ -101,7 +102,15 @@ def load_config(path: Path) -> Config:
         fundo_opacidade=max(0.0, min(1.0, float(image_data.get("fundo_opacidade", 0.35)))),
     )
     rodape = str(data.get("rodape", "Capa gerada automaticamente"))
-    return Config(profile=profile, colors=colors, image=image, rodape=rodape, path=path)
+    fuso_horario = str(data.get("fuso_horario") or "America/Sao_Paulo")
+    return Config(
+        profile=profile,
+        colors=colors,
+        image=image,
+        rodape=rodape,
+        path=path,
+        fuso_horario=fuso_horario,
+    )
 
 
 def _toml_string(value: str) -> str:
@@ -111,6 +120,7 @@ def _toml_string(value: str) -> str:
 def save_config(config: Config) -> None:
     lines = [
         f"rodape = {_toml_string(config.rodape)}",
+        f"fuso_horario = {_toml_string(config.fuso_horario)}",
         "",
         "[perfil]",
         f"nome = {_toml_string(config.profile.nome)}",
