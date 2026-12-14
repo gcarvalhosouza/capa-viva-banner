@@ -51,6 +51,7 @@ WEEKDAYS = ("seg", "ter", "qua", "qui", "sex", "sab", "dom")
 
 DESIGN_WIDTH = 1584
 DESIGN_HEIGHT = 396
+PHOTO_SAFE_LEFT = 410
 MAX_OUTPUT_BYTES = 7_000_000
 
 
@@ -803,7 +804,7 @@ def _draw_footer(
 ) -> None:
     scale = _scale_for(config.image.largura, config.image.altura)
     margin = round(scale.x(60))
-    left_margin = round(scale.x(360)) if safe_left else margin
+    left_margin = round(scale.x(PHOTO_SAFE_LEFT)) if safe_left else margin
     muted = hex_to_rgb(config.colors.texto_suave)
     footer_font = fonts.regular(scale.u(15))
     footer_y = config.image.altura - round(scale.y(32))
@@ -847,7 +848,7 @@ def _draw_timeline(
     crisp = max(1, round(scale.uniform * 1.2))
 
     # Reserva a area da foto de perfil do LinkedIn (canto inferior esquerdo).
-    panel_x0 = x(360)
+    panel_x0 = x(PHOTO_SAFE_LEFT)
     panel_x1 = width - x(60)
     panel_y0 = y(116)
     panel_y1 = y(352)
