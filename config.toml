@@ -13,7 +13,7 @@ altura = 1920
 fonte = ""
 fonte_regular = ""
 fundo_imagem = "assets/fundo-padrao.png"
-fundo_opacidade = 0.75
+fundo_opacidade = 0.88
 
 [cores]
 fundo_inicio = "#FFFFFF"

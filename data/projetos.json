@@ -8,7 +8,7 @@
       "inicio_offset": -1,
       "fim_offset": 3,
       "progresso": 72,
-      "cor": "#111827"
+      "cor": "#111111"
     },
     {
       "nome": "Dashboard de Metricas",
@@ -16,7 +16,7 @@
       "inicio_offset": 0,
       "fim_offset": 6,
       "progresso": 48,
-      "cor": "#2563EB"
+      "cor": "#374151"
     },
     {
       "nome": "Obras Acompanhadas",
@@ -32,7 +32,7 @@
       "inicio_offset": 2,
       "fim_offset": 7,
       "progresso": 35,
-      "cor": "#D97706"
+      "cor": "#9CA3AF"
     }
   ]
 }

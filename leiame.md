@@ -3,7 +3,8 @@
 Gerador de uma capa de perfil (8K, 7680x1920, proporcao 4:1) que se atualiza sozinha no fuso de
 Brasilia/SP. O layout atual e uma **timeline de projetos** mostrando de **1 dia antes de hoje ate
 7 dias a frente**, com barras de periodo/progresso e um grafico de projetos ativos por dia.
-O visual padrao e claro/minimalista (estilo Grok, fundo branco) e o canto inferior esquerdo fica
+O visual padrao e claro e geometrico (estilo QuantON AI, fundo branco com malha de nos e linhas
+conectadas) e o canto inferior esquerdo fica
 reservado para a foto de perfil do LinkedIn, sem sobrepor informacoes.
 
 - **Geracao**: Python + Pillow (`capa_viva/`), sem dependencia de browser.
@@ -77,7 +78,7 @@ altura = 1920
 fonte = ""                       # vazio = fonte do sistema (DejaVu no CI, Segoe no Windows)
 fonte_regular = ""
 fundo_imagem = "assets/fundo-padrao.png"  # vazio = apenas gradiente
-fundo_opacidade = 0.75           # 0 a 1: mistura da imagem com o gradiente
+fundo_opacidade = 0.88           # 0 a 1: mistura da imagem com o gradiente
 
 [cores]
 fundo_inicio = "#FFFFFF"
@@ -90,9 +91,9 @@ positivo = "#0F9D58"
 negativo = "#D93025"
 ```
 
-O renderer detecta automaticamente fundo claro ou escuro: com fundo claro usa paineis brancos,
-linhas discretas e destaque em preto (estilo Grok); com fundo escuro mantem os paineis translucidos
-e os brilhos coloridos.
+O renderer detecta automaticamente fundo claro ou escuro: com fundo claro usa o estilo geometrico
+QuantON (paineis brancos com cantos chanfrados, nos circulares, linhas conectadas, destaque preto e
+grafico de rede por dia); com fundo escuro mantem os paineis translucidos e os brilhos coloridos.
 
 `data/metricas.json` — ate 4 cards aparecem no banner:
 
@@ -151,10 +152,10 @@ Abre `http://127.0.0.1:8765` no navegador com:
 
 - **Perfil e rodape**: nome, titulo, localizacao, slug, fuso horario (padrao `America/Sao_Paulo`,
   UTC-3), e texto do rodape.
-- **Cores e estilo**: 8 cores editaveis + presets (Grok (branco) como padrao, Noturno, Aurora, Oceano, Sunset, Grafite, Papel).
-- **Background**: usar/remover o background padrao (`assets/fundo-padrao.png`, claro com grade fina
-  estilo Grok), enviar uma imagem propria (salva em `assets/fundo.png`) e ajustar a opacidade da
-  mistura com o gradiente.
+- **Cores e estilo**: 8 cores editaveis + presets (QuantON AI (branco) como padrao, Noturno, Aurora, Oceano, Sunset, Grafite, Papel).
+- **Background**: usar/remover o background padrao (`assets/fundo-padrao.png`, branco com malha
+  geometrica de nos estilo QuantON AI), enviar uma imagem propria (salva em `assets/fundo.png`) e
+  ajustar a opacidade da mistura com o gradiente.
 - **Timeline de projetos**: janela configuravel (padrao **1 dia antes e 7 dias a frente**) e lista de
   projetos com nome, etapa, inicio/fim em dias relativos a hoje (`-1` = ontem, `0` = hoje), progresso
   e cor. Apenas os 4 primeiros projetos aparecem na timeline. No layout de timeline, o painel e o
