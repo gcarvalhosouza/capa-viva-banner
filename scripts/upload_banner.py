@@ -207,76 +207,73 @@ def _open_cover_menu(page: Page, timeout: int) -> bool:
 
 
 def _enter_upload_modal(page: Page, timeout: int) -> bool:
-    menu_wait = min(timeout, 15000)
+    print("  aguardando menu de capa...", flush=True)
+    page.wait_for_timeout(1500)
     menu_items = page.locator('[role="menu"] [role="menuitem"]')
-    with contextlib.suppress(PlaywrightTimeoutError):
-        menu_items.first.wait_for(state="visible", timeout=menu_wait)
-
     if menu_items.count() > 0:
         matching = menu_items.filter(has_text=MENU_COVER_PATTERN)
-        clicked = _click_first_visible(
-            matching, timeout=menu_wait, no_wait_after=True
-        ) or _click_first_visible(menu_items, timeout=menu_wait, no_wait_after=True)
+        print(
+            f"  menu: {menu_items.count()} itens, {matching.count()} correspondem a capa",
+            flush=True,
+        )
+        clicked = _click_first_visible(matching, timeout=5000, no_wait_after=True) or _click_first_visible(
+            menu_items, timeout=5000, no_wait_after=True
+        )
         if not clicked:
             return False
+        page.wait_for_timeout(1500)
 
     change_photo = page.locator("a, button").filter(has_text=CHANGE_PHOTO_PATTERN)
     upload_buttons = page.locator("button").filter(has_text=UPLOAD_BUTTON_PATTERN)
-    # Aguarda aparecer ou "Alterar foto" (capa existente) ou "Carregar foto unica" (sem capa)
-    with contextlib.suppress(PlaywrightTimeoutError):
-        change_photo.first.or_(upload_buttons.last).wait_for(state="visible", timeout=menu_wait)
-
-    if change_photo.count() > 0 and _click_first_visible(
-        change_photo, timeout=menu_wait, no_wait_after=True, force=True
-    ):
-        with contextlib.suppress(PlaywrightTimeoutError):
-            upload_buttons.last.wait_for(state="visible", timeout=menu_wait)
+    if change_photo.count() > 0:
+        print(f"  clicando em alterar foto ({change_photo.count()} opcoes)", flush=True)
+        _click_first_visible(change_photo, timeout=5000, no_wait_after=True, force=True)
+        page.wait_for_timeout(1500)
+    print(f"  botoes de upload encontrados: {upload_buttons.count()}", flush=True)
     return True
 
 
 def _upload_file(page: Page, banner: Path, timeout: int) -> bool:
-    step_timeout = min(timeout, 20000)
+    page.wait_for_timeout(1500)
     upload_buttons = page.locator("button").filter(has_text=UPLOAD_BUTTON_PATTERN)
-    with contextlib.suppress(PlaywrightTimeoutError):
-        upload_buttons.last.wait_for(state="visible", timeout=step_timeout)
-
-    for index in range(min(upload_buttons.count(), 6) - 1, -1, -1):
+    total = min(upload_buttons.count(), 6)
+    print(f"  tentando upload em {total} botao(oes)", flush=True)
+    for index in range(total - 1, -1, -1):
         button = upload_buttons.nth(index)
         try:
             if not button.is_visible():
                 continue
-            with page.expect_file_chooser(timeout=step_timeout) as chooser_info:
-                button.click(timeout=min(step_timeout, 10000))
+            with page.expect_file_chooser(timeout=min(timeout, 8000)) as chooser_info:
+                button.click(timeout=5000)
             chooser_info.value.set_files(str(banner))
             page.wait_for_timeout(3000)
             return True
         except (PlaywrightTimeoutError, PlaywrightError) as error:
-            print(f"Tentativa de upload no botao [{index}] falhou: {error}", flush=True)
+            print(f"  tentativa de upload no botao [{index}] falhou: {error}", flush=True)
             continue
 
     file_inputs = page.locator('input[type="file"]')
+    print(f"  inputs de arquivo encontrados: {file_inputs.count()}", flush=True)
     if file_inputs.count() > 0:
         try:
             file_inputs.last.set_input_files(str(banner))
             page.wait_for_timeout(3000)
             return True
         except PlaywrightError as error:
-            print(f"Falha ao enviar arquivo via input direto: {error}", flush=True)
+            print(f"  falha ao enviar arquivo via input direto: {error}", flush=True)
 
     return False
 
 
 def _save_cover(page: Page, timeout: int) -> bool:
+    page.wait_for_timeout(1500)
     enabled_buttons = page.locator("button:not([disabled])").filter(has_text=SAVE_BUTTON_PATTERN)
-    with contextlib.suppress(PlaywrightTimeoutError):
-        enabled_buttons.last.wait_for(state="visible", timeout=min(timeout, 15000))
-
     clicked_any = False
-    for index in range(enabled_buttons.count() - 1, -1, -1):
+    for index in range(min(enabled_buttons.count(), 10) - 1, -1, -1):
         button = enabled_buttons.nth(index)
         try:
             if button.is_visible() and button.is_enabled():
-                button.click(timeout=timeout)
+                button.click(timeout=min(timeout, 10000))
                 clicked_any = True
                 page.wait_for_timeout(4000)
                 break
@@ -288,11 +285,11 @@ def _save_cover(page: Page, timeout: int) -> bool:
 
     # Caso o fluxo retorne para o modal anterior com um botao "Salvar" agora habilitado
     secondary = page.locator("button").filter(has_text=re.compile(r"^(salvar|save)$", re.IGNORECASE))
-    for index in range(secondary.count() - 1, -1, -1):
+    for index in range(min(secondary.count(), 10) - 1, -1, -1):
         button = secondary.nth(index)
         try:
             if button.is_visible() and button.is_enabled():
-                button.click(timeout=timeout)
+                button.click(timeout=min(timeout, 10000))
                 page.wait_for_timeout(4000)
                 break
         except PlaywrightError:
