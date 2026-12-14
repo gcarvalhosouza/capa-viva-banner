@@ -1,0 +1,38 @@
+{
+  "dias_antes": 1,
+  "dias_depois": 7,
+  "projetos": [
+    {
+      "nome": "Pipeline de Dados",
+      "etapa": "ETL",
+      "inicio_offset": -1,
+      "fim_offset": 3,
+      "progresso": 72,
+      "cor": "#5EEAD4"
+    },
+    {
+      "nome": "Dashboard de Metricas",
+      "etapa": "BI",
+      "inicio_offset": 0,
+      "fim_offset": 6,
+      "progresso": 48,
+      "cor": "#818CF8"
+    },
+    {
+      "nome": "Obras Acompanhadas",
+      "etapa": "Analise",
+      "inicio_offset": 1,
+      "fim_offset": 4,
+      "progresso": 64,
+      "cor": "#38BDF8"
+    },
+    {
+      "nome": "Automacao LinkedIn",
+      "etapa": "Deploy",
+      "inicio_offset": 2,
+      "fim_offset": 7,
+      "progresso": 35,
+      "cor": "#FBBF24"
+    }
+  ]
+}

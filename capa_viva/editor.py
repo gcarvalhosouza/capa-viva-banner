@@ -9,6 +9,7 @@ from .clock import now_in_timezone
 from .config import DEFAULT_COLORS, Colors, Config, ImageSettings, Profile, save_config
 from .history import History
 from .metrics import Metric, save_metrics
+from .projects import Timeline
 from .render import render_banner
 
 COLOR_PATTERN = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -181,6 +182,7 @@ def render_preview(
     config_path: Path,
     history_path: Path,
     output_path: Path,
+    timeline: Timeline | None = None,
 ) -> Path:
     config, metrics = state_to_config(payload, config_path)
     history = History.load(history_path)
@@ -193,4 +195,11 @@ def render_preview(
             altura=max(1, int(round(config.image.altura * ratio))),
         )
         config = replace(config, image=preview_image)
-    return render_banner(config, metrics, history, output_path, now_in_timezone(config.fuso_horario))
+    return render_banner(
+        config,
+        metrics,
+        history,
+        output_path,
+        now_in_timezone(config.fuso_horario),
+        timeline=timeline,
+    )

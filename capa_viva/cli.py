@@ -7,12 +7,14 @@ from .clock import now_in_timezone
 from .config import load_config
 from .history import History
 from .metrics import Metric, find_metric, format_value, load_metrics, save_metrics
+from .projects import load_timeline
 from .render import render_banner
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG = ROOT / "config.toml"
 DEFAULT_METRICS = ROOT / "data" / "metricas.json"
 DEFAULT_HISTORY = ROOT / "data" / "historico.json"
+DEFAULT_PROJECTS = ROOT / "data" / "projetos.json"
 DEFAULT_OUTPUT = ROOT / "public" / "banner.png"
 
 SAMPLE_METRICS = [
@@ -52,6 +54,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--metrics-file", type=Path, default=DEFAULT_METRICS)
     parser.add_argument("--history-file", type=Path, default=DEFAULT_HISTORY)
+    parser.add_argument("--projects-file", type=Path, default=DEFAULT_PROJECTS)
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     generate = subparsers.add_parser("generate", help="Gera o banner PNG e registra o historico")
@@ -80,8 +83,9 @@ def _command_generate(args: argparse.Namespace) -> int:
             f"Nenhuma metrica encontrada em {args.metrics_file}. Rode: python -m capa_viva metrics init"
         )
     history = History.load(args.history_file)
+    timeline = load_timeline(args.projects_file)
     now = now_in_timezone(config.fuso_horario)
-    output = render_banner(config, metrics, history, args.output, now)
+    output = render_banner(config, metrics, history, args.output, now, timeline=timeline)
     history.append(now, {metric.chave: metric.valor for metric in metrics})
     history.save(args.history_file)
     print(f"Banner gerado: {output}")

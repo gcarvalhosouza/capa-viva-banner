@@ -31,9 +31,15 @@ from capa_viva.editor import (  # noqa: E402
     save_editor_state,
 )
 from capa_viva.metrics import load_metrics  # noqa: E402
+from capa_viva.projects import (  # noqa: E402
+    load_timeline,
+    save_timeline,
+    timeline_from_payload,
+)
 
 CONFIG_PATH = ROOT / "config.toml"
 METRICS_PATH = ROOT / "data" / "metricas.json"
+PROJECTS_PATH = ROOT / "data" / "projetos.json"
 HISTORY_PATH = ROOT / "data" / "historico.json"
 EDITOR_HTML = ROOT / "editor" / "index.html"
 ASSETS_DIR = ROOT / "assets"
@@ -61,7 +67,7 @@ def _parse_repo(remote: str) -> str | None:
 
 
 def _publish_to_github() -> dict[str, Any]:
-    add = _run_command(["git", "add", "config.toml", "data/metricas.json", "assets"])
+    add = _run_command(["git", "add", "config.toml", "data/metricas.json", "data/projetos.json", "assets"])
     if add.returncode != 0:
         raise RuntimeError(f"git add falhou: {(add.stderr or add.stdout).strip()}")
 
@@ -153,6 +159,7 @@ class EditorHandler(BaseHTTPRequestHandler):
                 config = load_config(CONFIG_PATH)
                 metrics = load_metrics(METRICS_PATH)
                 state = config_to_state(config, metrics)
+                state.update(load_timeline(PROJECTS_PATH).to_payload())
                 state["extras"] = {
                     "background_padrao": DEFAULT_BACKGROUND,
                     "background_padrao_url": "/assets/fundo-padrao.png",
@@ -180,9 +187,14 @@ class EditorHandler(BaseHTTPRequestHandler):
         try:
             if path == "/api/preview":
                 payload = self._read_json()
+                timeline = (
+                    timeline_from_payload(payload)
+                    if isinstance(payload, dict) and "projetos" in payload
+                    else load_timeline(PROJECTS_PATH)
+                )
                 with tempfile.TemporaryDirectory() as directory:
                     output = Path(directory) / "preview.png"
-                    render_preview(payload, CONFIG_PATH, HISTORY_PATH, output)
+                    render_preview(payload, CONFIG_PATH, HISTORY_PATH, output, timeline=timeline)
                     data = output.read_bytes()
                 self._send(200, data, "image/png")
                 return
@@ -190,7 +202,9 @@ class EditorHandler(BaseHTTPRequestHandler):
             if path == "/api/save":
                 payload = self._read_json()
                 save_editor_state(payload, CONFIG_PATH, METRICS_PATH)
-                self._send_json({"ok": True, "message": "Configuracao e indicadores salvos."})
+                if isinstance(payload, dict) and "projetos" in payload:
+                    save_timeline(PROJECTS_PATH, timeline_from_payload(payload))
+                self._send_json({"ok": True, "message": "Configuracao, indicadores e projetos salvos."})
                 return
 
             if path == "/api/upload-background":
@@ -239,6 +253,8 @@ class EditorHandler(BaseHTTPRequestHandler):
             if path == "/api/publish":
                 payload = self._read_json()
                 save_editor_state(payload, CONFIG_PATH, METRICS_PATH)
+                if isinstance(payload, dict) and "projetos" in payload:
+                    save_timeline(PROJECTS_PATH, timeline_from_payload(payload))
                 result = _publish_to_github()
                 self._send_json(result)
                 return

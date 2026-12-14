@@ -323,6 +323,24 @@
         </section>
 
         <section class="panel">
+          <h2>Timeline de projetos</h2>
+          <div class="grid two">
+            <div class="field">
+              <label for="tl-antes">Dias antes de hoje</label>
+              <input type="number" id="tl-antes" min="0" max="30" step="1" />
+            </div>
+            <div class="field">
+              <label for="tl-depois">Dias à frente</label>
+              <input type="number" id="tl-depois" min="1" max="60" step="1" />
+            </div>
+          </div>
+          <div id="projects-warning" class="warn" hidden style="margin-top: 10px"></div>
+          <div id="projects-list" style="margin-top: 12px"></div>
+          <button class="btn small" id="btn-add-project" type="button">+ Adicionar projeto</button>
+          <p class="hint">A janela padrão mostra <strong>1 dia antes e 7 dias à frente</strong>. Os dias são relativos a hoje: <code>-1</code> = ontem, <code>0</code> = hoje, <code>7</code> = daqui a 7 dias. Até 4 projetos aparecem no banner; o painel à direita mostra a atividade de cada dia da janela.</p>
+        </section>
+
+        <section class="panel">
           <h2>Dimensões e fontes</h2>
           <div class="grid three">
             <div class="field">
@@ -352,11 +370,11 @@
         </section>
 
         <section class="panel">
-          <h2>Indicadores numéricos e gráficos</h2>
+          <h2>Indicadores (métricas de apoio)</h2>
           <div id="metrics-warning" class="warn" hidden></div>
           <div id="metrics-list"></div>
           <button class="btn small" id="btn-add-metric">+ Adicionar indicador</button>
-          <p class="hint">Até 4 indicadores aparecem no banner, na ordem desta lista. <code>sparkline</code> desenha o mini gráfico usando o histórico; marcar <code>meta</code> transforma o card em barra de progresso. O badge de variação usa <code>dias_tendencia</code>.</p>
+          <p class="hint">O layout atual é a timeline de projetos; estes indicadores continuam salvos em <code>data/metricas.json</code> e no histórico. Eles voltam a aparecer se o layout de cards for reativado.</p>
         </section>
       </section>
 
@@ -444,6 +462,30 @@
         };
       }
 
+      function isoToOffset(iso, fallback) {
+        if (!iso) return fallback;
+        const parsed = new Date(iso + "T00:00:00");
+        if (Number.isNaN(parsed.getTime())) return fallback;
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((parsed.getTime() - today.getTime()) / 86400000);
+      }
+
+      function normalizeProject(project) {
+        return {
+          nome: String(project.nome ?? ""),
+          etapa: String(project.etapa ?? ""),
+          inicio_offset: project.inicio
+            ? isoToOffset(project.inicio, Number(project.inicio_offset ?? 0))
+            : Number(project.inicio_offset ?? 0),
+          fim_offset: project.fim
+            ? isoToOffset(project.fim, Number(project.fim_offset ?? 1))
+            : Number(project.fim_offset ?? 1),
+          progresso: Number(project.progresso ?? 0),
+          ...(project.cor ? { cor: project.cor } : {})
+        };
+      }
+
       function collectState() {
         return {
           rodape: state.rodape,
@@ -456,7 +498,10 @@
             fundo_opacidade: Number(state.imagem.fundo_opacidade)
           },
           cores: { ...state.cores },
-          metricas: state.metricas.map(normalizeMetric)
+          metricas: state.metricas.map(normalizeMetric),
+          dias_antes: Number(state.dias_antes ?? 1),
+          dias_depois: Number(state.dias_depois ?? 7),
+          projetos: state.projetos.map(normalizeProject)
         };
       }
 
@@ -705,6 +750,177 @@
         return card;
       }
 
+      function buildProjectCard(project, index) {
+        const card = document.createElement("div");
+        card.className = "metric-card" + (index >= 4 ? " hidden-card" : "");
+
+        const head = document.createElement("div");
+        head.className = "metric-head";
+        const title = document.createElement("strong");
+        title.textContent = `Projeto ${index + 1}`;
+        head.appendChild(title);
+        const badge = document.createElement("span");
+        badge.className = "badge" + (index >= 4 ? " muted" : "");
+        badge.textContent = index < 4 ? "visível na timeline" : "não exibido";
+        head.appendChild(badge);
+        const spacer = document.createElement("span");
+        spacer.className = "spacer";
+        head.appendChild(spacer);
+
+        const move = (direction) => {
+          const target = index + direction;
+          if (target < 0 || target >= state.projetos.length) return;
+          const temp = state.projetos[index];
+          state.projetos[index] = state.projetos[target];
+          state.projetos[target] = temp;
+          renderProjects();
+          schedulePreview();
+        };
+        const up = document.createElement("button");
+        up.type = "button";
+        up.className = "btn small ghost";
+        up.textContent = "↑";
+        up.title = "Mover para cima";
+        up.disabled = index === 0;
+        up.addEventListener("click", () => move(-1));
+        head.appendChild(up);
+        const down = document.createElement("button");
+        down.type = "button";
+        down.className = "btn small ghost";
+        down.textContent = "↓";
+        down.title = "Mover para baixo";
+        down.disabled = index === state.projetos.length - 1;
+        down.addEventListener("click", () => move(1));
+        head.appendChild(down);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn small danger";
+        remove.textContent = "Remover";
+        remove.addEventListener("click", () => {
+          state.projetos.splice(index, 1);
+          renderProjects();
+          schedulePreview();
+        });
+        head.appendChild(remove);
+        card.appendChild(head);
+
+        const grid = document.createElement("div");
+        grid.className = "grid two";
+        const addField = (labelText, input) => {
+          const field = document.createElement("div");
+          field.className = "field";
+          const label = document.createElement("label");
+          label.textContent = labelText;
+          field.appendChild(label);
+          field.appendChild(input);
+          grid.appendChild(field);
+          return field;
+        };
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.value = project.nome || "";
+        nameInput.placeholder = "Nome do projeto";
+        nameInput.addEventListener("input", () => { project.nome = nameInput.value; schedulePreview(); });
+        addField("Nome do projeto", nameInput);
+
+        const stageInput = document.createElement("input");
+        stageInput.type = "text";
+        stageInput.value = project.etapa || "";
+        stageInput.placeholder = "Ex.: ETL, BI, Deploy";
+        stageInput.addEventListener("input", () => { project.etapa = stageInput.value; schedulePreview(); });
+        addField("Etapa", stageInput);
+
+        const startInput = document.createElement("input");
+        startInput.type = "number";
+        startInput.min = "-365";
+        startInput.max = "365";
+        startInput.step = "1";
+        startInput.value = project.inicio_offset ?? 0;
+        startInput.addEventListener("input", () => {
+          const value = parseInt(startInput.value, 10);
+          project.inicio_offset = Number.isFinite(value) ? value : 0;
+          schedulePreview();
+        });
+        addField("Início (dias em relação a hoje)", startInput);
+
+        const endInput = document.createElement("input");
+        endInput.type = "number";
+        endInput.min = "-365";
+        endInput.max = "365";
+        endInput.step = "1";
+        endInput.value = project.fim_offset ?? 1;
+        endInput.addEventListener("input", () => {
+          const value = parseInt(endInput.value, 10);
+          project.fim_offset = Number.isFinite(value) ? value : 1;
+          schedulePreview();
+        });
+        addField("Fim (dias em relação a hoje)", endInput);
+
+        const progressInput = document.createElement("input");
+        progressInput.type = "number";
+        progressInput.min = "0";
+        progressInput.max = "100";
+        progressInput.step = "1";
+        progressInput.value = project.progresso ?? 0;
+        progressInput.addEventListener("input", () => {
+          const value = parseFloat(progressInput.value);
+          project.progresso = Number.isFinite(value) ? value : 0;
+          schedulePreview();
+        });
+        addField("Progresso (%)", progressInput);
+
+        const colorWrap = document.createElement("label");
+        colorWrap.className = "inline-check";
+        const colorCheck = document.createElement("input");
+        colorCheck.type = "checkbox";
+        colorCheck.checked = Boolean(project.cor);
+        const colorInput = document.createElement("input");
+        colorInput.type = "color";
+        colorInput.value = project.cor || "#5EEAD4";
+        colorInput.disabled = !colorCheck.checked;
+        colorWrap.appendChild(colorCheck);
+        colorWrap.appendChild(document.createTextNode("Cor personalizada"));
+        const colorField = document.createElement("div");
+        colorField.className = "field";
+        colorField.style.flexDirection = "row";
+        colorField.style.alignItems = "center";
+        colorField.style.justifyContent = "space-between";
+        colorField.appendChild(colorWrap);
+        colorField.appendChild(colorInput);
+        colorCheck.addEventListener("change", () => {
+          colorInput.disabled = !colorCheck.checked;
+          if (colorCheck.checked) project.cor = colorInput.value.toUpperCase();
+          else delete project.cor;
+          schedulePreview();
+        });
+        colorInput.addEventListener("input", () => {
+          if (colorCheck.checked) { project.cor = colorInput.value.toUpperCase(); schedulePreview(); }
+        });
+        grid.appendChild(colorField);
+
+        card.appendChild(grid);
+        return card;
+      }
+
+      function renderProjects() {
+        const list = $("projects-list");
+        list.innerHTML = "";
+        state.projetos.forEach((project, index) => {
+          list.appendChild(buildProjectCard(project, index));
+        });
+        const warning = $("projects-warning");
+        if (state.projetos.length > 4) {
+          warning.hidden = false;
+          warning.textContent = `Você tem ${state.projetos.length} projetos cadastrados, mas apenas os 4 primeiros aparecem na timeline. Use as setas para reordenar.`;
+        } else if (state.projetos.length === 0) {
+          warning.hidden = false;
+          warning.textContent = "Nenhum projeto cadastrado — a timeline será exibida vazia.";
+        } else {
+          warning.hidden = true;
+        }
+      }
+
       function renderMetrics() {
         const list = $("metrics-list");
         list.innerHTML = "";
@@ -771,8 +987,11 @@
         $("i-altura").value = state.imagem.altura;
         $("i-fonte").value = state.imagem.fonte || "";
         $("i-fonte-regular").value = state.imagem.fonte_regular || "";
+        $("tl-antes").value = state.dias_antes ?? 1;
+        $("tl-depois").value = state.dias_depois ?? 7;
         updateColorInputs();
         updateBackgroundUi();
+        renderProjects();
         renderMetrics();
       }
 
@@ -896,6 +1115,28 @@
           }
         });
 
+        $("tl-antes").addEventListener("input", () => {
+          const value = parseInt($("tl-antes").value, 10);
+          state.dias_antes = Number.isFinite(value) ? Math.max(0, Math.min(30, value)) : 1;
+          schedulePreview();
+        });
+        $("tl-depois").addEventListener("input", () => {
+          const value = parseInt($("tl-depois").value, 10);
+          state.dias_depois = Number.isFinite(value) ? Math.max(1, Math.min(60, value)) : 7;
+          schedulePreview();
+        });
+        $("btn-add-project").addEventListener("click", () => {
+          state.projetos.push({
+            nome: "Novo projeto",
+            etapa: "Planejado",
+            inicio_offset: 0,
+            fim_offset: 3,
+            progresso: 0
+          });
+          renderProjects();
+          schedulePreview();
+        });
+
         $("btn-add-metric").addEventListener("click", () => {
           const existing = new Set(state.metricas.map((metric) => metric.chave));
           let suffix = state.metricas.length + 1;
@@ -978,7 +1219,10 @@
               fundo_imagem: "", fundo_opacidade: 0.35, ...(data.imagem || {})
             },
             cores: { ...(data.cores || {}) },
-            metricas: (data.metricas || []).map(normalizeMetric)
+            metricas: (data.metricas || []).map(normalizeMetric),
+            dias_antes: Number(data.dias_antes ?? 1),
+            dias_depois: Number(data.dias_depois ?? 7),
+            projetos: (data.projetos || []).map(normalizeProject)
           };
           fillForm();
           await refreshPreview();

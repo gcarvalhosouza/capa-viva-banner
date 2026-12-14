@@ -1,8 +1,8 @@
 # Capa Viva — banner dinamico para o LinkedIn
 
-Gerador de uma capa de perfil (1584x396) que se atualiza sozinha com os seus numeros de analise de dados:
-linhas analisadas, datasets tratados, obras acompanhadas e projetos desenvolvidos, com variacao
-periodica, mini graficos de tendencia e timestamp de atualizacao.
+Gerador de uma capa de perfil (8K, 7680x1920, proporcao 4:1) que se atualiza sozinha no fuso de
+Brasilia/SP. O layout atual e uma **timeline de projetos** mostrando de **1 dia antes de hoje ate
+7 dias a frente**, com barras de periodo/progresso e um grafico de projetos ativos por dia.
 
 - **Geracao**: Python + Pillow (`capa_viva/`), sem dependencia de browser.
 - **Agendamento**: GitHub Actions (`cron` a cada hora) gera o PNG, commita no repo, publica no Pages
@@ -16,7 +16,8 @@ periodica, mini graficos de tendencia e timestamp de atualizacao.
 capa-viva/
 ├── config.toml                 # nome, titulo, cores, dimensoes, slug do LinkedIn
 ├── data/
-│   ├── metricas.json           # as metricas exibidas (valores, formato, sparkline, meta)
+│   ├── metricas.json           # metricas de apoio (valores, formato, sparkline, meta)
+│   ├── projetos.json           # projetos da timeline (janela, offsets, progresso, cores)
 │   └── historico.json          # snapshots automaticos: base das tendencias e variacoes
 ├── public/
 │   ├── banner.png              # saida gerada (1584x396)
@@ -29,6 +30,8 @@ capa-viva/
 │   ├── cli.py                  # comandos: generate, metrics, history
 │   ├── config.py               # leitura/escrita do config.toml
 │   ├── editor.py               # validacao/serializacao do editor visual
+│   ├── projects.py             # modelo/validacao da timeline de projetos
+│   ├── clock.py                # fuso horario (padrao America/Sao_Paulo, UTC-3)
 │   ├── metrics.py              # modelo e formatacao das metricas
 │   ├── history.py              # snapshots, deltas e series diarias
 │   ├── render.py               # desenho do banner com Pillow
@@ -145,19 +148,49 @@ Abre `http://127.0.0.1:8765` no navegador com:
 - **Cores e estilo**: 8 cores editaveis + presets (Padrao, Aurora, Oceano, Sunset, Grafite, Papel).
 - **Background**: usar/remover o background padrao (`assets/fundo-padrao.png`), enviar uma
   imagem propria (salva em `assets/fundo.png`) e ajustar a opacidade da mistura com o gradiente.
+- **Timeline de projetos**: janela configuravel (padrao **1 dia antes e 7 dias a frente**) e lista de
+  projetos com nome, etapa, inicio/fim em dias relativos a hoje (`-1` = ontem, `0` = hoje), progresso
+  e cor. Apenas os 4 primeiros projetos aparecem na timeline.
 - **Dimensoes e fontes**: largura, altura, presets HD/QHD/4K/8K e caminhos de fontes `.ttf` opcionais.
   O padrao e **8K (7680 x 1920, proporcao 4:1)**; o layout e desenhado em alta resolucao real
   (fontes, cards, linhas e brilhos escalados) e o PNG e otimizado para ficar **abaixo de 7 MB**
   (se necessario, o renderer reduz gradualmente a resolucao mantendo a proporcao).
-- **Indicadores**: adicionar, remover, reordenar e editar rotulo, valor, formato, cor, sparkline,
-  dias de tendencia e meta (barra de progresso). Apenas os 4 primeiros cards aparecem no banner.
+- **Indicadores (metricas de apoio)**: continuam editaveis e salvos em `data/metricas.json`; o layout
+  atual em timeline usa `data/projetos.json`.
 - **Previa ao vivo**: gerada pelo mesmo `capa_viva.render`, sem gravar no historico.
-- **Salvar local**: grava `config.toml` e `data/metricas.json`.
+- **Salvar local**: grava `config.toml`, `data/metricas.json`, `data/projetos.json` e `assets/`.
 - **Publicar no GitHub**: grava os arquivos, faz commit/push e dispara o workflow
   `atualizar-capa.yml` (que gera o banner e atualiza o LinkedIn).
 
 O editor usa apenas bibliotecas ja instaladas (Pillow + stdlib), roda em `127.0.0.1` e nao expoe
 tokens no navegador; a publicacao usa o `git` e o `gh` autenticados na sua maquina.
+
+### Timeline de projetos (`data/projetos.json`)
+
+```json
+{
+  "dias_antes": 1,
+  "dias_depois": 7,
+  "projetos": [
+    {
+      "nome": "Pipeline de Dados",
+      "etapa": "ETL",
+      "inicio_offset": -1,
+      "fim_offset": 3,
+      "progresso": 72,
+      "cor": "#5EEAD4"
+    }
+  ]
+}
+```
+
+- `dias_antes`/`dias_depois` definem a janela exibida; o padrao e **1 dia antes e 7 dias a frente**
+  (9 colunas: ontem, hoje e os proximos 7 dias).
+- `inicio_offset`/`fim_offset` sao dias relativos a hoje (`-1` = ontem, `0` = hoje, `7` = +7 dias).
+  Opcionalmente use datas ISO reais nos campos `inicio`/`fim` (`AAAA-MM-DD`), que tem prioridade.
+- `progresso` vai de 0 a 100 e preenche a barra do projeto; `cor` e opcional (`#RRGGBB`).
+- O painel a direita mostra quantos projetos estao ativos hoje, a media de progresso e um grafico
+  de projetos ativos por dia em toda a janela.
 
 ## GitHub Actions (geracao + upload no LinkedIn)
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -11,6 +11,7 @@ from .clock import now_in_timezone
 from .config import Config
 from .history import History
 from .metrics import Metric, format_delta, format_value
+from .projects import Timeline
 
 BOLD_CANDIDATES = (
     "C:/Windows/Fonts/segoeuib.ttf",
@@ -44,6 +45,8 @@ MONTHS = (
     "nov",
     "dez",
 )
+
+WEEKDAYS = ("seg", "ter", "qua", "qui", "sex", "sab", "dom")
 
 DESIGN_WIDTH = 1584
 DESIGN_HEIGHT = 396
@@ -254,7 +257,28 @@ def _rounded_badge(
     return x0 + width + padding_x
 
 
-def _draw_header(draw: ImageDraw.ImageDraw, fonts: FontSet, config: Config, now: datetime) -> None:
+def _draw_text_mid(
+    draw: ImageDraw.ImageDraw,
+    x: float,
+    y_center: float,
+    text: str,
+    font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+    fill: tuple[int, ...],
+) -> None:
+    bbox = draw.textbbox((0, 0), text, font=font)
+    height = bbox[3] - bbox[1]
+    draw.text((x, y_center - height / 2 - bbox[1]), text, font=font, fill=fill)
+
+
+def _draw_header(
+    draw: ImageDraw.ImageDraw,
+    fonts: FontSet,
+    config: Config,
+    now: datetime,
+    *,
+    compact: bool = False,
+    window_text: str = "",
+) -> None:
     width = config.image.largura
     scale = _scale_for(width, config.image.altura)
     margin = round(scale.x(60))
@@ -262,17 +286,21 @@ def _draw_header(draw: ImageDraw.ImageDraw, fonts: FontSet, config: Config, now:
     text_color = hex_to_rgb(config.colors.texto)
     muted = hex_to_rgb(config.colors.texto_suave)
 
-    badge_font = fonts.bold(scale.u(13))
-    badge_text = "DADOS EM TEMPO REAL"
-    badge_width = int(draw.textlength(badge_text, font=badge_font)) + scale.u(36)
+    if compact:
+        badge_font = fonts.bold(scale.u(11))
+        badge_text = "TIMELINE DE PROJETOS"
+        badge_width = int(draw.textlength(badge_text, font=badge_font)) + scale.u(28)
+        badge_y0 = round(scale.y(16))
+        badge_y1 = round(scale.y(42))
+    else:
+        badge_font = fonts.bold(scale.u(13))
+        badge_text = "DADOS EM TEMPO REAL"
+        badge_width = int(draw.textlength(badge_text, font=badge_font)) + scale.u(36)
+        badge_y0 = round(scale.y(40))
+        badge_y1 = round(scale.y(68))
     _rounded_badge(
         draw,
-        (
-            margin,
-            round(scale.y(40)),
-            margin + badge_width,
-            round(scale.y(68)),
-        ),
+        (margin, badge_y0, margin + badge_width, badge_y1),
         badge_text,
         badge_font,
         accent,
@@ -282,10 +310,21 @@ def _draw_header(draw: ImageDraw.ImageDraw, fonts: FontSet, config: Config, now:
         outline_width=scale.u(1),
     )
 
+    if compact and window_text:
+        window_font = fonts.regular(scale.u(11))
+        _draw_text_mid(
+            draw,
+            margin + badge_width + scale.x(14),
+            (badge_y0 + badge_y1) / 2,
+            window_text,
+            window_font,
+            muted + (235,),
+        )
+
     draw.text(
-        (margin, round(scale.y(76))),
+        (margin, round(scale.y(42 if compact else 76))),
         config.profile.nome,
-        font=fonts.bold(scale.u(42)),
+        font=fonts.bold(scale.u(32 if compact else 42)),
         fill=text_color + (255,),
     )
 
@@ -293,17 +332,17 @@ def _draw_header(draw: ImageDraw.ImageDraw, fonts: FontSet, config: Config, now:
     if config.profile.localizacao:
         subtitle = f"{subtitle}  |  {config.profile.localizacao}"
     draw.text(
-        (margin, round(scale.y(130))),
+        (margin, round(scale.y(86 if compact else 130))),
         subtitle,
-        font=fonts.regular(scale.u(20)),
+        font=fonts.regular(scale.u(15 if compact else 20)),
         fill=muted + (255,),
     )
 
     stamp = f"{now.day:02d} {MONTHS[now.month - 1]} {now.year}, {now:%H:%M}"
-    stamp_font = fonts.regular(scale.u(14))
+    stamp_font = fonts.regular(scale.u(12 if compact else 14))
     stamp_width = draw.textlength(stamp, font=stamp_font)
     draw.text(
-        (width - margin - stamp_width, round(scale.y(48))),
+        (width - margin - stamp_width, round(scale.y(20 if compact else 48))),
         stamp,
         font=stamp_font,
         fill=muted + (255,),
@@ -501,6 +540,278 @@ def _draw_footer(draw: ImageDraw.ImageDraw, fonts: FontSet, config: Config) -> N
         )
 
 
+def _draw_timeline(
+    draw: ImageDraw.ImageDraw,
+    fonts: FontSet,
+    config: Config,
+    timeline: Timeline,
+    now: datetime,
+) -> None:
+    width = config.image.largura
+    height = config.image.altura
+    scale = _scale_for(width, height)
+    u = scale.u
+
+    def x(value: float) -> int:
+        return round(scale.x(value))
+
+    def y(value: float) -> int:
+        return round(scale.y(value))
+
+    today = now.date()
+    dates = timeline.dates(today)
+    accent = hex_to_rgb(config.colors.acento)
+    accent2 = hex_to_rgb(config.colors.acento_secundario)
+    text_color = hex_to_rgb(config.colors.texto)
+    muted = hex_to_rgb(config.colors.texto_suave)
+    outline = max(1, u(1))
+
+    panel_x0 = x(60)
+    panel_x1 = width - x(60)
+    panel_y0 = y(116)
+    panel_y1 = y(352)
+    draw.rounded_rectangle(
+        (panel_x0, panel_y0, panel_x1, panel_y1),
+        radius=u(18),
+        fill=(255, 255, 255, 14),
+        outline=(255, 255, 255, 28),
+        width=outline,
+    )
+    pad_x = x(14)
+    pad_y = y(12)
+    inner_x0 = panel_x0 + pad_x
+    inner_x1 = panel_x1 - pad_x
+    inner_y0 = panel_y0 + pad_y
+    inner_y1 = panel_y1 - pad_y
+
+    label_width = x(244)
+    grid_gap = x(12)
+    right_width = x(288)
+    right_gap = x(16)
+    grid_x0 = inner_x0 + label_width + grid_gap
+    grid_x1 = inner_x1 - right_width - right_gap
+    right_x0 = grid_x1 + right_gap
+    right_x1 = inner_x1
+    col_width = (grid_x1 - grid_x0) / max(1, len(dates))
+    header_height = y(30)
+    rows_top = inner_y0 + header_height
+    rows_bottom = inner_y1
+
+    for index in range(len(dates) + 1):
+        gx = grid_x0 + index * col_width
+        draw.line((gx, inner_y0, gx, rows_bottom), fill=(255, 255, 255, 16), width=outline)
+
+    today_index = dates.index(today) if today in dates else None
+    if today_index is not None:
+        tx0 = grid_x0 + today_index * col_width + u(2)
+        tx1 = grid_x0 + (today_index + 1) * col_width - u(2)
+        draw.rounded_rectangle(
+            (tx0, inner_y0 + u(1), tx1, rows_bottom),
+            radius=u(10),
+            fill=accent + (18,),
+        )
+        line_x = grid_x0 + (today_index + 0.5) * col_width
+        draw.line((line_x, rows_top - u(2), line_x, rows_bottom), fill=accent + (70,), width=outline)
+
+    header_font = fonts.bold(u(11))
+    date_font = fonts.regular(u(9))
+    for index, day in enumerate(dates):
+        center_x = grid_x0 + (index + 0.5) * col_width
+        if day == today:
+            label = "Hoje"
+            color = accent
+        elif day == today - timedelta(days=1):
+            label = "Ontem"
+            color = text_color
+        else:
+            label = WEEKDAYS[day.weekday()].capitalize()
+            color = muted
+        label_width_px = draw.textlength(label, font=header_font)
+        draw.text(
+            (center_x - label_width_px / 2, inner_y0 + u(2)),
+            label,
+            font=header_font,
+            fill=color + (255,),
+        )
+        date_text = f"{day.day:02d}/{day.month:02d}"
+        date_width = draw.textlength(date_text, font=date_font)
+        draw.text(
+            (center_x - date_width / 2, inner_y0 + u(16)),
+            date_text,
+            font=date_font,
+            fill=muted + (230,),
+        )
+
+    palette = [
+        config.colors.acento,
+        config.colors.acento_secundario,
+        "#38BDF8",
+        "#FBBF24",
+    ]
+    projects = timeline.projetos[:4]
+    if not projects:
+        message = "Nenhum projeto cadastrado para o periodo"
+        message_font = fonts.regular(u(14))
+        message_width = draw.textlength(message, font=message_font)
+        _draw_text_mid(
+            draw,
+            (grid_x0 + grid_x1) / 2 - message_width / 2,
+            (rows_top + rows_bottom) / 2,
+            message,
+            message_font,
+            muted + (220,),
+        )
+    else:
+        gap = u(5)
+        available = rows_bottom - rows_top
+        row_height = min(u(42), max(u(18), int((available - gap * (len(projects) - 1)) / len(projects))))
+        total_height = row_height * len(projects) + gap * (len(projects) - 1)
+        start_y = rows_top + max(0, (available - total_height) // 2)
+        name_font = fonts.bold(u(13))
+        sub_font = fonts.regular(u(9))
+        bar_font = fonts.bold(u(9))
+        text_white: tuple[int, int, int, int] = (248, 250, 252, 235)
+
+        for index, project in enumerate(projects):
+            row_y0 = start_y + index * (row_height + gap)
+            center_y = row_y0 + row_height / 2
+            color = hex_to_rgb(project.cor or palette[index % len(palette)])
+            dot_radius = u(4)
+            dot_x = inner_x0 + u(6)
+            draw.ellipse(
+                (dot_x - dot_radius, center_y - dot_radius, dot_x + dot_radius, center_y + dot_radius),
+                fill=color + (255,),
+            )
+            label_x = dot_x + dot_radius + u(9)
+            _draw_text_mid(draw, label_x, center_y - u(7), project.nome, name_font, text_color + (255,))
+            subtitle = (
+                f"{project.etapa} | {project.progresso:.0f}%"
+                if project.etapa
+                else f"{project.progresso:.0f}%"
+            )
+            _draw_text_mid(draw, label_x, center_y + u(8), subtitle, sub_font, muted + (230,))
+
+            start = project.start_date(today)
+            end = project.end_date(today)
+            if end < dates[0] or start > dates[-1]:
+                continue
+            start_index = max(0, (start - dates[0]).days)
+            end_index = min(len(dates) - 1, (end - dates[0]).days)
+            bar_x0 = grid_x0 + start_index * col_width + u(5)
+            bar_x1 = grid_x0 + (end_index + 1) * col_width - u(5)
+            bar_height = min(u(18), max(u(10), row_height - u(12)))
+            bar_y0 = center_y - bar_height / 2
+            bar_y1 = center_y + bar_height / 2
+            draw.rounded_rectangle(
+                (bar_x0, bar_y0, bar_x1, bar_y1),
+                radius=bar_height / 2,
+                fill=color + (58,),
+                outline=color + (190,),
+                width=outline,
+            )
+            ratio = max(0.0, min(1.0, project.progresso / 100))
+            if ratio > 0:
+                fill_x1 = bar_x0 + (bar_x1 - bar_x0) * ratio
+                if fill_x1 - bar_x0 >= u(2):
+                    draw.rounded_rectangle(
+                        (
+                            bar_x0 + max(1, u(1)),
+                            bar_y0 + max(1, u(1)),
+                            max(bar_x0 + u(2), fill_x1),
+                            bar_y1 - max(1, u(1)),
+                        ),
+                        radius=max(1, u(6)),
+                        fill=color + (205,),
+                    )
+            if bar_x1 - bar_x0 > u(54):
+                percent = f"{project.progresso:.0f}%"
+                percent_width = draw.textlength(percent, font=bar_font)
+                draw.text(
+                    (bar_x1 - u(8) - percent_width, center_y - u(5)),
+                    percent,
+                    font=bar_font,
+                    fill=text_white,
+                )
+
+    draw.rounded_rectangle(
+        (right_x0, inner_y0, right_x1, inner_y1),
+        radius=u(12),
+        fill=(255, 255, 255, 10),
+        outline=(255, 255, 255, 22),
+        width=outline,
+    )
+    right_pad = u(12)
+    rx = right_x0 + right_pad
+    title_y = inner_y0 + u(10)
+    title_font = fonts.bold(u(10))
+    draw.text((rx, title_y), "VISAO DA SEMANA", font=title_font, fill=accent + (230,))
+
+    counts = timeline.active_counts(today)
+    active_today = counts[today_index] if today_index is not None and today_index < len(counts) else 0
+    big_font = fonts.bold(u(30))
+    big_text = str(active_today)
+    big_y = title_y + u(12)
+    draw.text((rx, big_y), big_text, font=big_font, fill=text_color + (255,))
+    big_width = draw.textlength(big_text, font=big_font)
+    small_font = fonts.regular(u(10))
+    _draw_text_mid(
+        draw,
+        rx + big_width + u(8),
+        big_y + u(18),
+        "ativos hoje",
+        small_font,
+        muted + (235,),
+    )
+    average = (
+        sum(project.progresso for project in timeline.projetos) / len(timeline.projetos)
+        if timeline.projetos
+        else 0
+    )
+    summary = f"{len(timeline.projetos)} projetos | media {average:.0f}%"
+    draw.text((rx, big_y + u(28)), summary, font=small_font, fill=muted + (215,))
+
+    chart_top = inner_y0 + u(80)
+    chart_bottom = inner_y1 - u(28)
+    chart_height = max(u(20), chart_bottom - chart_top)
+    max_count = max(counts) if counts else 0
+    max_count = max(1, max_count)
+    slot_width = (right_x1 - rx - u(8)) / max(1, len(counts))
+    bar_width = slot_width * 0.56
+    bar_font = fonts.bold(u(8))
+    label_font = fonts.regular(u(7))
+    base_offset = today_index if today_index is not None else 0
+    for index, count in enumerate(counts):
+        bx0 = rx + u(4) + index * slot_width + (slot_width - bar_width) / 2
+        bx1 = bx0 + bar_width
+        bar_h = int(chart_height * count / max_count) if count > 0 else 0
+        is_today = index == base_offset
+        if bar_h > 0:
+            by0 = chart_bottom - bar_h
+            color = accent if is_today else accent2
+            draw.rounded_rectangle(
+                (bx0, by0, bx1, chart_bottom),
+                radius=max(1, u(3)),
+                fill=color + (210 if is_today else 140,),
+            )
+            value = str(count)
+            value_width = draw.textlength(value, font=bar_font)
+            draw.text(
+                (bx0 + (bar_width - value_width) / 2, by0 - u(11)),
+                value,
+                font=bar_font,
+                fill=(text_color if is_today else muted) + (230,),
+            )
+        offset = index - base_offset
+        label = "hoje" if offset == 0 else f"{offset:+d}"
+        label_width_px = draw.textlength(label, font=label_font)
+        draw.text(
+            (bx0 + (bar_width - label_width_px) / 2, chart_bottom + u(5)),
+            label,
+            font=label_font,
+            fill=(accent if offset == 0 else muted) + (220,),
+        )
+
+
 def _save_png_within_limit(image: Image.Image, output_path: Path, max_bytes: int) -> None:
     candidate = image
     while True:
@@ -520,6 +831,7 @@ def render_banner(
     history: History,
     output_path: Path,
     now: datetime | None = None,
+    timeline: Timeline | None = None,
 ) -> Path:
     moment = now or now_in_timezone(config.fuso_horario)
     width = config.image.largura
@@ -528,8 +840,29 @@ def render_banner(
     overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
     fonts = resolve_fonts(config)
-    _draw_header(draw, fonts, config, moment)
-    _draw_cards(draw, fonts, config, metrics, history, moment)
+    if timeline is not None:
+        before_label = (
+            f"{timeline.dias_antes} dia antes"
+            if timeline.dias_antes == 1
+            else f"{timeline.dias_antes} dias antes"
+        )
+        after_label = (
+            f"{timeline.dias_depois} dia a frente"
+            if timeline.dias_depois == 1
+            else f"{timeline.dias_depois} dias a frente"
+        )
+        _draw_header(
+            draw,
+            fonts,
+            config,
+            moment,
+            compact=True,
+            window_text=f"{before_label} e {after_label}",
+        )
+        _draw_timeline(draw, fonts, config, timeline, moment)
+    else:
+        _draw_header(draw, fonts, config, moment)
+        _draw_cards(draw, fonts, config, metrics, history, moment)
     _draw_footer(draw, fonts, config)
     result = Image.alpha_composite(base.convert("RGBA"), overlay).convert("RGB")
     output_path.parent.mkdir(parents=True, exist_ok=True)
