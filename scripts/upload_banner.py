@@ -424,7 +424,8 @@ def _run_upload_on_page(
         return 1
 
     print("Selecionando opcao de imagem de capa...", flush=True)
-    if not _enter_upload_modal(page, args.timeout):
+    opened, uploaded = _select_banner_file(page, banner, args.timeout)
+    if not opened:
         page.screenshot(path=str(output_dir / "debug-selector.png"), full_page=True)
         print(
             f"Opcao de imagem de capa nao encontrada. Screenshot: {output_dir / 'debug-selector.png'}",
@@ -432,13 +433,15 @@ def _run_upload_on_page(
         )
         return 1
 
-    print("Enviando arquivo do banner...", flush=True)
-    if not _upload_file(page, banner, args.timeout):
-        page.screenshot(path=str(output_dir / "debug-selector.png"), full_page=True)
-        print(
-            f"Nao foi possivel enviar a imagem. Screenshot: {output_dir / 'debug-selector.png'}", flush=True
-        )
-        return 1
+    if not uploaded:
+        print("Enviando arquivo do banner...", flush=True)
+        if not _upload_file(page, banner, args.timeout):
+            page.screenshot(path=str(output_dir / "debug-selector.png"), full_page=True)
+            print(
+                f"Nao foi possivel enviar a imagem. Screenshot: {output_dir / 'debug-selector.png'}",
+                flush=True,
+            )
+            return 1
 
     if args.dry_run:
         page.screenshot(path=str(output_dir / "dry-run.png"), full_page=True)
