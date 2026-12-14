@@ -454,9 +454,22 @@ def _run_upload_on_page(
         print(f"Botao de salvar nao encontrado. Screenshot: {output_dir / 'debug-selector.png'}", flush=True)
         return 1
 
-    page.goto(profile_url, wait_until="domcontentloaded", timeout=args.timeout)
-    page.wait_for_timeout(3500)
-    page.screenshot(path=str(output_dir / "ultimo-upload.png"), full_page=True)
+    reloaded = False
+    for attempt in range(2):
+        try:
+            page.goto(profile_url, wait_until="domcontentloaded", timeout=args.timeout)
+            page.wait_for_timeout(3500)
+            reloaded = True
+            break
+        except PlaywrightError as error:
+            print(f"Aviso ao recarregar perfil (tentativa {attempt + 1}): {error}", flush=True)
+            page.wait_for_timeout(2000)
+
+    with contextlib.suppress(PlaywrightError):
+        page.screenshot(path=str(output_dir / "ultimo-upload.png"), full_page=True)
+    if not reloaded:
+        print("Upload concluido e salvo; nao foi possivel recarregar o perfil para confirmar.", flush=True)
+        return 0
     after = _current_cover_source(page)
 
     if before and after and before != after:
