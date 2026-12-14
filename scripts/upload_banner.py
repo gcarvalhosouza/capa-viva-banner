@@ -168,15 +168,25 @@ def _click_first_visible(
     locator: Locator,
     timeout: int = 15000,
     *,
+    deadline: float | None = None,
     no_wait_after: bool = False,
     force: bool = False,
 ) -> bool:
-    total = min(locator.count(), 25)
+    total = min(locator.count(), 12)
     for index in range(total):
+        if deadline is not None and time.monotonic() >= deadline:
+            return False
         candidate = locator.nth(index)
         try:
             if candidate.is_visible():
-                candidate.click(timeout=timeout, no_wait_after=no_wait_after, force=force)
+                effective_timeout = timeout
+                if deadline is not None:
+                    effective_timeout = max(1, int(min(timeout, (deadline - time.monotonic()) * 1000)))
+                candidate.click(
+                    timeout=effective_timeout,
+                    no_wait_after=no_wait_after,
+                    force=force,
+                )
                 return True
         except PlaywrightError:
             continue
@@ -190,22 +200,23 @@ def _open_cover_menu(page: Page, timeout: int) -> bool:
         if remaining <= 0:
             return False
         click_timeout = max(1, int(min(remaining, 8000)))
-        if _click_first_visible(page.locator(selector), timeout=click_timeout):
+        if _click_first_visible(page.locator(selector), timeout=click_timeout, deadline=deadline):
             page.wait_for_timeout(1200)
             return True
     return False
 
 
 def _enter_upload_modal(page: Page, timeout: int) -> bool:
+    menu_wait = min(timeout, 15000)
     menu_items = page.locator('[role="menu"] [role="menuitem"]')
     with contextlib.suppress(PlaywrightTimeoutError):
-        menu_items.first.wait_for(state="visible", timeout=timeout)
+        menu_items.first.wait_for(state="visible", timeout=menu_wait)
 
     if menu_items.count() > 0:
         matching = menu_items.filter(has_text=MENU_COVER_PATTERN)
-        clicked = _click_first_visible(matching, timeout=timeout, no_wait_after=True) or _click_first_visible(
-            menu_items, timeout=timeout, no_wait_after=True
-        )
+        clicked = _click_first_visible(
+            matching, timeout=menu_wait, no_wait_after=True
+        ) or _click_first_visible(menu_items, timeout=menu_wait, no_wait_after=True)
         if not clicked:
             return False
 
@@ -213,33 +224,34 @@ def _enter_upload_modal(page: Page, timeout: int) -> bool:
     upload_buttons = page.locator("button").filter(has_text=UPLOAD_BUTTON_PATTERN)
     # Aguarda aparecer ou "Alterar foto" (capa existente) ou "Carregar foto unica" (sem capa)
     with contextlib.suppress(PlaywrightTimeoutError):
-        change_photo.first.or_(upload_buttons.last).wait_for(state="visible", timeout=timeout)
+        change_photo.first.or_(upload_buttons.last).wait_for(state="visible", timeout=menu_wait)
 
     if change_photo.count() > 0 and _click_first_visible(
-        change_photo, timeout=timeout, no_wait_after=True, force=True
+        change_photo, timeout=menu_wait, no_wait_after=True, force=True
     ):
         with contextlib.suppress(PlaywrightTimeoutError):
-            upload_buttons.last.wait_for(state="visible", timeout=timeout)
+            upload_buttons.last.wait_for(state="visible", timeout=menu_wait)
     return True
 
 
 def _upload_file(page: Page, banner: Path, timeout: int) -> bool:
+    step_timeout = min(timeout, 20000)
     upload_buttons = page.locator("button").filter(has_text=UPLOAD_BUTTON_PATTERN)
     with contextlib.suppress(PlaywrightTimeoutError):
-        upload_buttons.last.wait_for(state="visible", timeout=timeout)
+        upload_buttons.last.wait_for(state="visible", timeout=step_timeout)
 
-    for index in range(upload_buttons.count() - 1, -1, -1):
+    for index in range(min(upload_buttons.count(), 6) - 1, -1, -1):
         button = upload_buttons.nth(index)
         try:
             if not button.is_visible():
                 continue
-            with page.expect_file_chooser(timeout=timeout) as chooser_info:
-                button.click(timeout=timeout)
+            with page.expect_file_chooser(timeout=step_timeout) as chooser_info:
+                button.click(timeout=min(step_timeout, 10000))
             chooser_info.value.set_files(str(banner))
             page.wait_for_timeout(3000)
             return True
         except (PlaywrightTimeoutError, PlaywrightError) as error:
-            print(f"Tentativa de upload no botao [{index}] falhou: {error}")
+            print(f"Tentativa de upload no botao [{index}] falhou: {error}", flush=True)
             continue
 
     file_inputs = page.locator('input[type="file"]')
@@ -249,7 +261,7 @@ def _upload_file(page: Page, banner: Path, timeout: int) -> bool:
             page.wait_for_timeout(3000)
             return True
         except PlaywrightError as error:
-            print(f"Falha ao enviar arquivo via input direto: {error}")
+            print(f"Falha ao enviar arquivo via input direto: {error}", flush=True)
 
     return False
 
@@ -303,29 +315,41 @@ def _run_upload_on_page(
     page.wait_for_timeout(3000)
 
     before = _current_cover_source(page)
+    print("Abrindo editor de capa...", flush=True)
     if not _open_cover_menu(page, args.timeout):
         page.screenshot(path=str(output_dir / "debug-selector.png"), full_page=True)
-        print(f"Botao de editar capa nao encontrado. Screenshot: {output_dir / 'debug-selector.png'}")
+        print(
+            f"Botao de editar capa nao encontrado. Screenshot: {output_dir / 'debug-selector.png'}",
+            flush=True,
+        )
         return 1
 
+    print("Selecionando opcao de imagem de capa...", flush=True)
     if not _enter_upload_modal(page, args.timeout):
         page.screenshot(path=str(output_dir / "debug-selector.png"), full_page=True)
-        print(f"Opcao de imagem de capa nao encontrada. Screenshot: {output_dir / 'debug-selector.png'}")
+        print(
+            f"Opcao de imagem de capa nao encontrada. Screenshot: {output_dir / 'debug-selector.png'}",
+            flush=True,
+        )
         return 1
 
+    print("Enviando arquivo do banner...", flush=True)
     if not _upload_file(page, banner, args.timeout):
         page.screenshot(path=str(output_dir / "debug-selector.png"), full_page=True)
-        print(f"Nao foi possivel enviar a imagem. Screenshot: {output_dir / 'debug-selector.png'}")
+        print(
+            f"Nao foi possivel enviar a imagem. Screenshot: {output_dir / 'debug-selector.png'}", flush=True
+        )
         return 1
 
     if args.dry_run:
         page.screenshot(path=str(output_dir / "dry-run.png"), full_page=True)
-        print(f"Dry-run: imagem selecionada, sem salvar. Evidencia: {output_dir / 'dry-run.png'}")
+        print(f"Dry-run: imagem selecionada, sem salvar. Evidencia: {output_dir / 'dry-run.png'}", flush=True)
         return 0
 
+    print("Salvando alteracoes...", flush=True)
     if not _save_cover(page, args.timeout):
         page.screenshot(path=str(output_dir / "debug-selector.png"), full_page=True)
-        print(f"Botao de salvar nao encontrado. Screenshot: {output_dir / 'debug-selector.png'}")
+        print(f"Botao de salvar nao encontrado. Screenshot: {output_dir / 'debug-selector.png'}", flush=True)
         return 1
 
     page.goto(profile_url, wait_until="domcontentloaded", timeout=args.timeout)

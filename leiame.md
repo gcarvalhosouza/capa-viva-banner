@@ -145,7 +145,7 @@ python scripts/renovar_sessao_linkedin.py
 python scripts/exportar_sessao_linkedin.py --base64 | gh secret set LINKEDIN_STORAGE_STATE -R gcarvalhosouza/capa-viva-banner
 ```
 
-No CI o Playwright usa o Chrome nativo (`--channel chrome`) sob `xvfb-run`, executa com
+No CI o Playwright usa o Chrome nativo (`--channel chrome --headless`), executa com
 `--storage-state` (sem perfil persistente) e reutiliza idioma/timezone do login para o LinkedIn nao
 invalidar a sessao. Se o secret estiver ausente, o upload e ignorado com um aviso no log, sem
 quebrar o workflow de geracao.

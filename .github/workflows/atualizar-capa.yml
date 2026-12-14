@@ -125,13 +125,13 @@ jobs:
           PYTHONUNBUFFERED: "1"
           LINKEDIN_STORAGE_STATE: ${{ secrets.LINKEDIN_STORAGE_STATE }}
         run: |
-          command -v xvfb-run >/dev/null || (sudo apt-get update && sudo apt-get install -y xvfb)
-          xvfb-run -a python scripts/upload_banner.py \
+          python scripts/upload_banner.py \
             --banner public/banner.png \
             --storage-state "$RUNNER_TEMP/linkedin_state.json" \
             --save-storage-state "$RUNNER_TEMP/linkedin_state_atualizado.json" \
             --channel chrome \
-            --timeout 60000
+            --headless \
+            --timeout 45000
 
       - name: Renovar secret com os cookies atualizados
         if: always() && steps.config.outputs.enabled == 'true'
