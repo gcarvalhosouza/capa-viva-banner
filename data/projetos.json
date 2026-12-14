@@ -7,7 +7,7 @@
       "etapa": "ETL",
       "inicio_offset": -1,
       "fim_offset": 3,
-      "progresso": 72,
+      "progresso": 72.0,
       "cor": "#111111"
     },
     {
@@ -15,7 +15,7 @@
       "etapa": "BI",
       "inicio_offset": 0,
       "fim_offset": 6,
-      "progresso": 48,
+      "progresso": 48.0,
       "cor": "#374151"
     },
     {
@@ -23,7 +23,7 @@
       "etapa": "Analise",
       "inicio_offset": 1,
       "fim_offset": 4,
-      "progresso": 64,
+      "progresso": 64.0,
       "cor": "#6B7280"
     },
     {
@@ -31,7 +31,7 @@
       "etapa": "Deploy",
       "inicio_offset": 2,
       "fim_offset": 7,
-      "progresso": 35,
+      "progresso": 35.0,
       "cor": "#8A94A2"
     }
   ]

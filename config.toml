@@ -1,9 +1,9 @@
-rodape = "Capa gerada automaticamente | metricas atualizadas a cada hora"
+rodape = "Real-Time Insights | Metrics Updated Hourly"
 fuso_horario = "America/Sao_Paulo"
 
 [perfil]
 nome = "Guilherme"
-titulo = "Engenharia de Dados | Automacao e Analise Exploratoria"
+titulo = "Data Engineering • Automation • Exploratory Analytics"
 localizacao = "Brasil"
 linkedin_slug = ""
 
