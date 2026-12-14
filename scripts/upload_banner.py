@@ -206,29 +206,61 @@ def _open_cover_menu(page: Page, timeout: int) -> bool:
     return False
 
 
+def _js_click_cover_menu_item(page: Page) -> str | None:
+    result = page.evaluate(
+        """() => {
+            const items = Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"]'));
+            const re = /(adicionar|editar|alterar|add|edit|change).{0,30}(imagem de capa|foto de capa|cover|background|fundo)/i;
+            let target = items.find((el) => re.test((el.innerText || '').trim()));
+            if (!target) target = items[0];
+            if (!target) return null;
+            const text = (target.innerText || '').trim();
+            target.click();
+            return text;
+        }"""
+    )
+    return str(result) if isinstance(result, str) else None
+
+
+def _js_click_change_photo(page: Page) -> str | None:
+    result = page.evaluate(
+        """() => {
+            const items = Array.from(document.querySelectorAll('a, button'));
+            const re = /^(alterar foto|change photo)$/i;
+            const target = items.find(
+                (el) => re.test((el.innerText || '').trim()) && el.offsetParent !== null
+            );
+            if (!target) return null;
+            const text = (target.innerText || '').trim();
+            target.click();
+            return text;
+        }"""
+    )
+    return str(result) if isinstance(result, str) else None
+
+
 def _enter_upload_modal(page: Page, timeout: int) -> bool:
     print("  aguardando menu de capa...", flush=True)
     page.wait_for_timeout(1500)
     menu_items = page.locator('[role="menu"] [role="menuitem"]')
     if menu_items.count() > 0:
-        matching = menu_items.filter(has_text=MENU_COVER_PATTERN)
-        print(
-            f"  menu: {menu_items.count()} itens, {matching.count()} correspondem a capa",
-            flush=True,
-        )
-        clicked = _click_first_visible(matching, timeout=5000, no_wait_after=True) or _click_first_visible(
-            menu_items, timeout=5000, no_wait_after=True
-        )
-        if not clicked:
+        print(f"  menu de capa com {menu_items.count()} itens", flush=True)
+        clicked_text = _js_click_cover_menu_item(page)
+        if clicked_text is None:
             return False
+        print(f"  item clicado: {clicked_text}", flush=True)
+        with contextlib.suppress(PlaywrightTimeoutError):
+            page.wait_for_load_state("domcontentloaded", timeout=15000)
+        page.wait_for_timeout(2000)
+
+    change_text = _js_click_change_photo(page)
+    if change_text is not None:
+        print(f"  botao clicado: {change_text}", flush=True)
+        with contextlib.suppress(PlaywrightTimeoutError):
+            page.wait_for_load_state("domcontentloaded", timeout=15000)
         page.wait_for_timeout(1500)
 
-    change_photo = page.locator("a, button").filter(has_text=CHANGE_PHOTO_PATTERN)
     upload_buttons = page.locator("button").filter(has_text=UPLOAD_BUTTON_PATTERN)
-    if change_photo.count() > 0:
-        print(f"  clicando em alterar foto ({change_photo.count()} opcoes)", flush=True)
-        _click_first_visible(change_photo, timeout=5000, no_wait_after=True, force=True)
-        page.wait_for_timeout(1500)
     print(f"  botoes de upload encontrados: {upload_buttons.count()}", flush=True)
     return True
 
