@@ -414,28 +414,14 @@ def _run_upload_on_page(
     page.wait_for_timeout(3000)
 
     before = _current_cover_source(page)
-    overlay_url = f"{profile_url.rstrip('/')}/edit/overlay/background-photo/"
-    print(f"Abrindo editor de capa: {overlay_url}", flush=True)
-    editor_opened = False
-    try:
-        page.goto(overlay_url, wait_until="domcontentloaded", timeout=args.timeout)
-        page.wait_for_timeout(4000)
-        if not _is_login_page(page) and "authwall" not in page.url.lower():
-            editor_opened = True
-    except PlaywrightError as error:
-        print(f"Overlay direto falhou: {error}", flush=True)
-
-    if not editor_opened:
-        print("Tentando abrir editor pelo menu do perfil...", flush=True)
-        page.goto(profile_url, wait_until="domcontentloaded", timeout=args.timeout)
-        page.wait_for_timeout(3000)
-        if not _open_cover_menu(page, args.timeout):
-            page.screenshot(path=str(output_dir / "debug-selector.png"), full_page=True)
-            print(
-                f"Botao de editar capa nao encontrado. Screenshot: {output_dir / 'debug-selector.png'}",
-                flush=True,
-            )
-            return 1
+    print("Abrindo editor de capa...", flush=True)
+    if not _open_cover_menu(page, args.timeout):
+        page.screenshot(path=str(output_dir / "debug-selector.png"), full_page=True)
+        print(
+            f"Botao de editar capa nao encontrado. Screenshot: {output_dir / 'debug-selector.png'}",
+            flush=True,
+        )
+        return 1
 
     print("Selecionando opcao de imagem de capa...", flush=True)
     opened, uploaded = _select_banner_file(page, banner, args.timeout)

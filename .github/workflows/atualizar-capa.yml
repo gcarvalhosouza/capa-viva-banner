@@ -70,7 +70,10 @@ jobs:
 
   publicar-linkedin:
     needs: gerar
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Verificar secret da sessao do LinkedIn
         id: config
@@ -106,29 +109,27 @@ jobs:
         if: steps.config.outputs.enabled == 'true'
         run: |
           pip install -r requirements.txt
-          if ! command -v google-chrome >/dev/null 2>&1; then
-            python -m playwright install --with-deps chrome
-          fi
+          python -c "import os, pathlib, sys; p = pathlib.Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / 'Google' / 'Chrome' / 'Application' / 'chrome.exe'; sys.exit(0 if p.exists() else 1)" || python -m playwright install chrome
 
       - name: Decodificar e validar sessao do LinkedIn
         if: steps.config.outputs.enabled == 'true'
         env:
           LINKEDIN_STORAGE_STATE: ${{ secrets.LINKEDIN_STORAGE_STATE }}
         run: |
-          printf '%s' "$LINKEDIN_STORAGE_STATE" | base64 -d > "$RUNNER_TEMP/linkedin_state.json"
-          python scripts/exportar_sessao_linkedin.py --input "$RUNNER_TEMP/linkedin_state.json"
+          python -c "import base64, os, pathlib; pathlib.Path('linkedin_state.json').write_bytes(base64.b64decode(os.environ['LINKEDIN_STORAGE_STATE'].strip()))"
+          python scripts/exportar_sessao_linkedin.py --input linkedin_state.json
 
       - name: Enviar banner ao LinkedIn
         if: steps.config.outputs.enabled == 'true'
-        timeout-minutes: 15
+        timeout-minutes: 10
         env:
           PYTHONUNBUFFERED: "1"
           LINKEDIN_STORAGE_STATE: ${{ secrets.LINKEDIN_STORAGE_STATE }}
         run: |
           python scripts/upload_banner.py \
             --banner public/banner.png \
-            --storage-state "$RUNNER_TEMP/linkedin_state.json" \
-            --save-storage-state "$RUNNER_TEMP/linkedin_state_atualizado.json" \
+            --storage-state linkedin_state.json \
+            --save-storage-state linkedin_state_atualizado.json \
             --channel chrome \
             --headless \
             --timeout 45000
@@ -138,8 +139,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
         run: |
-          STATE_FILE="$RUNNER_TEMP/linkedin_state_atualizado.json"
-          if [ ! -f "$STATE_FILE" ]; then
+          if [ ! -f linkedin_state_atualizado.json ]; then
             echo "::warning::Nenhum estado atualizado foi gerado; LINKEDIN_STORAGE_STATE mantido."
             exit 0
           fi
@@ -147,7 +147,7 @@ jobs:
             echo "::warning::Secret GH_SECRETS_TOKEN ausente; LINKEDIN_STORAGE_STATE nao foi renovado."
             exit 0
           fi
-          VALIDATED=$(python scripts/exportar_sessao_linkedin.py --input "$STATE_FILE" --base64)
+          VALIDATED=$(python scripts/exportar_sessao_linkedin.py --input linkedin_state_atualizado.json --base64)
           printf '%s' "$VALIDATED" | gh secret set LINKEDIN_STORAGE_STATE -R "${{ github.repository }}"
           echo "Secret LINKEDIN_STORAGE_STATE atualizado com os cookies desta execucao."
 
