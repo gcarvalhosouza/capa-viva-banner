@@ -1,10 +1,10 @@
-rodape = "Real-Time Insights | Metrics Updated Hourly"
+rodape = "Real-Time Insights by QuantON Ai"
 fuso_horario = "America/Sao_Paulo"
 
 [perfil]
 nome = "Guilherme"
 titulo = "Data Engineering • Automation • Exploratory Analytics"
-localizacao = "Brasil"
+localizacao = ""
 linkedin_slug = ""
 
 [imagem]
