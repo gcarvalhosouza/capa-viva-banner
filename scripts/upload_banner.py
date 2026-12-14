@@ -435,6 +435,22 @@ def _save_updated_state(context: BrowserContext, args: argparse.Namespace) -> No
         if not has_linkedin_session(updated):
             print("Sessao atualizada sem cookie li_at; estado nao foi salvo.", flush=True)
             return
+        old_cookies = {
+            str(cookie.get("name")): cookie.get("value")
+            for cookie in original["cookies"]
+            if isinstance(cookie, dict)
+        }
+        new_cookies = {
+            str(cookie.get("name")): cookie.get("value")
+            for cookie in updated["cookies"]
+            if isinstance(cookie, dict)
+        }
+        changed = [
+            name
+            for name in ("li_at", "JSESSIONID", "liap", "bcookie", "bscookie", "lidc")
+            if old_cookies.get(name) != new_cookies.get(name)
+        ]
+        print(f"Cookies alterados pelo LinkedIn: {', '.join(changed) or 'nenhum'}", flush=True)
         args.save_storage_state.parent.mkdir(parents=True, exist_ok=True)
         args.save_storage_state.write_text(
             json.dumps(updated, ensure_ascii=False, indent=2) + "\n",
