@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import json
 import os
 import re
 import sys
@@ -22,7 +23,11 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from capa_viva.linkedin import load_linkedin_state  # noqa: E402
+from capa_viva.linkedin import (  # noqa: E402
+    filter_linkedin_state,
+    has_linkedin_session,
+    load_linkedin_state,
+)
 
 DEFAULT_BANNER = ROOT / "public" / "banner.png"
 DEFAULT_PROFILE_DIR = ROOT / ".perfil-navegador"
@@ -75,6 +80,12 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help="Arquivo storage_state.json com a sessao do LinkedIn (usado no CI sem perfil persistente)",
+    )
+    parser.add_argument(
+        "--save-storage-state",
+        type=Path,
+        default=None,
+        help="Salva o estado atualizado (cookies rotacionados pelo LinkedIn) neste arquivo",
     )
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--dry-run", action="store_true", help="Seleciona a imagem mas nao salva")
@@ -390,6 +401,28 @@ def _open_session(
     return page, context, None
 
 
+def _save_updated_state(context: BrowserContext, args: argparse.Namespace) -> None:
+    if args.save_storage_state is None or args.storage_state is None:
+        return
+    try:
+        original = load_linkedin_state(args.storage_state)
+        updated = filter_linkedin_state(context.storage_state())
+        context_meta = original.get("context")
+        if isinstance(context_meta, dict):
+            updated["context"] = context_meta
+        if not has_linkedin_session(updated):
+            print("Sessao atualizada sem cookie li_at; estado nao foi salvo.", flush=True)
+            return
+        args.save_storage_state.parent.mkdir(parents=True, exist_ok=True)
+        args.save_storage_state.write_text(
+            json.dumps(updated, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(f"Sessao atualizada salva em {args.save_storage_state}", flush=True)
+    except (OSError, ValueError, PlaywrightError) as error:
+        print(f"Nao foi possivel salvar a sessao atualizada: {error}", flush=True)
+
+
 def _is_interactive_run(args: argparse.Namespace) -> bool:
     if args.headless:
         return False
@@ -420,13 +453,16 @@ def main(argv: list[str] | None = None) -> int:
     with sync_playwright() as playwright:
         page, context, browser = _open_session(playwright, args)
         try:
-            return _run_upload_on_page(page, banner, args, output_dir, allow_interactive)
-        except (PlaywrightTimeoutError, PlaywrightError, RuntimeError) as error:
-            screenshot = output_dir / "falha-upload.png"
-            with contextlib.suppress(PlaywrightError):
-                page.screenshot(path=str(screenshot), full_page=True)
-            print(f"Falha no upload: {error}", flush=True)
-            return 1
+            exit_code = 1
+            try:
+                exit_code = _run_upload_on_page(page, banner, args, output_dir, allow_interactive)
+            except (PlaywrightTimeoutError, PlaywrightError, RuntimeError) as error:
+                screenshot = output_dir / "falha-upload.png"
+                with contextlib.suppress(PlaywrightError):
+                    page.screenshot(path=str(screenshot), full_page=True)
+                print(f"Falha no upload: {error}", flush=True)
+            _save_updated_state(context, args)
+            return exit_code
         finally:
             with contextlib.suppress(PlaywrightError):
                 context.close()

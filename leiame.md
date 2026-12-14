@@ -148,8 +148,20 @@ python scripts/exportar_sessao_linkedin.py --base64 | gh secret set LINKEDIN_STO
 No CI o Playwright usa o Chrome (`--channel chrome --headless`), executa com `--storage-state`
 (sem perfil persistente) e reutiliza o contexto do navegador salvo no login (user-agent, idioma e
 timezone) para o LinkedIn nao invalidar a sessao. Se o secret estiver ausente, o upload e ignorado
-com um aviso no log, sem quebrar o workflow de geracao. Quando a sessao expirar, repita os dois
-passos acima.
+com um aviso no log, sem quebrar o workflow de geracao.
+
+O LinkedIn rotaciona cookies durante o acesso. Por isso o job salva a sessao atualizada
+(`--save-storage-state`) e, se o secret `GH_SECRETS_TOKEN` existir, reenvia o novo estado para
+`LINKEDIN_STORAGE_STATE` automaticamente. Use um fine-grained PAT com permissao **Secrets: Read and
+write** (e leitura de metadados) apenas neste repositorio:
+
+```bash
+gh secret set GH_SECRETS_TOKEN -R gcarvalhosouza/capa-viva-banner
+```
+
+Sem `GH_SECRETS_TOKEN`, o upload ainda funciona naquela execucao, mas o secret nao e renovado e as
+execucoes seguintes podem falhar quando o cookie expirar. Para renovar manualmente, repita os passos
+`renovar_sessao_linkedin.py` + `exportar_sessao_linkedin.py`.
 
 O workflow nao imprime cookies nem o conteudo do secret. Se o branch padrao tiver protecao contra push,
 libere o bot `github-actions[bot]` ou troque o passo de commit por um deploy externo.

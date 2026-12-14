@@ -126,9 +126,28 @@ jobs:
           python scripts/upload_banner.py \
             --banner public/banner.png \
             --storage-state "$RUNNER_TEMP/linkedin_state.json" \
+            --save-storage-state "$RUNNER_TEMP/linkedin_state_atualizado.json" \
             --channel chrome \
             --headless \
             --timeout 60000
+
+      - name: Renovar secret com os cookies atualizados
+        if: always() && steps.config.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+        run: |
+          STATE_FILE="$RUNNER_TEMP/linkedin_state_atualizado.json"
+          if [ ! -f "$STATE_FILE" ]; then
+            echo "::warning::Nenhum estado atualizado foi gerado; LINKEDIN_STORAGE_STATE mantido."
+            exit 0
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Secret GH_SECRETS_TOKEN ausente; LINKEDIN_STORAGE_STATE nao foi renovado."
+            exit 0
+          fi
+          VALIDATED=$(python scripts/exportar_sessao_linkedin.py --input "$STATE_FILE" --base64)
+          printf '%s' "$VALIDATED" | gh secret set LINKEDIN_STORAGE_STATE -R "${{ github.repository }}"
+          echo "Secret LINKEDIN_STORAGE_STATE atualizado com os cookies desta execucao."
 
       - name: Salvar evidencia do upload
         if: always() && steps.config.outputs.enabled == 'true'
