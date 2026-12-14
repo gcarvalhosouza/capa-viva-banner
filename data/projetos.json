@@ -8,7 +8,7 @@
       "inicio_offset": -1,
       "fim_offset": 3,
       "progresso": 72,
-      "cor": "#5EEAD4"
+      "cor": "#111827"
     },
     {
       "nome": "Dashboard de Metricas",
@@ -16,7 +16,7 @@
       "inicio_offset": 0,
       "fim_offset": 6,
       "progresso": 48,
-      "cor": "#818CF8"
+      "cor": "#2563EB"
     },
     {
       "nome": "Obras Acompanhadas",
@@ -24,7 +24,7 @@
       "inicio_offset": 1,
       "fim_offset": 4,
       "progresso": 64,
-      "cor": "#38BDF8"
+      "cor": "#6B7280"
     },
     {
       "nome": "Automacao LinkedIn",
@@ -32,7 +32,7 @@
       "inicio_offset": 2,
       "fim_offset": 7,
       "progresso": 35,
-      "cor": "#FBBF24"
+      "cor": "#D97706"
     }
   ]
 }

@@ -337,7 +337,7 @@
           <div id="projects-warning" class="warn" hidden style="margin-top: 10px"></div>
           <div id="projects-list" style="margin-top: 12px"></div>
           <button class="btn small" id="btn-add-project" type="button">+ Adicionar projeto</button>
-          <p class="hint">A janela padrão mostra <strong>1 dia antes e 7 dias à frente</strong>. Os dias são relativos a hoje: <code>-1</code> = ontem, <code>0</code> = hoje, <code>7</code> = daqui a 7 dias. Até 4 projetos aparecem no banner; o painel à direita mostra a atividade de cada dia da janela.</p>
+          <p class="hint">A janela padrão mostra <strong>1 dia antes e 7 dias à frente</strong>. Os dias são relativos a hoje: <code>-1</code> = ontem, <code>0</code> = hoje, <code>7</code> = daqui a 7 dias. Até 4 projetos aparecem no banner; o painel à direita mostra a atividade de cada dia da janela. O canto inferior esquerdo é reservado automaticamente para a foto de perfil do LinkedIn.</p>
         </section>
 
         <section class="panel">
@@ -393,7 +393,11 @@
     <script>
       const COLOR_PRESETS = {
         padrao: {
-          label: "Padrão",
+          label: "Grok (branco)",
+          colors: { fundo_inicio: "#FFFFFF", fundo_fim: "#F4F6F8", acento: "#111111", acento_secundario: "#6B7280", texto: "#0A0A0A", texto_suave: "#525252", positivo: "#0F9D58", negativo: "#D93025" }
+        },
+        noturno: {
+          label: "Noturno",
           colors: { fundo_inicio: "#0B1020", fundo_fim: "#17203A", acento: "#5EEAD4", acento_secundario: "#818CF8", texto: "#F8FAFC", texto_suave: "#94A3B8", positivo: "#4ADE80", negativo: "#FB7185" }
         },
         aurora: {

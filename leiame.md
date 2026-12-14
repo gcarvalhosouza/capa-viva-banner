@@ -3,6 +3,8 @@
 Gerador de uma capa de perfil (8K, 7680x1920, proporcao 4:1) que se atualiza sozinha no fuso de
 Brasilia/SP. O layout atual e uma **timeline de projetos** mostrando de **1 dia antes de hoje ate
 7 dias a frente**, com barras de periodo/progresso e um grafico de projetos ativos por dia.
+O visual padrao e claro/minimalista (estilo Grok, fundo branco) e o canto inferior esquerdo fica
+reservado para a foto de perfil do LinkedIn, sem sobrepor informacoes.
 
 - **Geracao**: Python + Pillow (`capa_viva/`), sem dependencia de browser.
 - **Agendamento**: GitHub Actions (`cron` a cada hora) gera o PNG, commita no repo, publica no Pages
@@ -20,7 +22,7 @@ capa-viva/
 │   ├── projetos.json           # projetos da timeline (janela, offsets, progresso, cores)
 │   └── historico.json          # snapshots automaticos: base das tendencias e variacoes
 ├── public/
-│   ├── banner.png              # saida gerada (1584x396)
+│   ├── banner.png              # saida gerada (8K, 7680x1920)
 │   └── index.html              # pagina simples para o link da secao "Em Destaque"
 ├── editor/
 │   └── index.html              # editor visual local (HTML/CSS/JS)
@@ -75,18 +77,22 @@ altura = 1920
 fonte = ""                       # vazio = fonte do sistema (DejaVu no CI, Segoe no Windows)
 fonte_regular = ""
 fundo_imagem = "assets/fundo-padrao.png"  # vazio = apenas gradiente
-fundo_opacidade = 0.35           # 0 a 1: mistura da imagem com o gradiente
+fundo_opacidade = 0.75           # 0 a 1: mistura da imagem com o gradiente
 
 [cores]
-fundo_inicio = "#0B1020"
-fundo_fim = "#17203A"
-acento = "#5EEAD4"
-acento_secundario = "#818CF8"
-texto = "#F8FAFC"
-texto_suave = "#94A3B8"
-positivo = "#4ADE80"
-negativo = "#FB7185"
+fundo_inicio = "#FFFFFF"
+fundo_fim = "#F4F6F8"
+acento = "#111111"
+acento_secundario = "#6B7280"
+texto = "#0A0A0A"
+texto_suave = "#525252"
+positivo = "#0F9D58"
+negativo = "#D93025"
 ```
+
+O renderer detecta automaticamente fundo claro ou escuro: com fundo claro usa paineis brancos,
+linhas discretas e destaque em preto (estilo Grok); com fundo escuro mantem os paineis translucidos
+e os brilhos coloridos.
 
 `data/metricas.json` — ate 4 cards aparecem no banner:
 
@@ -145,12 +151,14 @@ Abre `http://127.0.0.1:8765` no navegador com:
 
 - **Perfil e rodape**: nome, titulo, localizacao, slug, fuso horario (padrao `America/Sao_Paulo`,
   UTC-3), e texto do rodape.
-- **Cores e estilo**: 8 cores editaveis + presets (Padrao, Aurora, Oceano, Sunset, Grafite, Papel).
-- **Background**: usar/remover o background padrao (`assets/fundo-padrao.png`), enviar uma
-  imagem propria (salva em `assets/fundo.png`) e ajustar a opacidade da mistura com o gradiente.
+- **Cores e estilo**: 8 cores editaveis + presets (Grok (branco) como padrao, Noturno, Aurora, Oceano, Sunset, Grafite, Papel).
+- **Background**: usar/remover o background padrao (`assets/fundo-padrao.png`, claro com grade fina
+  estilo Grok), enviar uma imagem propria (salva em `assets/fundo.png`) e ajustar a opacidade da
+  mistura com o gradiente.
 - **Timeline de projetos**: janela configuravel (padrao **1 dia antes e 7 dias a frente**) e lista de
   projetos com nome, etapa, inicio/fim em dias relativos a hoje (`-1` = ontem, `0` = hoje), progresso
-  e cor. Apenas os 4 primeiros projetos aparecem na timeline.
+  e cor. Apenas os 4 primeiros projetos aparecem na timeline. No layout de timeline, o painel e o
+  rodape comecam apos a area reservada da foto de perfil do LinkedIn (canto inferior esquerdo).
 - **Dimensoes e fontes**: largura, altura, presets HD/QHD/4K/8K e caminhos de fontes `.ttf` opcionais.
   O padrao e **8K (7680 x 1920, proporcao 4:1)**; o layout e desenhado em alta resolucao real
   (fontes, cards, linhas e brilhos escalados) e o PNG e otimizado para ficar **abaixo de 7 MB**

@@ -82,6 +82,17 @@ def hex_to_rgb(value: str) -> tuple[int, int, int]:
     return (int(cleaned[0:2], 16), int(cleaned[2:4], 16), int(cleaned[4:6], 16))
 
 
+def _luminance(color: tuple[int, int, int]) -> float:
+    red, green, blue = (channel / 255 for channel in color)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def _is_light_background(config: Config) -> bool:
+    start = _luminance(hex_to_rgb(config.colors.fundo_inicio))
+    end = _luminance(hex_to_rgb(config.colors.fundo_fim))
+    return (start + end) / 2 > 0.65
+
+
 @dataclass
 class FontSet:
     bold_path: str | None
@@ -185,12 +196,14 @@ def _background(width: int, height: int, config: Config) -> Image.Image:
             except (OSError, ValueError):
                 pass
     base = gradient.convert("RGBA")
-    base = Image.alpha_composite(
-        base, _glow(width, height, hex_to_rgb(config.colors.acento), (0.82, 0.12), 0.22)
-    )
-    base = Image.alpha_composite(
-        base, _glow(width, height, hex_to_rgb(config.colors.acento_secundario), (0.12, 0.9), 0.18)
-    )
+    light = _is_light_background(config)
+    if not light:
+        base = Image.alpha_composite(
+            base, _glow(width, height, hex_to_rgb(config.colors.acento), (0.82, 0.12), 0.22)
+        )
+        base = Image.alpha_composite(
+            base, _glow(width, height, hex_to_rgb(config.colors.acento_secundario), (0.12, 0.9), 0.18)
+        )
 
     dots = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     dot_draw = ImageDraw.Draw(dots)
@@ -199,9 +212,10 @@ def _background(width: int, height: int, config: Config) -> Image.Image:
     start_y = max(1, int(round(scale.y(20))))
     step = max(4, scale.u(44))
     radius = scale.u(1)
+    dot_color = (15, 23, 42, 12) if light else (255, 255, 255, 16)
     for x in range(start_x, width, step):
         for y in range(start_y, height, step):
-            dot_draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=(255, 255, 255, 16))
+            dot_draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=dot_color)
     return Image.alpha_composite(base, dots)
 
 
@@ -285,6 +299,9 @@ def _draw_header(
     accent = hex_to_rgb(config.colors.acento)
     text_color = hex_to_rgb(config.colors.texto)
     muted = hex_to_rgb(config.colors.texto_suave)
+    light = _is_light_background(config)
+    badge_foreground = (255, 255, 255) if light else accent
+    badge_background = (17, 17, 17) if light else (18, 28, 52)
 
     if compact:
         badge_font = fonts.bold(scale.u(11))
@@ -303,8 +320,8 @@ def _draw_header(
         (margin, badge_y0, margin + badge_width, badge_y1),
         badge_text,
         badge_font,
-        accent,
-        (18, 28, 52),
+        badge_foreground,
+        badge_background,
         padding_x=0,
         padding_y=0,
         outline_width=scale.u(1),
@@ -522,13 +539,20 @@ def _draw_cards(
         )
 
 
-def _draw_footer(draw: ImageDraw.ImageDraw, fonts: FontSet, config: Config) -> None:
+def _draw_footer(
+    draw: ImageDraw.ImageDraw,
+    fonts: FontSet,
+    config: Config,
+    *,
+    safe_left: bool = False,
+) -> None:
     scale = _scale_for(config.image.largura, config.image.altura)
     margin = round(scale.x(60))
+    left_margin = round(scale.x(360)) if safe_left else margin
     muted = hex_to_rgb(config.colors.texto_suave)
     footer_font = fonts.regular(scale.u(13))
     footer_y = config.image.altura - round(scale.y(32))
-    draw.text((margin, footer_y), config.rodape, font=footer_font, fill=muted + (200,))
+    draw.text((left_margin, footer_y), config.rodape, font=footer_font, fill=muted + (200,))
     if config.profile.linkedin_slug:
         slug = f"linkedin.com/in/{config.profile.linkedin_slug}"
         width = draw.textlength(slug, font=footer_font)
@@ -564,17 +588,27 @@ def _draw_timeline(
     accent2 = hex_to_rgb(config.colors.acento_secundario)
     text_color = hex_to_rgb(config.colors.texto)
     muted = hex_to_rgb(config.colors.texto_suave)
+    light = _is_light_background(config)
     outline = max(1, u(1))
 
-    panel_x0 = x(60)
+    # Reserva a area da foto de perfil do LinkedIn (canto inferior esquerdo).
+    panel_x0 = x(360)
     panel_x1 = width - x(60)
     panel_y0 = y(116)
     panel_y1 = y(352)
+    panel_fill = (255, 255, 255, 210) if light else (255, 255, 255, 14)
+    panel_outline = (15, 23, 42, 34) if light else (255, 255, 255, 28)
+    if light:
+        draw.rounded_rectangle(
+            (panel_x0, panel_y0 + u(3), panel_x1, panel_y1 + u(3)),
+            radius=u(18),
+            fill=(15, 23, 42, 12),
+        )
     draw.rounded_rectangle(
         (panel_x0, panel_y0, panel_x1, panel_y1),
         radius=u(18),
-        fill=(255, 255, 255, 14),
-        outline=(255, 255, 255, 28),
+        fill=panel_fill,
+        outline=panel_outline,
         width=outline,
     )
     pad_x = x(14)
@@ -584,10 +618,10 @@ def _draw_timeline(
     inner_y0 = panel_y0 + pad_y
     inner_y1 = panel_y1 - pad_y
 
-    label_width = x(244)
-    grid_gap = x(12)
-    right_width = x(288)
-    right_gap = x(16)
+    label_width = x(196)
+    grid_gap = x(10)
+    right_width = x(238)
+    right_gap = x(14)
     grid_x0 = inner_x0 + label_width + grid_gap
     grid_x1 = inner_x1 - right_width - right_gap
     right_x0 = grid_x1 + right_gap
@@ -596,22 +630,25 @@ def _draw_timeline(
     header_height = y(30)
     rows_top = inner_y0 + header_height
     rows_bottom = inner_y1
+    grid_line = (15, 23, 42, 20) if light else (255, 255, 255, 16)
 
     for index in range(len(dates) + 1):
         gx = grid_x0 + index * col_width
-        draw.line((gx, inner_y0, gx, rows_bottom), fill=(255, 255, 255, 16), width=outline)
+        draw.line((gx, inner_y0, gx, rows_bottom), fill=grid_line, width=outline)
 
     today_index = dates.index(today) if today in dates else None
     if today_index is not None:
         tx0 = grid_x0 + today_index * col_width + u(2)
         tx1 = grid_x0 + (today_index + 1) * col_width - u(2)
+        today_fill = (15, 23, 42, 14) if light else accent + (18,)
+        today_line = (15, 23, 42, 80) if light else accent + (70,)
         draw.rounded_rectangle(
             (tx0, inner_y0 + u(1), tx1, rows_bottom),
             radius=u(10),
-            fill=accent + (18,),
+            fill=today_fill,
         )
         line_x = grid_x0 + (today_index + 0.5) * col_width
-        draw.line((line_x, rows_top - u(2), line_x, rows_bottom), fill=accent + (70,), width=outline)
+        draw.line((line_x, rows_top - u(2), line_x, rows_bottom), fill=today_line, width=outline)
 
     header_font = fonts.bold(u(11))
     date_font = fonts.regular(u(9))
@@ -645,8 +682,8 @@ def _draw_timeline(
     palette = [
         config.colors.acento,
         config.colors.acento_secundario,
-        "#38BDF8",
-        "#FBBF24",
+        "#2563EB",
+        "#D97706",
     ]
     projects = timeline.projetos[:4]
     if not projects:
@@ -733,11 +770,13 @@ def _draw_timeline(
                     fill=text_white,
                 )
 
+    right_fill = (248, 250, 252, 235) if light else (255, 255, 255, 10)
+    right_outline = (15, 23, 42, 28) if light else (255, 255, 255, 22)
     draw.rounded_rectangle(
         (right_x0, inner_y0, right_x1, inner_y1),
         radius=u(12),
-        fill=(255, 255, 255, 10),
-        outline=(255, 255, 255, 22),
+        fill=right_fill,
+        outline=right_outline,
         width=outline,
     )
     right_pad = u(12)
@@ -748,16 +787,16 @@ def _draw_timeline(
 
     counts = timeline.active_counts(today)
     active_today = counts[today_index] if today_index is not None and today_index < len(counts) else 0
-    big_font = fonts.bold(u(30))
+    big_font = fonts.bold(u(28))
     big_text = str(active_today)
-    big_y = title_y + u(12)
+    big_y = title_y + u(14)
     draw.text((rx, big_y), big_text, font=big_font, fill=text_color + (255,))
     big_width = draw.textlength(big_text, font=big_font)
     small_font = fonts.regular(u(10))
     _draw_text_mid(
         draw,
         rx + big_width + u(8),
-        big_y + u(18),
+        big_y + u(16),
         "ativos hoje",
         small_font,
         muted + (235,),
@@ -768,9 +807,9 @@ def _draw_timeline(
         else 0
     )
     summary = f"{len(timeline.projetos)} projetos | media {average:.0f}%"
-    draw.text((rx, big_y + u(28)), summary, font=small_font, fill=muted + (215,))
+    draw.text((rx, big_y + u(34)), summary, font=small_font, fill=muted + (215,))
 
-    chart_top = inner_y0 + u(80)
+    chart_top = inner_y0 + u(86)
     chart_bottom = inner_y1 - u(28)
     chart_height = max(u(20), chart_bottom - chart_top)
     max_count = max(counts) if counts else 0
@@ -780,6 +819,8 @@ def _draw_timeline(
     bar_font = fonts.bold(u(8))
     label_font = fonts.regular(u(7))
     base_offset = today_index if today_index is not None else 0
+    today_bar_alpha = 225 if light else 210
+    other_bar_alpha = 190 if light else 140
     for index, count in enumerate(counts):
         bx0 = rx + u(4) + index * slot_width + (slot_width - bar_width) / 2
         bx1 = bx0 + bar_width
@@ -791,7 +832,7 @@ def _draw_timeline(
             draw.rounded_rectangle(
                 (bx0, by0, bx1, chart_bottom),
                 radius=max(1, u(3)),
-                fill=color + (210 if is_today else 140,),
+                fill=color + (today_bar_alpha if is_today else other_bar_alpha,),
             )
             value = str(count)
             value_width = draw.textlength(value, font=bar_font)
@@ -863,7 +904,7 @@ def render_banner(
     else:
         _draw_header(draw, fonts, config, moment)
         _draw_cards(draw, fonts, config, metrics, history, moment)
-    _draw_footer(draw, fonts, config)
+    _draw_footer(draw, fonts, config, safe_left=timeline is not None)
     result = Image.alpha_composite(base.convert("RGBA"), overlay).convert("RGB")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     _save_png_within_limit(result, output_path, MAX_OUTPUT_BYTES)
