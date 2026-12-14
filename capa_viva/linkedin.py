@@ -21,7 +21,7 @@ def _clean_context(payload: dict[str, Any]) -> dict[str, str]:
     if not isinstance(raw, dict):
         return {}
     context: dict[str, str] = {}
-    for key in ("user_agent", "locale", "timezone_id"):
+    for key in ("locale", "timezone_id"):
         value = raw.get(key)
         if isinstance(value, str) and value.strip():
             context[key] = value.strip()

@@ -72,7 +72,6 @@ def test_context_metadata_survives_base64_roundtrip() -> None:
     }
     state = filter_linkedin_state(payload)
     assert state["context"] == {
-        "user_agent": "Mozilla/5.0 Chrome/158",
         "locale": "pt-BR",
         "timezone_id": "America/Sao_Paulo",
     }

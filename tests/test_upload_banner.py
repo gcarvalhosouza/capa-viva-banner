@@ -84,4 +84,4 @@ def test_save_updated_state_keeps_context_and_new_cookie(tmp_path: Path) -> None
 
     saved = json.loads(output_file.read_text(encoding="utf-8"))
     assert saved["cookies"] == [{"name": "li_at", "value": "novo", "domain": ".linkedin.com"}]
-    assert saved["context"] == {"user_agent": "UA original", "locale": "pt-BR"}
+    assert saved["context"] == {"locale": "pt-BR"}

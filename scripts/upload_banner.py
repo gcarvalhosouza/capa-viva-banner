@@ -372,8 +372,6 @@ def _open_session(
             "viewport": {"width": 1440, "height": 900},
         }
         if isinstance(context_meta, dict):
-            if isinstance(context_meta.get("user_agent"), str):
-                context_kwargs["user_agent"] = context_meta["user_agent"]
             if isinstance(context_meta.get("locale"), str):
                 context_kwargs["locale"] = context_meta["locale"]
             if isinstance(context_meta.get("timezone_id"), str):

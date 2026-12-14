@@ -71,8 +71,6 @@ def _verify_state(
             "storage_state": cast(Any, storage),
             "viewport": {"width": 1440, "height": 900},
         }
-        if context_meta.get("user_agent"):
-            context_kwargs["user_agent"] = context_meta["user_agent"]
         if context_meta.get("locale"):
             context_kwargs["locale"] = context_meta["locale"]
         if context_meta.get("timezone_id"):
@@ -132,7 +130,6 @@ def main(argv: list[str] | None = None) -> int:
                     if _is_authenticated(context, page):
                         page.wait_for_timeout(4000)
                         context_meta = {
-                            "user_agent": str(page.evaluate("navigator.userAgent")),
                             "locale": str(page.evaluate("navigator.language") or "pt-BR"),
                             "timezone_id": str(
                                 page.evaluate("Intl.DateTimeFormat().resolvedOptions().timeZone") or ""
