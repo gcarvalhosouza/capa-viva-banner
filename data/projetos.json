@@ -31,15 +31,15 @@
       "etapa": "Deploy",
       "inicio_offset": 0,
       "fim_offset": 7,
-      "progresso": 100.0,
+      "progresso": 50.0,
       "cor": "#247FFF"
     },
     {
       "nome": "Automação Whatsapp",
       "etapa": "Runnning",
-      "inicio_offset": -1,
+      "inicio_offset": -4,
       "fim_offset": 5,
-      "progresso": 100.0,
+      "progresso": 40.0,
       "cor": "#00FF59"
     }
   ]
