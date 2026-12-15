@@ -212,6 +212,27 @@ tokens no navegador; a publicacao usa o `git` e o `gh` autenticados na sua maqui
    `publicar-linkedin`, que envia o banner para a capa do perfil.
 4. URL publica do banner: `https://<usuario>.github.io/<repo>/banner.png`.
 
+### Agendamento externo (opcional, mais confiavel)
+
+O cron nativo do GitHub (`schedule`) pode atrasar ou pular execucoes. Para garantir o disparo de
+hora em hora, um servico externo de cron (ex.: cron-job.org) pode chamar a API do GitHub:
+
+- Metodo: `POST`
+- URL: `https://api.github.com/repos/gcarvalhosouza/capa-viva-banner/actions/workflows/atualizar-capa.yml/dispatches`
+- Cabecalhos:
+  - `Authorization: Bearer <FINE_GRAINED_PAT>`
+  - `Accept: application/vnd.github+json`
+  - `X-GitHub-Api-Version: 2022-11-28`
+  - `User-Agent: capa-viva-cron`
+  - `Content-Type: application/json`
+- Corpo: `{"ref":"master"}`
+- Resposta esperada: `204 No Content`
+
+Crie um fine-grained PAT em **Settings > Developer settings > Personal access tokens > Fine-grained
+tokens**, restrito ao repositorio `gcarvalhosouza/capa-viva-banner`, com permissao **Actions: Read and
+write** (e Metadata: Read). Nao exponha esse token no chat nem no repositorio; cadastre-o somente no
+servico de cron. O agendamento nativo do workflow pode continuar ativo como fallback.
+
 ### Configurar o secret `LINKEDIN_STORAGE_STATE`
 
 O job `publicar-linkedin` so roda quando o secret `LINKEDIN_STORAGE_STATE` existe. Ele usa apenas
