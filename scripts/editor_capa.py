@@ -8,6 +8,7 @@ import binascii
 import io
 import json
 import mimetypes
+import os
 import re
 import subprocess
 import sys
@@ -318,39 +319,6 @@ def _handle_upload(payload: Any) -> dict[str, Any]:
     }
 
 
-def _choose_folder_dialog() -> str | None:
-    if sys.platform != "win32":
-        return None
-    script = (
-        "Add-Type -AssemblyName System.Windows.Forms; "
-        "Add-Type -AssemblyName System.Drawing; "
-        "$owner = New-Object System.Windows.Forms.Form; "
-        "$owner.TopMost = $true; "
-        "$owner.ShowInTaskbar = $false; "
-        "$owner.StartPosition = 'Manual'; "
-        "$owner.Location = New-Object System.Drawing.Point(-3000, -3000); "
-        "$owner.Size = New-Object System.Drawing.Size(1, 1); "
-        "$dialog = New-Object System.Windows.Forms.FolderBrowserDialog; "
-        "$dialog.Description = 'Selecione a pasta com as capas/banners'; "
-        "$dialog.ShowNewFolderButton = $false; "
-        "if ($dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { "
-        "[Console]::Out.Write($dialog.SelectedPath) }; "
-        "$owner.Dispose()"
-    )
-    try:
-        result = subprocess.run(
-            ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-STA", "-Command", script],
-            capture_output=True,
-            text=True,
-            timeout=600,
-            check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    chosen = (result.stdout or "").strip()
-    return chosen or None
-
-
 def _import_folder(source: Path) -> dict[str, Any]:
     if not source.is_dir():
         raise ValueError(f"Pasta nao encontrada: {source}")
@@ -480,21 +448,14 @@ class EditorHandler(BaseHTTPRequestHandler):
 
             if path == "/api/importar-pasta":
                 payload = self._read_json()
-                requested = str(payload.get("caminho", "") or "").strip() if isinstance(payload, dict) else ""
-                if requested:
-                    source = Path(requested)
-                else:
-                    chosen = _choose_folder_dialog()
-                    if not chosen:
-                        self._send_json(
-                            {
-                                "ok": False,
-                                "cancelado": True,
-                                "message": "Selecao de pasta cancelada.",
-                            }
-                        )
-                        return
-                    source = Path(chosen)
+                requested = (
+                    str(payload.get("caminho", "") or "").strip().strip('"').strip("'")
+                    if isinstance(payload, dict)
+                    else ""
+                )
+                if not requested:
+                    raise ValueError("Informe o caminho completo da pasta das capas no PC")
+                source = Path(os.path.expandvars(requested)).expanduser()
                 self._send_json(_import_folder(source))
                 return
 

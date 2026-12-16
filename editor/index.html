@@ -368,13 +368,16 @@
               Enviar imagem para a biblioteca
               <input type="file" id="lib-upload" accept="image/png,image/jpeg,image/webp" />
             </label>
-            <button class="btn small" id="btn-import-folder" type="button">Selecionar pasta do PC</button>
-            <label class="btn small file-btn">
-              Importar pelo navegador
+            <label class="btn small primary file-btn">
+              Selecionar pasta do PC
               <input type="file" id="folder-upload" webkitdirectory multiple />
             </label>
           </div>
-          <p class="hint" style="margin-top: 6px">As capas/banners da pasta escolhida são copiados para <code>assets/imagens/</code> e entram na biblioteca e na rotação (até 80 imagens por vez, 25 MB por arquivo, incluindo subpastas). Depois clique em <strong>Publicar no GitHub</strong> para enviar as capas ao repositório.</p>
+          <div class="btn-row" style="margin-top: 8px">
+            <input type="text" id="folder-path" placeholder="Ex.: C:\Users\Guilherme\Desktop\Capas" style="flex: 1; min-width: 170px" />
+            <button class="btn small" id="btn-import-folder-path" type="button">Importar do caminho</button>
+          </div>
+          <p class="hint" style="margin-top: 6px">Clique em <strong>Selecionar pasta do PC</strong> para abrir a janela do navegador e escolher a pasta, ou cole o caminho completo da pasta e use <strong>Importar do caminho</strong>. As capas/banners são copiados para <code>assets/imagens/</code> (incluindo subpastas; até 80 imagens por vez, 25 MB por arquivo) e entram na biblioteca e na rotação. Depois clique em <strong>Publicar no GitHub</strong>.</p>
           <div class="grid two" style="margin-top: 12px">
             <div class="field">
               <label for="bg-escurecer">Escurecer a imagem</label>
@@ -1327,29 +1330,38 @@
         updateInfo();
         markDirty();
         schedulePreview(0);
+        if (addedCount === 0) {
+          let emptyMessage = "Nenhuma imagem suportada encontrada na pasta.";
+          if (failed) emptyMessage += " " + failed + " arquivo(s) falharam.";
+          showStatus(emptyMessage, "error");
+          return;
+        }
         let message = addedCount + " imagem(ns) da pasta adicionada(s) à biblioteca.";
         if (failed) message += " " + failed + " falharam.";
         if (skipped) message += " " + skipped + " ignorada(s) (limite de 80 por vez).";
-        if (addedCount > 0) message += " Clique em Publicar no GitHub para enviar as capas ao repositório.";
+        message += " Clique em Publicar no GitHub para enviar as capas ao repositório.";
         showStatus(message, failed ? "info" : "ok");
       }
 
-      async function importFolderFromServer() {
-        const btn = $("btn-import-folder");
+      async function importFolderByPath() {
+        const input = $("folder-path");
+        const folderPath = (input.value || "").trim();
+        if (!folderPath) {
+          showStatus("Informe o caminho completo da pasta das capas. Ex.: C:\\Users\\Guilherme\\Desktop\\Capas", "error");
+          input.focus();
+          return;
+        }
+        const btn = $("btn-import-folder-path");
         if (btn.disabled) return;
         btn.disabled = true;
-        btn.textContent = "Escolha a pasta na janela…";
+        btn.textContent = "Importando…";
         try {
-          showStatus("Escolha a pasta com as capas/banners na janela que abriu.", "info");
+          showStatus("Importando capas da pasta " + folderPath + "…", "info");
           const result = await apiJson("/api/importar-pasta", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: "{}"
+            body: JSON.stringify({ caminho: folderPath })
           });
-          if (result.cancelado) {
-            showStatus("Seleção de pasta cancelada.", "info");
-            return;
-          }
           const adicionadas = Array.isArray(result.adicionadas) ? result.adicionadas : [];
           adicionadas.forEach((item) => {
             if (!state.biblioteca.some((existente) => existente.arquivo === item.arquivo)) {
@@ -1361,7 +1373,7 @@
           showStatus("Erro ao importar pasta: " + err.message, "error");
         } finally {
           btn.disabled = false;
-          btn.textContent = "Selecionar pasta do PC";
+          btn.textContent = "Importar do caminho";
         }
       }
 
@@ -1519,7 +1531,13 @@
           event.target.value = "";
           if (files.length) uploadFolder(files);
         });
-        $("btn-import-folder").addEventListener("click", importFolderFromServer);
+        $("btn-import-folder-path").addEventListener("click", importFolderByPath);
+        $("folder-path").addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            importFolderByPath();
+          }
+        });
         $("btn-refresh-market").addEventListener("click", async () => {
           const btn = $("btn-refresh-market");
           if (btn.disabled) return;

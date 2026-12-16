@@ -165,12 +165,12 @@ O `generate` usa este modo sempre que `data/banner.json` existe. Estrutura resum
   metadados (`titulo`, `descricao`) exibidos por `{{imagem.*}}`. Imagens fora do catalogo entram
   depois, em ordem alfabetica. A rotacao le somente a pasta da biblioteca configurada em
   `fundo.pasta` (`assets/imagens/` por padrao); pastas fora do repositorio nao sao lidas
-  diretamente. No editor, o botao **Selecionar pasta do PC** abre a janela nativa do Windows e
-  copia as imagens da pasta escolhida (incluindo subpastas) para `assets/imagens/`, aceitando PNG,
-  JPG/JPEG/JFIF, WEBP, BMP, GIF, TIFF e AVIF (ate 80 por vez, 25 MB por arquivo; formatos sem
-  suporte a PNG sao convertidos). O botao **Importar pelo navegador** e o fallback via
-  `webkitdirectory`. Depois de importar, clique em **Publicar no GitHub** para que as capas sejam
-  commitadas e passem a rotacionar no LinkedIn.
+  diretamente. No editor, use **Selecionar pasta do PC** (janela de pasta do navegador via
+  `webkitdirectory`) ou cole o caminho completo da pasta no campo ao lado de **Importar do caminho**
+  (o servidor local le a pasta direto do disco). As imagens sao copiadas (incluindo subpastas) para
+  `assets/imagens/`, aceitando PNG, JPG/JPEG/JFIF, WEBP, BMP, GIF, TIFF e AVIF (ate 80 por vez,
+  25 MB por arquivo; formatos sem suporte a PNG sao convertidos). Depois de importar, clique em
+  **Publicar no GitHub** para que as capas sejam commitadas e passem a rotacionar no LinkedIn.
 - **Saidas**: `public/banner.png` (8K, limite de 7 MB) e `public/banner-info.json` (imagem usada,
   indice/total e textos resolvidos de cada camada).
 - **CLI**: `python -m capa_viva generate` avanca a rotacao e atualiza as cotacoes; use
@@ -261,11 +261,11 @@ python scripts/editor_capa.py
 Abre `http://127.0.0.1:8765` no navegador com:
 
 - **Imagem de fundo**: miniaturas da biblioteca (`assets/imagens/`), envio de novas imagens para a
-  pasta, **Selecionar pasta do PC** (janela nativa do Windows que copia as capas/banners da pasta
-  escolhida para `assets/imagens/`), **Importar pelo navegador** (fallback), escolha entre **pasta
-  rotativa** (alterna a cada atualizacao) e **imagem fixa**, alem de escurecer, gradiente de rodape,
-  desfoque, ajuste (`cover`/`contain`), posicao do recorte e controles de **matiz (hue), saturacao,
-  brilho e contraste**.
+  pasta, **Selecionar pasta do PC** (janela de pasta do navegador) e **Importar do caminho** (campo
+  para colar o caminho completo da pasta, lido direto do disco pelo servidor local), escolha entre
+  **pasta rotativa** (alterna a cada atualizacao) e **imagem fixa**, alem de escurecer, gradiente de
+  rodape, desfoque, ajuste (`cover`/`contain`), posicao do recorte e controles de **matiz (hue),
+  saturacao, brilho e contraste**.
 - **Camadas sobre a imagem**: adicionar **Texto**, **Imagem** (logo/emblema enviado para
   `assets/elementos/`) e **Campo dinamico**; lista de camadas com reordenar/remover.
 - **Canvas interativo**: previa real do banner gerada pelo mesmo motor da publicacao; arraste as
