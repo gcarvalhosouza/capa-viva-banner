@@ -1,26 +1,33 @@
 {
-  "gerado_em": "2026-12-16T15:30:30-03:00",
+  "gerado_em": "2026-12-16T15:52:36-03:00",
   "fuso_horario": "America/Sao_Paulo",
   "imagem": {
-    "arquivo": "assets/imagens/quanton-02.png",
-    "titulo": "Fluxo Contínuo",
-    "descricao": "Pipelines em movimento",
-    "indice": 2,
+    "arquivo": "assets/imagens/quanton-03.png",
+    "titulo": "Visão Analítica",
+    "descricao": "Dados prontos para decisão",
+    "indice": 3,
     "total": 3
   },
   "camadas": [
     {
       "id": "emblema",
       "tipo": "imagem",
-      "rotulo": "Emblema QuantON",
-      "arquivo": "assets/elementos/emblema-quanton.png"
+      "rotulo": "Emblema oficial QuantON",
+      "arquivo": "assets/elementos/quanton-emblema.png"
+    },
+    {
+      "id": "cotacoes",
+      "tipo": "texto",
+      "rotulo": "Cota??es do dia",
+      "modelo": "Dólar {{mercado.dolar}}  /  Euro {{mercado.euro}} / Brent {{mercado.brent}}  /  Minério {{mercado.minerio_ferro}}",
+      "texto": "Dólar   /  Euro  / Brent   /  Minério "
     },
     {
       "id": "selo",
       "tipo": "texto",
       "rotulo": "Selo dinâmico",
       "modelo": "{{saudacao}}  ·  {{data_hora}}",
-      "texto": "Boa tarde  ·  16 dez 2026, 15:30"
+      "texto": "Boa tarde  ·  16 dez 2026, 15:52"
     },
     {
       "id": "nome",
@@ -33,22 +40,15 @@
       "id": "titulo",
       "tipo": "texto",
       "rotulo": "Título profissional",
-      "modelo": "{{titulo}}",
-      "texto": "Data Engineering • Automation • Exploratory Analytics"
-    },
-    {
-      "id": "info",
-      "tipo": "texto",
-      "rotulo": "Resumo dinâmico",
-      "modelo": "{{projetos.ativos}} projetos ativos  ·  {{projetos.progresso_medio}}% média  ·  {{metricas.linhas_analisadas}} linhas analisadas",
-      "texto": "4 projetos ativos  ·  55% média  ·  1,29 mi linhas analisadas"
+      "modelo": "Data Engineering / Automation / Exploratory Analytics",
+      "texto": "Data Engineering / Automation / Exploratory Analytics"
     },
     {
       "id": "legenda",
       "tipo": "texto",
       "rotulo": "Legenda da imagem",
-      "modelo": "{{imagem.titulo}}  ·  {{imagem.descricao}}",
-      "texto": "Fluxo Contínuo  ·  Pipelines em movimento"
+      "modelo": "QuantON Ai - A sua melhor versão está aqui. \nInteressou? Fale comigo.",
+      "texto": "QuantON Ai - A sua melhor versão está aqui. \nInteressou? Fale comigo."
     }
   ],
   "campos": {
@@ -57,9 +57,9 @@
     "localizacao": "",
     "rodape": "Real-Time Insights by QuantON Ai",
     "saudacao": "Boa tarde",
-    "data_hora": "16 dez 2026, 15:30",
+    "data_hora": "16 dez 2026, 15:52",
     "data": "16/12/2026",
-    "hora": "15:30",
+    "hora": "15:52",
     "dia_semana": "quarta-feira",
     "dia": "16",
     "mes": "dezembro",
@@ -99,11 +99,11 @@
     "projetos.5.etapa": "Runnning",
     "projetos.5.progresso": "40",
     "projetos.5.ativo": "sim",
-    "imagem.titulo": "Fluxo Contínuo",
-    "imagem.descricao": "Pipelines em movimento",
-    "imagem.arquivo": "quanton-02.png",
-    "imagem.caminho": "assets/imagens/quanton-02.png",
-    "imagem.indice": "2",
+    "imagem.titulo": "Visão Analítica",
+    "imagem.descricao": "Dados prontos para decisão",
+    "imagem.arquivo": "quanton-03.png",
+    "imagem.caminho": "assets/imagens/quanton-03.png",
+    "imagem.indice": "3",
     "imagem.total": "3"
   }
 }
