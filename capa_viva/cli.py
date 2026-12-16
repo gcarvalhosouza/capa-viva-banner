@@ -6,15 +6,21 @@ from pathlib import Path
 from .clock import now_in_timezone
 from .config import load_config
 from .history import History
+from .library import resolve_asset, scan_library, select_background
 from .metrics import Metric, find_metric, format_value, load_metrics, save_metrics
+from .overlay import build_context, layout_info, load_layout, render_overlay_banner
 from .projects import load_timeline
 from .render import render_banner
+from .storage import write_json
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG = ROOT / "config.toml"
 DEFAULT_METRICS = ROOT / "data" / "metricas.json"
 DEFAULT_HISTORY = ROOT / "data" / "historico.json"
 DEFAULT_PROJECTS = ROOT / "data" / "projetos.json"
+DEFAULT_BANNER_LAYOUT = ROOT / "data" / "banner.json"
+DEFAULT_BANNER_STATE = ROOT / "data" / "banner-state.json"
+DEFAULT_CATALOG = ROOT / "data" / "imagens.json"
 DEFAULT_OUTPUT = ROOT / "public" / "banner.png"
 
 SAMPLE_METRICS = [
@@ -55,10 +61,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--metrics-file", type=Path, default=DEFAULT_METRICS)
     parser.add_argument("--history-file", type=Path, default=DEFAULT_HISTORY)
     parser.add_argument("--projects-file", type=Path, default=DEFAULT_PROJECTS)
+    parser.add_argument("--banner-layout", type=Path, default=DEFAULT_BANNER_LAYOUT)
+    parser.add_argument("--banner-state", type=Path, default=DEFAULT_BANNER_STATE)
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     generate = subparsers.add_parser("generate", help="Gera o banner PNG e registra o historico")
     generate.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    generate.add_argument(
+        "--no-advance",
+        action="store_true",
+        help="Nao avanca a rotacao de imagens da pasta",
+    )
 
     metrics = subparsers.add_parser("metrics", help="Gerencia as metricas exibidas")
     metrics_subparsers = metrics.add_subparsers(dest="metrics_command", required=True)
@@ -85,10 +98,41 @@ def _command_generate(args: argparse.Namespace) -> int:
     history = History.load(args.history_file)
     timeline = load_timeline(args.projects_file)
     now = now_in_timezone(config.fuso_horario)
-    output = render_banner(config, metrics, history, args.output, now, timeline=timeline)
+    if args.banner_layout.exists():
+        root = args.config.parent
+        layout = load_layout(args.banner_layout)
+        library = scan_library(root, layout.fundo.pasta, root / "data" / "imagens.json")
+        image, image_index, image_total = select_background(
+            layout.fundo.modo,
+            layout.fundo.imagem,
+            library,
+            args.banner_state,
+            advance=not args.no_advance,
+        )
+        context = build_context(config, metrics, timeline, now, image, image_index, image_total)
+        image_path = resolve_asset(root, image.arquivo) if image is not None else None
+        output = render_overlay_banner(
+            config,
+            layout,
+            image_path,
+            context,
+            args.output,
+            root=root,
+        )
+        info_path = args.output.parent / "banner-info.json"
+        write_json(
+            info_path,
+            layout_info(layout, context, image, image_index, image_total, now),
+        )
+        print(f"Banner gerado: {output}")
+        if image is not None:
+            print(f"Imagem de fundo: {image.arquivo} ({image_index + 1}/{max(1, image_total)})")
+        print(f"Informacoes do banner: {info_path}")
+    else:
+        output = render_banner(config, metrics, history, args.output, now, timeline=timeline)
+        print(f"Banner gerado: {output}")
     history.append(now, {metric.chave: metric.valor for metric in metrics})
     history.save(args.history_file)
-    print(f"Banner gerado: {output}")
     for metric in metrics:
         print(f"  {metric.rotulo}: {format_value(metric)}")
     print(f"Historico atualizado: {args.history_file} ({len(history.snapshots)} registros)")

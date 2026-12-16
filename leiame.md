@@ -1,11 +1,13 @@
 # Capa Viva — banner dinamico para o LinkedIn
 
 Gerador de uma capa de perfil (8K, 7680x1920, proporcao 4:1) que se atualiza sozinha no fuso de
-Brasilia/SP. O layout atual e uma **timeline de projetos** mostrando de **1 dia antes de hoje ate
-7 dias a frente**, com barras de periodo/progresso e um grafico de projetos ativos por dia.
-O visual padrao e claro e geometrico (estilo QuantON AI, fundo branco com malha de nos e linhas
-conectadas) e o canto inferior esquerdo fica
-reservado para a foto de perfil do LinkedIn, sem sobrepor informacoes.
+Brasilia/SP. O modo padrao compoe o banner **sobre uma imagem da biblioteca** (`assets/imagens/` ou
+catalogo `data/imagens.json`) com **camadas de texto, imagens e campos dinamicos** posicionadas por
+`data/banner.json`. No modo pasta rotativa, cada atualizacao usa a proxima imagem da pasta e resolve
+os campos dinamicos com os dados do momento (data/hora, metricas, projetos e metadados da imagem).
+
+O layout legado de **timeline de projetos** (visual claro QuantON AI) continua disponivel como
+fallback: basta remover `data/banner.json` para o `generate` voltar a desenhar a timeline.
 
 - **Geracao**: Python + Pillow (`capa_viva/`), sem dependencia de browser.
 - **Agendamento**: GitHub Actions (`cron` a cada hora) gera o PNG, commita no repo, publica no Pages
@@ -19,25 +21,33 @@ reservado para a foto de perfil do LinkedIn, sem sobrepor informacoes.
 capa-viva/
 ├── config.toml                 # nome, titulo, cores, dimensoes, slug do LinkedIn
 ├── data/
+│   ├── banner.json             # composicao atual: fundo + camadas de texto/imagem/campos dinamicos
+│   ├── banner-state.json       # cursor da rotacao de imagens da pasta
+│   ├── imagens.json            # catalogo opcional da biblioteca (titulo/descricao por imagem)
 │   ├── metricas.json           # metricas de apoio (valores, formato, sparkline, meta)
 │   ├── projetos.json           # projetos da timeline (janela, offsets, progresso, cores)
 │   └── historico.json          # snapshots automaticos: base das tendencias e variacoes
 ├── public/
 │   ├── banner.png              # saida gerada (8K, 7680x1920)
+│   ├── banner-info.json        # imagem usada e textos resolvidos nesta geracao
 │   └── index.html              # pagina simples para o link da secao "Em Destaque"
 ├── editor/
-│   └── index.html              # editor visual local (HTML/CSS/JS)
+│   └── index.html              # editor visual local (canvas interativo HTML/CSS/JS)
 ├── assets/
-│   └── fundo-padrao.png        # background padrao opcional do banner
+│   ├── imagens/                # biblioteca de imagens de fundo (pasta rotativa)
+│   ├── elementos/              # imagens/emblemas para camadas sobre o fundo
+│   └── fundo-padrao.png        # background padrao opcional do layout legado
 ├── capa_viva/                  # pacote com o gerador
 │   ├── cli.py                  # comandos: generate, metrics, history
 │   ├── config.py               # leitura/escrita do config.toml
-│   ├── editor.py               # validacao/serializacao do editor visual
+│   ├── editor.py               # validacao/serializacao do layout legado
+│   ├── library.py              # biblioteca de imagens, catalogo e rotacao
+│   ├── overlay.py              # layout de camadas, campos dinamicos e render do banner
 │   ├── projects.py             # modelo/validacao da timeline de projetos
 │   ├── clock.py                # fuso horario (padrao America/Sao_Paulo, UTC-3)
 │   ├── metrics.py              # modelo e formatacao das metricas
 │   ├── history.py              # snapshots, deltas e series diarias
-│   ├── render.py               # desenho do banner com Pillow
+│   ├── render.py               # desenho do layout legado (timeline/cards)
 │   ├── linkedin.py             # filtro/validacao da sessao do LinkedIn
 │   └── storage.py              # leitura/escrita atomica de JSON
 ├── scripts/editor_capa.py      # servidor local do editor visual
@@ -91,10 +101,68 @@ positivo = "#0F9D58"
 negativo = "#D93025"
 ```
 
-O renderer detecta automaticamente fundo claro ou escuro: com fundo claro usa o estilo geometrico
-QuantON (paineis brancos com cantos chanfrados, nos circulares, linhas conectadas, destaque preto,
-indicadores grandes no topo e grafico de rede por dia); com fundo escuro mantem os paineis
-translucidos e os brilhos coloridos.
+No layout legado de timeline, o renderer detecta automaticamente fundo claro ou escuro: com fundo
+claro usa o estilo geometrico QuantON; com fundo escuro mantem os paineis translucidos e os brilhos
+coloridos.
+
+## Banner com imagem + camadas (`data/banner.json`)
+
+O `generate` usa este modo sempre que `data/banner.json` existe. Estrutura resumida:
+
+```json
+{
+  "versao": 1,
+  "fundo": {
+    "modo": "pasta",
+    "imagem": "assets/imagens/quanton-01.png",
+    "pasta": "assets/imagens",
+    "ajuste": "cover",
+    "posicao": "center",
+    "desfoque": 0,
+    "escurecer": 0.22,
+    "gradiente": 0.42
+  },
+  "camadas": [
+    {
+      "id": "nome",
+      "tipo": "texto",
+      "texto": "{{nome}}",
+      "x": 0.06, "y": 0.2, "largura": 0.55, "tamanho": 0.18,
+      "peso": "bold", "cor": "#FFFFFF", "alinhamento": "left", "sombra": true
+    },
+    {
+      "id": "emblema",
+      "tipo": "imagem",
+      "arquivo": "assets/elementos/emblema-quanton.png",
+      "x": 0.925, "y": 0.11, "largura": 0.045, "altura": 0.18
+    }
+  ]
+}
+```
+
+- **Fundo**: `modo: "pasta"` alterna entre as imagens da pasta/catalogo a cada `generate` (o cursor
+  fica em `data/banner-state.json`); `modo: "fixa"` usa sempre `fundo.imagem`. `escurecer`,
+  `gradiente`, `desfoque`, `ajuste` (`cover`/`contain`) e `posicao` controlam o tratamento da imagem.
+- **Coordenadas**: `x`, `y`, `largura`, `altura`, `tamanho`, `raio` e `padding` sao fracoes
+  (0 a 1) da largura/altura do banner; o mesmo layout vale para a previa 1584x396 e para o PNG 8K.
+- **Camadas de texto**: `texto` aceita `{{campos}}`; opcoes `peso` (`bold`/`regular`), `cor`,
+  `alinhamento`, `opacidade`, `maiusculas`, `altura_linha`, `espacamento`, `sombra` e fundo em
+  pilula (`fundo`, `fundo_opacidade`, `raio`, `padding`).
+- **Camadas de imagem**: arquivo dentro de `assets/` (logo, emblema, icone), com `largura`, `altura`
+  (0 = automatica), `opacidade`, `x` e `y`.
+- **Campos dinamicos**: `{{nome}}`, `{{titulo}}`, `{{localizacao}}`, `{{rodape}}`, `{{saudacao}}`,
+  `{{data_hora}}`, `{{data}}`, `{{hora}}`, `{{dia_semana}}`, `{{dia}}`, `{{mes}}`, `{{ano}}`,
+  `{{projetos.ativos}}`, `{{projetos.total}}`, `{{projetos.progresso_medio}}`,
+  `{{projetos.N.nome|etapa|progresso|ativo}}`, `{{metricas.<chave>}}`, `{{imagem.titulo}}`,
+  `{{imagem.descricao}}`, `{{imagem.indice}}`, `{{imagem.total}}` e `{{imagem.arquivo}}`.
+  Campos desconhecidos viram texto vazio.
+- **Biblioteca**: qualquer PNG/JPG/WEBP/BMP em `assets/imagens/`; `data/imagens.json` define ordem e
+  metadados (`titulo`, `descricao`) exibidos por `{{imagem.*}}`. Imagens fora do catalogo entram
+  depois, em ordem alfabetica.
+- **Saidas**: `public/banner.png` (8K, limite de 7 MB) e `public/banner-info.json` (imagem usada,
+  indice/total e textos resolvidos de cada camada).
+- **CLI**: `python -m capa_viva generate` avanca a rotacao; use `--no-advance` para gerar sem mudar o
+  cursor e `--banner-layout`/`--banner-state` para apontar para outros arquivos.
 
 `data/metricas.json` — ate 4 cards aparecem no banner:
 
@@ -151,26 +219,23 @@ python scripts/editor_capa.py
 
 Abre `http://127.0.0.1:8765` no navegador com:
 
-- **Perfil e rodape**: nome, titulo, localizacao, slug, fuso horario (padrao `America/Sao_Paulo`,
-  UTC-3), e texto do rodape.
-- **Cores e estilo**: 8 cores editaveis + presets (QuantON AI (branco) como padrao, Noturno, Aurora, Oceano, Sunset, Grafite, Papel).
-- **Background**: usar/remover o background padrao (`assets/fundo-padrao.png`, branco com malha
-  geometrica de nos estilo QuantON AI), enviar uma imagem propria (salva em `assets/fundo.png`) e
-  ajustar a opacidade da mistura com o gradiente.
-- **Timeline de projetos**: janela configuravel (padrao **1 dia antes e 7 dias a frente**) e lista de
-  projetos com nome, etapa, inicio/fim em dias relativos a hoje (`-1` = ontem, `0` = hoje), progresso
-  e cor. Apenas os 4 primeiros projetos aparecem na timeline. No layout de timeline, o painel e o
-  rodape comecam apos a area reservada da foto de perfil do LinkedIn (canto inferior esquerdo).
-- **Dimensoes e fontes**: largura, altura, presets HD/QHD/4K/8K e caminhos de fontes `.ttf` opcionais.
-  O padrao e **8K (7680 x 1920, proporcao 4:1)**; o layout e desenhado em alta resolucao real
-  (fontes, cards, linhas e brilhos escalados) e o PNG e otimizado para ficar **abaixo de 7 MB**
-  (se necessario, o renderer reduz gradualmente a resolucao mantendo a proporcao).
-- **Indicadores (metricas de apoio)**: continuam editaveis e salvos em `data/metricas.json`; o layout
-  atual em timeline usa `data/projetos.json`.
-- **Previa ao vivo**: gerada pelo mesmo `capa_viva.render`, sem gravar no historico.
-- **Salvar local**: grava `config.toml`, `data/metricas.json`, `data/projetos.json` e `assets/`.
-- **Publicar no GitHub**: grava os arquivos, faz commit/push e dispara o workflow
-  `atualizar-capa.yml` (que gera o banner e atualiza o LinkedIn).
+- **Imagem de fundo**: miniaturas da biblioteca (`assets/imagens/`), envio de novas imagens para a
+  pasta, escolha entre **pasta rotativa** (alterna a cada atualizacao) e **imagem fixa**, alem de
+  escurecer, gradiente de rodape, desfoque, ajuste (`cover`/`contain`) e posicao do recorte.
+- **Camadas sobre a imagem**: adicionar **Texto**, **Imagem** (logo/emblema enviado para
+  `assets/elementos/`) e **Campo dinamico**; lista de camadas com reordenar/remover.
+- **Canvas interativo**: previa real do banner gerada pelo mesmo motor da publicacao; arraste as
+  camadas sobre a imagem para posicionar e use o quadradinho da borda para redimensionar. A guia
+  pontilhada no canto inferior esquerdo mostra a area coberta pela foto de perfil do LinkedIn.
+- **Propriedades**: posicao, largura, opacidade, conteudo com `{{campos}}`, tamanho, peso, cor,
+  alinhamento, maiusculas, altura de linha, espacamento, sombra e fundo em pilula (cor, opacidade,
+  arredondamento e padding). Para camadas de imagem: arquivo, dimensoes e opacidade.
+- **Campos dinamicos**: lista com o valor atual de cada campo; clique para inserir no texto
+  selecionado (ou criar uma camada nova).
+- **Previa ao vivo**: renderizada em 1584x396 pelo mesmo `render_overlay_banner`, sem gravar no
+  historico.
+- **Salvar local**: grava `data/banner.json`; **Publicar no GitHub** grava, faz commit/push e dispara
+  o workflow `atualizar-capa.yml` (que gera o banner 8K e atualiza o LinkedIn).
 
 O editor usa apenas bibliotecas ja instaladas (Pillow + stdlib), roda em `127.0.0.1` e nao expoe
 tokens no navegador; a publicacao usa o `git` e o `gh` autenticados na sua maquina.
@@ -207,8 +272,9 @@ tokens no navegador; a publicacao usa o `git` e o `gh` autenticados na sua maqui
 
 1. Crie um repositorio e copie o conteudo de `capa-viva/` para a raiz dele.
 2. Em **Settings > Pages**, defina **Source: GitHub Actions**.
-3. `.github/workflows/atualizar-capa.yml` roda `0 * * * *`: gera o banner, commita `public/banner.png`
-   e `data/historico.json`, publica a pasta `public/` no GitHub Pages e executa o job
+3. `.github/workflows/atualizar-capa.yml` roda `0 * * * *`: gera o banner, commita
+   `public/banner.png`, `public/banner-info.json`, `data/historico.json` e `data/banner-state.json`
+   (cursor da rotacao), publica a pasta `public/` no GitHub Pages e executa o job
    `publicar-linkedin`, que envia o banner para a capa do perfil.
 4. URL publica do banner: `https://<usuario>.github.io/<repo>/banner.png`.
 

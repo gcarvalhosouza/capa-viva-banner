@@ -1,0 +1,19 @@
+{
+  "imagens": [
+    {
+      "arquivo": "assets/imagens/quanton-01.png",
+      "titulo": "Rede de Dados",
+      "descricao": "Conexões que viram insight"
+    },
+    {
+      "arquivo": "assets/imagens/quanton-02.png",
+      "titulo": "Fluxo Contínuo",
+      "descricao": "Pipelines em movimento"
+    },
+    {
+      "arquivo": "assets/imagens/quanton-03.png",
+      "titulo": "Visão Analítica",
+      "descricao": "Dados prontos para decisão"
+    }
+  ]
+}

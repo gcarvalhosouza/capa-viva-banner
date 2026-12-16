@@ -1,4 +1,4 @@
-"""Editor visual local para configurar o banner e publicar no GitHub."""
+"""Editor visual local para compor o banner sobre imagens da biblioteca."""
 
 from __future__ import annotations
 
@@ -24,28 +24,42 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from capa_viva.clock import now_in_timezone  # noqa: E402
 from capa_viva.config import load_config  # noqa: E402
-from capa_viva.editor import (  # noqa: E402
-    config_to_state,
-    render_preview,
-    save_editor_state,
+from capa_viva.library import (  # noqa: E402
+    LibraryImage,
+    load_rotation_state,
+    normalize_asset_path,
+    resolve_asset,
+    scan_library,
+    title_from_filename,
 )
 from capa_viva.metrics import load_metrics  # noqa: E402
-from capa_viva.projects import (  # noqa: E402
-    load_timeline,
-    save_timeline,
-    timeline_from_payload,
+from capa_viva.overlay import (  # noqa: E402
+    BackgroundSettings,
+    BannerLayout,
+    available_fields,
+    build_context,
+    load_layout,
+    render_overlay_banner,
+    save_layout,
 )
+from capa_viva.projects import load_timeline  # noqa: E402
 
 CONFIG_PATH = ROOT / "config.toml"
 METRICS_PATH = ROOT / "data" / "metricas.json"
 PROJECTS_PATH = ROOT / "data" / "projetos.json"
 HISTORY_PATH = ROOT / "data" / "historico.json"
+BANNER_PATH = ROOT / "data" / "banner.json"
+CATALOG_PATH = ROOT / "data" / "imagens.json"
+STATE_PATH = ROOT / "data" / "banner-state.json"
 EDITOR_HTML = ROOT / "editor" / "index.html"
 ASSETS_DIR = ROOT / "assets"
-DEFAULT_BACKGROUND = "assets/fundo-padrao.png"
-MAX_BODY_BYTES = 16 * 1024 * 1024
+DEFAULT_FOLDER = "assets/imagens"
+ELEMENTS_FOLDER = "assets/elementos"
+MAX_BODY_BYTES = 24 * 1024 * 1024
 MAX_IMAGE_BYTES = 12 * 1024 * 1024
+FORMAT_EXTENSIONS = {"PNG": ".png", "JPEG": ".jpg", "WEBP": ".webp", "BMP": ".bmp"}
 
 
 def _run_command(command: list[str], timeout: int = 180) -> subprocess.CompletedProcess[str]:
@@ -67,14 +81,24 @@ def _parse_repo(remote: str) -> str | None:
 
 
 def _publish_to_github() -> dict[str, Any]:
-    add = _run_command(["git", "add", "config.toml", "data/metricas.json", "data/projetos.json", "assets"])
+    candidates = [
+        "config.toml",
+        "data/banner.json",
+        "data/imagens.json",
+        "data/banner-state.json",
+        "data/metricas.json",
+        "data/projetos.json",
+        "assets",
+    ]
+    existing = [path for path in candidates if (ROOT / path).exists()]
+    add = _run_command(["git", "add", "--", *existing])
     if add.returncode != 0:
         raise RuntimeError(f"git add falhou: {(add.stderr or add.stdout).strip()}")
 
     staged = _run_command(["git", "diff", "--cached", "--quiet"])
     committed = False
     if staged.returncode != 0:
-        commit = _run_command(["git", "commit", "-m", "feat: atualiza visual e metricas pelo editor"])
+        commit = _run_command(["git", "commit", "-m", "feat: atualiza composicao do banner pelo editor"])
         if commit.returncode != 0:
             raise RuntimeError(f"git commit falhou: {(commit.stderr or commit.stdout).strip()}")
         committed = True
@@ -106,13 +130,173 @@ def _publish_to_github() -> dict[str, Any]:
         "committed": committed,
         "repo": repo,
         "branch": branch,
-        "message": "Alteracoes publicadas e workflow disparado no GitHub.",
+        "message": "Composicao publicada e workflow disparado no GitHub.",
         "actions_url": f"https://github.com/{repo}/actions",
     }
 
 
+def _current_layout() -> BannerLayout:
+    if BANNER_PATH.exists():
+        return load_layout(BANNER_PATH)
+    return BannerLayout(fundo=BackgroundSettings())
+
+
+def _library_for(layout: BannerLayout) -> list[LibraryImage]:
+    return scan_library(ROOT, layout.fundo.pasta, CATALOG_PATH)
+
+
+def _preview_selection(
+    layout: BannerLayout, library: list[LibraryImage]
+) -> tuple[LibraryImage | None, int, int]:
+    total = len(library)
+    if not library:
+        return None, 0, 0
+    desired = layout.fundo.imagem
+    if desired:
+        for index, image in enumerate(library):
+            if image.arquivo == desired:
+                return image, index, total
+    return library[0], 0, total
+
+
+def _state_payload() -> dict[str, Any]:
+    config = load_config(CONFIG_PATH)
+    metrics = load_metrics(METRICS_PATH)
+    timeline = load_timeline(PROJECTS_PATH)
+    layout = _current_layout()
+    library = _library_for(layout)
+    image, image_index, total = _preview_selection(layout, library)
+    now = now_in_timezone(config.fuso_horario)
+    context = build_context(config, metrics, timeline, now, image, image_index, total)
+    rotation = load_rotation_state(STATE_PATH)
+    return {
+        "layout": layout.to_dict(),
+        "biblioteca": [
+            {
+                "arquivo": item.arquivo,
+                "titulo": item.titulo,
+                "descricao": item.descricao,
+                "url": "/" + item.arquivo,
+            }
+            for item in library
+        ],
+        "campos": available_fields(context),
+        "extras": {
+            "pasta": layout.fundo.pasta,
+            "total_imagens": total,
+            "largura": config.image.largura,
+            "altura": config.image.altura,
+            "fuso_horario": config.fuso_horario,
+            "modo_rotacao": layout.fundo.modo,
+            "proximo_indice": rotation.get("proximo_indice", 0),
+            "imagem_preview": image.arquivo if image else "",
+        },
+    }
+
+
+def _render_preview(payload: Any) -> bytes:
+    if isinstance(payload, dict) and "layout" in payload:
+        payload = payload["layout"]
+    layout = BannerLayout.from_payload(payload)
+    config = load_config(CONFIG_PATH)
+    metrics = load_metrics(METRICS_PATH)
+    timeline = load_timeline(PROJECTS_PATH)
+    library = _library_for(layout)
+    image, image_index, total = _preview_selection(layout, library)
+    now = now_in_timezone(config.fuso_horario)
+    context = build_context(config, metrics, timeline, now, image, image_index, total)
+    width = min(1584, config.image.largura)
+    height = max(1, round(width * config.image.altura / max(1, config.image.largura)))
+    image_path = resolve_asset(ROOT, image.arquivo) if image is not None else None
+    with tempfile.TemporaryDirectory() as directory:
+        output = Path(directory) / "preview.png"
+        render_overlay_banner(
+            config,
+            layout,
+            image_path,
+            context,
+            output,
+            width=width,
+            height=height,
+            root=ROOT,
+        )
+        return output.read_bytes()
+
+
+def _sanitize_stem(name: str) -> str:
+    stem = Path(name or "").stem
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "-", stem).strip("-._")
+    return cleaned[:60] or "imagem"
+
+
+def _unique_target(directory: Path, stem: str, extension: str) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    candidate = directory / f"{stem}{extension}"
+    counter = 2
+    while candidate.exists():
+        candidate = directory / f"{stem}-{counter}{extension}"
+        counter += 1
+    return candidate
+
+
+def _decode_image(payload: dict[str, Any]) -> tuple[bytes, str, int, int, str]:
+    data_url = str(payload.get("data", ""))
+    if not data_url.startswith("data:image/") or "," not in data_url:
+        raise ValueError("Envie um arquivo de imagem PNG, JPG ou WEBP")
+    encoded = data_url.split(",", 1)[1]
+    try:
+        image_bytes = base64.b64decode(encoded, validate=True)
+    except (ValueError, binascii.Error) as error:
+        raise ValueError("Imagem em base64 invalida") from error
+    if len(image_bytes) > MAX_IMAGE_BYTES:
+        raise ValueError("Imagem muito grande (limite de 12 MB)")
+    try:
+        with Image.open(io.BytesIO(image_bytes)) as source:
+            source.load()
+            width, height = source.size
+            detected = (source.format or "PNG").upper()
+    except (UnidentifiedImageError, OSError) as error:
+        raise ValueError("Arquivo de imagem invalido") from error
+    if detected in FORMAT_EXTENSIONS and detected != "BMP":
+        return image_bytes, FORMAT_EXTENSIONS[detected], width, height, detected
+    with Image.open(io.BytesIO(image_bytes)) as source:
+        converted = source.convert("RGBA" if source.mode in ("RGBA", "LA", "P") else "RGB")
+        buffer = io.BytesIO()
+        converted.save(buffer, format="PNG", optimize=True)
+        return buffer.getvalue(), ".png", width, height, "PNG"
+
+
+def _handle_upload(payload: Any) -> dict[str, Any]:
+    if not isinstance(payload, dict):
+        raise ValueError("Payload invalido")
+    data_bytes, extension, width, height, _ = _decode_image(payload)
+    destination = str(payload.get("destino", "biblioteca")).lower()
+    name = str(payload.get("nome", "") or "imagem")
+    if destination == "elemento":
+        folder = ELEMENTS_FOLDER
+    elif destination == "biblioteca":
+        layout = _current_layout()
+        folder = normalize_asset_path(layout.fundo.pasta) or DEFAULT_FOLDER
+    else:
+        raise ValueError("Destino invalido: use 'biblioteca' ou 'elemento'")
+    directory = ROOT / folder
+    target = _unique_target(directory, _sanitize_stem(name), extension)
+    target.write_bytes(data_bytes)
+    arquivo = target.relative_to(ROOT).as_posix()
+    return {
+        "ok": True,
+        "arquivo": arquivo,
+        "url": "/" + arquivo,
+        "titulo": title_from_filename(arquivo) if destination == "biblioteca" else Path(name).name,
+        "descricao": "",
+        "rotulo": Path(name).name,
+        "largura": width,
+        "altura": height,
+    }
+
+
 class EditorHandler(BaseHTTPRequestHandler):
-    server_version = "CapaVivaEditor/1.0"
+    server_version = "CapaVivaEditor/2.0"
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         return
@@ -156,15 +340,7 @@ class EditorHandler(BaseHTTPRequestHandler):
 
         if path == "/api/state":
             try:
-                config = load_config(CONFIG_PATH)
-                metrics = load_metrics(METRICS_PATH)
-                state = config_to_state(config, metrics)
-                state.update(load_timeline(PROJECTS_PATH).to_payload())
-                state["extras"] = {
-                    "background_padrao": DEFAULT_BACKGROUND,
-                    "background_padrao_url": "/assets/fundo-padrao.png",
-                }
-                self._send_json(state)
+                self._send_json(_state_payload())
             except Exception as error:  # noqa: BLE001
                 self._send_json({"error": str(error)}, status=500)
             return
@@ -187,74 +363,26 @@ class EditorHandler(BaseHTTPRequestHandler):
         try:
             if path == "/api/preview":
                 payload = self._read_json()
-                timeline = (
-                    timeline_from_payload(payload)
-                    if isinstance(payload, dict) and "projetos" in payload
-                    else load_timeline(PROJECTS_PATH)
-                )
-                with tempfile.TemporaryDirectory() as directory:
-                    output = Path(directory) / "preview.png"
-                    render_preview(payload, CONFIG_PATH, HISTORY_PATH, output, timeline=timeline)
-                    data = output.read_bytes()
+                data = _render_preview(payload)
                 self._send(200, data, "image/png")
                 return
 
             if path == "/api/save":
                 payload = self._read_json()
-                save_editor_state(payload, CONFIG_PATH, METRICS_PATH)
-                if isinstance(payload, dict) and "projetos" in payload:
-                    save_timeline(PROJECTS_PATH, timeline_from_payload(payload))
-                self._send_json({"ok": True, "message": "Configuracao, indicadores e projetos salvos."})
+                layout = BannerLayout.from_payload(payload)
+                save_layout(BANNER_PATH, layout)
+                self._send_json({"ok": True, "message": "Composicao salva em data/banner.json."})
                 return
 
-            if path == "/api/upload-background":
+            if path == "/api/upload-imagem":
                 payload = self._read_json()
-                if not isinstance(payload, dict):
-                    raise ValueError("Payload invalido")
-                data_url = str(payload.get("data", ""))
-                if not data_url.startswith("data:image/") or "," not in data_url:
-                    raise ValueError("Envie um arquivo de imagem PNG, JPG ou WEBP")
-                encoded = data_url.split(",", 1)[1]
-                try:
-                    image_bytes = base64.b64decode(encoded, validate=True)
-                except (ValueError, binascii.Error) as error:
-                    raise ValueError("Imagem em base64 invalida") from error
-                if len(image_bytes) > MAX_IMAGE_BYTES:
-                    raise ValueError("Imagem muito grande (limite de 12 MB)")
-                try:
-                    with Image.open(io.BytesIO(image_bytes)) as source:
-                        source.load()
-                        converted = source.convert("RGB")
-                        if converted.width > 2400:
-                            ratio = 2400 / converted.width
-                            converted = converted.resize(
-                                (2400, max(1, int(converted.height * ratio))),
-                                Image.Resampling.LANCZOS,
-                            )
-                        ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-                        target = ASSETS_DIR / "fundo.png"
-                        temporary = ASSETS_DIR / ".fundo.tmp.png"
-                        converted.save(temporary, format="PNG", optimize=True)
-                        temporary.replace(target)
-                        width, height = converted.size
-                except (UnidentifiedImageError, OSError) as error:
-                    raise ValueError("Arquivo de imagem invalido") from error
-                self._send_json(
-                    {
-                        "ok": True,
-                        "path": "assets/fundo.png",
-                        "width": width,
-                        "height": height,
-                        "message": "Background enviado com sucesso.",
-                    }
-                )
+                self._send_json(_handle_upload(payload))
                 return
 
             if path == "/api/publish":
                 payload = self._read_json()
-                save_editor_state(payload, CONFIG_PATH, METRICS_PATH)
-                if isinstance(payload, dict) and "projetos" in payload:
-                    save_timeline(PROJECTS_PATH, timeline_from_payload(payload))
+                layout = BannerLayout.from_payload(payload)
+                save_layout(BANNER_PATH, layout)
                 result = _publish_to_github()
                 self._send_json(result)
                 return

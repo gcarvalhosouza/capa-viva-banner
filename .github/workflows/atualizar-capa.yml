@@ -38,7 +38,7 @@ jobs:
         run: |
           git config user.name "capa-viva-bot"
           git config user.email "capa-viva-bot@users.noreply.github.com"
-          git add public/banner.png data/historico.json
+          git add public/banner.png public/banner-info.json data/historico.json data/banner-state.json
           if git diff --staged --quiet; then
             echo "Sem alteracoes no banner"
           else
