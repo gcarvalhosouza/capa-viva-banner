@@ -10,7 +10,7 @@ O layout legado de **timeline de projetos** (visual claro QuantON AI) continua d
 fallback: basta remover `data/banner.json` para o `generate` voltar a desenhar a timeline.
 
 - **Geracao**: Python + Pillow (`capa_viva/`), sem dependencia de browser.
-- **Agendamento**: GitHub Actions (`cron` a cada hora) gera o PNG, commita no repo, publica no Pages
+- **Agendamento**: GitHub Actions (`cron` a cada 15 minutos) gera o PNG, commita no repo, publica no Pages
   e envia o banner para a capa do LinkedIn.
 - **Publicacao no LinkedIn**: Playwright (`scripts/upload_banner.py`), local ou no GitHub Actions com a
   sessao do LinkedIn guardada em secret.
@@ -319,7 +319,7 @@ tokens no navegador; a publicacao usa o `git` e o `gh` autenticados na sua maqui
 
 1. Crie um repositorio e copie o conteudo de `capa-viva/` para a raiz dele.
 2. Em **Settings > Pages**, defina **Source: GitHub Actions**.
-3. `.github/workflows/atualizar-capa.yml` roda `0 * * * *`: gera o banner, commita
+3. `.github/workflows/atualizar-capa.yml` roda `*/15 * * * *`: gera o banner, commita
    `public/banner.png`, `public/banner-info.json`, `data/historico.json`, `data/banner-state.json`
    (cursor da rotacao) e `data/mercado.json` (cotacoes), publica a pasta `public/` no GitHub Pages e
    executa o job `publicar-linkedin`, que envia o banner para a capa do perfil.
@@ -327,8 +327,8 @@ tokens no navegador; a publicacao usa o `git` e o `gh` autenticados na sua maqui
 
 ### Agendamento externo (opcional, mais confiavel)
 
-O cron nativo do GitHub (`schedule`) pode atrasar ou pular execucoes. Para garantir o disparo de
-hora em hora, um servico externo de cron (ex.: cron-job.org) pode chamar a API do GitHub:
+O cron nativo do GitHub (`schedule`) pode atrasar ou pular execucoes. Para garantir o disparo a cada
+15 minutos, um servico externo de cron (ex.: cron-job.org) pode chamar a API do GitHub:
 
 - Metodo: `POST`
 - URL: `https://api.github.com/repos/gcarvalhosouza/capa-viva-banner/actions/workflows/atualizar-capa.yml/dispatches`
@@ -395,7 +395,7 @@ python scripts/upload_banner.py --slug seu-usuario --channel chrome
   pula o upload se forem iguais), `--force`.
 - Evidencia do ultimo upload: `output/ultimo-upload.png`.
 
-Agendamento local no Windows (Task Scheduler, a cada hora):
+Agendamento local no Windows (Task Scheduler, a cada 15 minutos):
 
 ```bash
 python C:\caminho\capa-viva\scripts\upload_banner.py --slug seu-usuario --remote-url https://<usuario>.github.io/<repo>/banner.png

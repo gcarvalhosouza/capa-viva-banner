@@ -1,9 +1,9 @@
 name: Atualizar capa
 
 on:
-  # Execucao automatica a cada hora cheia (UTC); horario de Brasilia tambem no minuto 0.
+  # Execucao automatica a cada 15 minutos para rotacionar as capas da biblioteca.
   schedule:
-    - cron: "0 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
