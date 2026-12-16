@@ -1,0 +1,109 @@
+{
+  "gerado_em": "2026-12-16T14:48:55-03:00",
+  "fuso_horario": "America/Sao_Paulo",
+  "imagem": {
+    "arquivo": "assets/imagens/quanton-01.png",
+    "titulo": "Rede de Dados",
+    "descricao": "Conexões que viram insight",
+    "indice": 1,
+    "total": 3
+  },
+  "camadas": [
+    {
+      "id": "emblema",
+      "tipo": "imagem",
+      "rotulo": "Emblema QuantON",
+      "arquivo": "assets/elementos/emblema-quanton.png"
+    },
+    {
+      "id": "selo",
+      "tipo": "texto",
+      "rotulo": "Selo dinâmico",
+      "modelo": "{{saudacao}}  ·  {{data_hora}}",
+      "texto": "Boa tarde  ·  16 dez 2026, 14:48"
+    },
+    {
+      "id": "nome",
+      "tipo": "texto",
+      "rotulo": "Nome",
+      "modelo": "{{nome}}",
+      "texto": "Guilherme"
+    },
+    {
+      "id": "titulo",
+      "tipo": "texto",
+      "rotulo": "Título profissional",
+      "modelo": "{{titulo}}",
+      "texto": "Data Engineering • Automation • Exploratory Analytics"
+    },
+    {
+      "id": "info",
+      "tipo": "texto",
+      "rotulo": "Resumo dinâmico",
+      "modelo": "{{projetos.ativos}} projetos ativos  ·  {{projetos.progresso_medio}}% média  ·  {{metricas.linhas_analisadas}} linhas analisadas",
+      "texto": "4 projetos ativos  ·  55% média  ·  1,29 mi linhas analisadas"
+    },
+    {
+      "id": "legenda",
+      "tipo": "texto",
+      "rotulo": "Legenda da imagem",
+      "modelo": "{{imagem.titulo}}  ·  {{imagem.descricao}}",
+      "texto": "Rede de Dados  ·  Conexões que viram insight"
+    }
+  ],
+  "campos": {
+    "nome": "Guilherme",
+    "titulo": "Data Engineering • Automation • Exploratory Analytics",
+    "localizacao": "",
+    "rodape": "Real-Time Insights by QuantON Ai",
+    "saudacao": "Boa tarde",
+    "data_hora": "16 dez 2026, 14:48",
+    "data": "16/12/2026",
+    "hora": "14:48",
+    "dia_semana": "quarta-feira",
+    "dia": "16",
+    "mes": "dezembro",
+    "ano": "2026",
+    "metricas.linhas_analisadas": "1,29 mi",
+    "metricas.linhas_analisadas.rotulo": "linhas de dados analisadas",
+    "metricas.linhas_analisadas.valor": "1.285e+06",
+    "metricas.datasets_tratados": "86",
+    "metricas.datasets_tratados.rotulo": "datasets tratados",
+    "metricas.datasets_tratados.valor": "86",
+    "metricas.obras_acompanhadas": "34",
+    "metricas.obras_acompanhadas.rotulo": "obras acompanhadas",
+    "metricas.obras_acompanhadas.valor": "34",
+    "metricas.projetos_desenvolvidos": "21",
+    "metricas.projetos_desenvolvidos.rotulo": "projetos desenvolvidos",
+    "metricas.projetos_desenvolvidos.valor": "21",
+    "projetos.total": "5",
+    "projetos.ativos": "4",
+    "projetos.progresso_medio": "55",
+    "projetos.1.nome": "Pipeline de Dados",
+    "projetos.1.etapa": "ETL",
+    "projetos.1.progresso": "72",
+    "projetos.1.ativo": "sim",
+    "projetos.2.nome": "Dashboard de Metricas",
+    "projetos.2.etapa": "BI",
+    "projetos.2.progresso": "48",
+    "projetos.2.ativo": "sim",
+    "projetos.3.nome": "Obras Acompanhadas",
+    "projetos.3.etapa": "Analise",
+    "projetos.3.progresso": "64",
+    "projetos.3.ativo": "não",
+    "projetos.4.nome": "Automacao LinkedIn",
+    "projetos.4.etapa": "Deploy",
+    "projetos.4.progresso": "50",
+    "projetos.4.ativo": "sim",
+    "projetos.5.nome": "Automação Whatsapp",
+    "projetos.5.etapa": "Runnning",
+    "projetos.5.progresso": "40",
+    "projetos.5.ativo": "sim",
+    "imagem.titulo": "Rede de Dados",
+    "imagem.descricao": "Conexões que viram insight",
+    "imagem.arquivo": "quanton-01.png",
+    "imagem.caminho": "assets/imagens/quanton-01.png",
+    "imagem.indice": "1",
+    "imagem.total": "3"
+  }
+}
