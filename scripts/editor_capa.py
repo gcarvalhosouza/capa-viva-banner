@@ -454,7 +454,10 @@ class EditorHandler(BaseHTTPRequestHandler):
                     else ""
                 )
                 if not requested:
-                    raise ValueError("Informe o caminho completo da pasta das capas no PC")
+                    raise ValueError(
+                        "Pagina do editor desatualizada no navegador. "
+                        "Pressione Ctrl+F5 para recarregar e tente novamente."
+                    )
                 source = Path(os.path.expandvars(requested)).expanduser()
                 self._send_json(_import_folder(source))
                 return

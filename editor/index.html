@@ -1503,10 +1503,9 @@
       }
 
       function bindStaticEvents() {
-        $("btn-reload").addEventListener("click", async () => {
+        $("btn-reload").addEventListener("click", () => {
           if (dirty && !window.confirm("Descartar alterações não salvas e recarregar?")) return;
-          hideStatus();
-          try { await loadState(); } catch (err) { showStatus("Erro ao recarregar: " + err.message, "error"); }
+          window.location.reload();
         });
         $("btn-save").addEventListener("click", () => saveLayout(false));
         $("btn-publish").addEventListener("click", () => saveLayout(true));

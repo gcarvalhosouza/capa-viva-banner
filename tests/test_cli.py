@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from capa_viva.cli import main
+from capa_viva.library import scan_library
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -87,7 +88,8 @@ def test_generate_with_overlay_layout(tmp_path: Path) -> None:
     assert info_file.exists()
     info = json.loads(info_file.read_text(encoding="utf-8"))
     layout = json.loads((ROOT / "data" / "banner.json").read_text(encoding="utf-8"))
-    assert info["imagem"]["total"] == 3
-    assert info["imagem"]["titulo"] == "Rede de Dados"
+    library = scan_library(ROOT, layout["fundo"]["pasta"], ROOT / "data" / "imagens.json")
+    assert info["imagem"]["total"] == len(library)
+    assert info["imagem"]["titulo"] == library[0].titulo
     assert len(info["camadas"]) == len(layout["camadas"])
     assert not state_file.exists()
