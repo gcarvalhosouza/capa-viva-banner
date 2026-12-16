@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-16T21:30:32+00:00",
+  "atualizado_em": "2026-12-16T22:00:40+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -11,13 +11,23 @@
       "fonte": "Banco Central (SGS 1)",
       "stale": false
     },
+    "euro": {
+      "chave": "euro",
+      "nome": "Euro",
+      "grupo": "Câmbio",
+      "valor": 6.1643,
+      "variacao_pct": -0.9082433127571979,
+      "data": "16/12/2026",
+      "fonte": "Banco Central (SGS 21619)",
+      "stale": false
+    },
     "brent": {
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 84.94,
-      "variacao_pct": 2.128173464016719,
-      "data": "16/12/2026 18:19",
+      "valor": 84.92,
+      "variacao_pct": 2.1041263311078433,
+      "data": "16/12/2026 18:50",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -25,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 78.81,
-      "variacao_pct": 3.588325582598726,
-      "data": "16/12/2026 18:20",
+      "valor": 78.76,
+      "variacao_pct": 3.522605289753534,
+      "data": "16/12/2026 18:50",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -35,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.334,
-      "variacao_pct": 1.7259418954373889,
-      "data": "16/12/2026 18:20",
+      "valor": 5.3385,
+      "variacao_pct": 1.8117624313446787,
+      "data": "16/12/2026 18:50",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -45,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3677.5,
-      "variacao_pct": -1.6211470017682412,
-      "data": "16/12/2026 18:20",
+      "valor": 3678.9,
+      "variacao_pct": -1.5836948211570834,
+      "data": "16/12/2026 18:50",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -55,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 42.525,
-      "variacao_pct": -0.9618513391019654,
-      "data": "16/12/2026 18:20",
+      "valor": 42.62,
+      "variacao_pct": -0.7406020945920254,
+      "data": "16/12/2026 18:50",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -85,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.2577,
-      "variacao_pct": 3.9370834553266905,
-      "data": "16/12/2026 18:20",
+      "valor": 3.2579,
+      "variacao_pct": 3.943464465453793,
+      "data": "16/12/2026 18:49",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
@@ -115,12 +125,22 @@
       "chave": "minerio_ferro",
       "nome": "Minério de ferro (DCE)",
       "grupo": "Mineração e metais",
-      "valor": 92.46702928246778,
+      "valor": 92.5925925925926,
       "variacao_pct": -1.1155378486055778,
       "data": "16/12/2026",
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
       "stale": false,
       "detalhe": "DCE 620,50 CNY/t"
+    },
+    "ipca": {
+      "chave": "ipca",
+      "nome": "IPCA (mensal)",
+      "grupo": "Macroeconomia",
+      "valor": 0.36,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 433)",
+      "stale": false
     },
     "ipca_12m": {
       "chave": "ipca_12m",
@@ -151,26 +171,6 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
-    },
-    "euro": {
-      "chave": "euro",
-      "nome": "Euro",
-      "grupo": "Câmbio",
-      "valor": 6.1643,
-      "variacao_pct": -0.9082433127571979,
-      "data": "16/12/2026",
-      "fonte": "Banco Central (SGS 21619)",
-      "stale": true
-    },
-    "ipca": {
-      "chave": "ipca",
-      "nome": "IPCA (mensal)",
-      "grupo": "Macroeconomia",
-      "valor": 0.36,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 433)",
-      "stale": true
     }
   }
 }
