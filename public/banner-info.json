@@ -1,11 +1,11 @@
 {
-  "gerado_em": "2026-12-16T15:00:50-03:00",
+  "gerado_em": "2026-12-16T15:26:30-03:00",
   "fuso_horario": "America/Sao_Paulo",
   "imagem": {
-    "arquivo": "assets/imagens/quanton-03.png",
-    "titulo": "Visão Analítica",
-    "descricao": "Dados prontos para decisão",
-    "indice": 3,
+    "arquivo": "assets/imagens/quanton-01.png",
+    "titulo": "Rede de Dados",
+    "descricao": "Conexões que viram insight",
+    "indice": 1,
     "total": 3
   },
   "camadas": [
@@ -20,7 +20,7 @@
       "tipo": "texto",
       "rotulo": "Selo dinâmico",
       "modelo": "{{saudacao}}  ·  {{data_hora}}",
-      "texto": "Boa tarde  ·  16 dez 2026, 15:00"
+      "texto": "Boa tarde  ·  16 dez 2026, 15:26"
     },
     {
       "id": "nome",
@@ -48,7 +48,7 @@
       "tipo": "texto",
       "rotulo": "Legenda da imagem",
       "modelo": "{{imagem.titulo}}  ·  {{imagem.descricao}}",
-      "texto": "Visão Analítica  ·  Dados prontos para decisão"
+      "texto": "Rede de Dados  ·  Conexões que viram insight"
     }
   ],
   "campos": {
@@ -57,9 +57,9 @@
     "localizacao": "",
     "rodape": "Real-Time Insights by QuantON Ai",
     "saudacao": "Boa tarde",
-    "data_hora": "16 dez 2026, 15:00",
+    "data_hora": "16 dez 2026, 15:26",
     "data": "16/12/2026",
-    "hora": "15:00",
+    "hora": "15:26",
     "dia_semana": "quarta-feira",
     "dia": "16",
     "mes": "dezembro",
@@ -99,11 +99,11 @@
     "projetos.5.etapa": "Runnning",
     "projetos.5.progresso": "40",
     "projetos.5.ativo": "sim",
-    "imagem.titulo": "Visão Analítica",
-    "imagem.descricao": "Dados prontos para decisão",
-    "imagem.arquivo": "quanton-03.png",
-    "imagem.caminho": "assets/imagens/quanton-03.png",
-    "imagem.indice": "3",
+    "imagem.titulo": "Rede de Dados",
+    "imagem.descricao": "Conexões que viram insight",
+    "imagem.arquivo": "quanton-01.png",
+    "imagem.caminho": "assets/imagens/quanton-01.png",
+    "imagem.indice": "1",
     "imagem.total": "3"
   }
 }
