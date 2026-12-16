@@ -59,9 +59,22 @@ EDITOR_HTML = ROOT / "editor" / "index.html"
 ASSETS_DIR = ROOT / "assets"
 DEFAULT_FOLDER = "assets/imagens"
 ELEMENTS_FOLDER = "assets/elementos"
-MAX_BODY_BYTES = 24 * 1024 * 1024
-MAX_IMAGE_BYTES = 12 * 1024 * 1024
+MAX_BODY_BYTES = 40 * 1024 * 1024
+MAX_IMAGE_BYTES = 25 * 1024 * 1024
+MAX_FOLDER_IMPORT = 80
 FORMAT_EXTENSIONS = {"PNG": ".png", "JPEG": ".jpg", "WEBP": ".webp", "BMP": ".bmp"}
+SOURCE_EXTENSIONS = {
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".jfif",
+    ".webp",
+    ".bmp",
+    ".gif",
+    ".tif",
+    ".tiff",
+    ".avif",
+}
 
 
 def _run_command(command: list[str], timeout: int = 180) -> subprocess.CompletedProcess[str]:
@@ -245,17 +258,9 @@ def _unique_target(directory: Path, stem: str, extension: str) -> Path:
     return candidate
 
 
-def _decode_image(payload: dict[str, Any]) -> tuple[bytes, str, int, int, str]:
-    data_url = str(payload.get("data", ""))
-    if not data_url.startswith("data:image/") or "," not in data_url:
-        raise ValueError("Envie um arquivo de imagem PNG, JPG ou WEBP")
-    encoded = data_url.split(",", 1)[1]
-    try:
-        image_bytes = base64.b64decode(encoded, validate=True)
-    except (ValueError, binascii.Error) as error:
-        raise ValueError("Imagem em base64 invalida") from error
+def _normalize_image_bytes(image_bytes: bytes) -> tuple[bytes, str, int, int, str]:
     if len(image_bytes) > MAX_IMAGE_BYTES:
-        raise ValueError("Imagem muito grande (limite de 12 MB)")
+        raise ValueError("Imagem muito grande (limite de 25 MB)")
     try:
         with Image.open(io.BytesIO(image_bytes)) as source:
             source.load()
@@ -270,6 +275,18 @@ def _decode_image(payload: dict[str, Any]) -> tuple[bytes, str, int, int, str]:
         buffer = io.BytesIO()
         converted.save(buffer, format="PNG", optimize=True)
         return buffer.getvalue(), ".png", width, height, "PNG"
+
+
+def _decode_image(payload: dict[str, Any]) -> tuple[bytes, str, int, int, str]:
+    data_url = str(payload.get("data", ""))
+    if not data_url.startswith("data:image/") or "," not in data_url:
+        raise ValueError("Envie um arquivo de imagem PNG, JPG ou WEBP")
+    encoded = data_url.split(",", 1)[1]
+    try:
+        image_bytes = base64.b64decode(encoded, validate=True)
+    except (ValueError, binascii.Error) as error:
+        raise ValueError("Imagem em base64 invalida") from error
+    return _normalize_image_bytes(image_bytes)
 
 
 def _handle_upload(payload: Any) -> dict[str, Any]:
@@ -298,6 +315,82 @@ def _handle_upload(payload: Any) -> dict[str, Any]:
         "rotulo": Path(name).name,
         "largura": width,
         "altura": height,
+    }
+
+
+def _choose_folder_dialog() -> str | None:
+    if sys.platform != "win32":
+        return None
+    script = (
+        "Add-Type -AssemblyName System.Windows.Forms; "
+        "Add-Type -AssemblyName System.Drawing; "
+        "$owner = New-Object System.Windows.Forms.Form; "
+        "$owner.TopMost = $true; "
+        "$owner.ShowInTaskbar = $false; "
+        "$owner.StartPosition = 'Manual'; "
+        "$owner.Location = New-Object System.Drawing.Point(-3000, -3000); "
+        "$owner.Size = New-Object System.Drawing.Size(1, 1); "
+        "$dialog = New-Object System.Windows.Forms.FolderBrowserDialog; "
+        "$dialog.Description = 'Selecione a pasta com as capas/banners'; "
+        "$dialog.ShowNewFolderButton = $false; "
+        "if ($dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { "
+        "[Console]::Out.Write($dialog.SelectedPath) }; "
+        "$owner.Dispose()"
+    )
+    try:
+        result = subprocess.run(
+            ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-STA", "-Command", script],
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    chosen = (result.stdout or "").strip()
+    return chosen or None
+
+
+def _import_folder(source: Path) -> dict[str, Any]:
+    if not source.is_dir():
+        raise ValueError(f"Pasta nao encontrada: {source}")
+    layout = _current_layout()
+    folder = normalize_asset_path(layout.fundo.pasta) or DEFAULT_FOLDER
+    directory = ROOT / folder
+    files = sorted(
+        (path for path in source.rglob("*") if path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS),
+        key=lambda path: str(path).lower(),
+    )
+    limited = files[:MAX_FOLDER_IMPORT]
+    ignoradas = len(files) - len(limited)
+    added: list[dict[str, Any]] = []
+    falhas = 0
+    for path in limited:
+        try:
+            normalized, extension, width, height, _ = _normalize_image_bytes(path.read_bytes())
+            target = _unique_target(directory, _sanitize_stem(path.name), extension)
+            target.write_bytes(normalized)
+            arquivo = target.relative_to(ROOT).as_posix()
+            added.append(
+                {
+                    "arquivo": arquivo,
+                    "url": "/" + arquivo,
+                    "titulo": title_from_filename(arquivo),
+                    "descricao": "",
+                    "largura": width,
+                    "altura": height,
+                }
+            )
+        except Exception:  # noqa: BLE001
+            falhas += 1
+    return {
+        "ok": True,
+        "pasta": str(source),
+        "destino": folder,
+        "adicionadas": added,
+        "falhas": falhas,
+        "ignoradas": ignoradas,
+        "message": f"{len(added)} imagem(ns) importada(s) de {source}.",
     }
 
 
@@ -383,6 +476,26 @@ class EditorHandler(BaseHTTPRequestHandler):
             if path == "/api/upload-imagem":
                 payload = self._read_json()
                 self._send_json(_handle_upload(payload))
+                return
+
+            if path == "/api/importar-pasta":
+                payload = self._read_json()
+                requested = str(payload.get("caminho", "") or "").strip() if isinstance(payload, dict) else ""
+                if requested:
+                    source = Path(requested)
+                else:
+                    chosen = _choose_folder_dialog()
+                    if not chosen:
+                        self._send_json(
+                            {
+                                "ok": False,
+                                "cancelado": True,
+                                "message": "Selecao de pasta cancelada.",
+                            }
+                        )
+                        return
+                    source = Path(chosen)
+                self._send_json(_import_folder(source))
                 return
 
             if path == "/api/refresh-market":
