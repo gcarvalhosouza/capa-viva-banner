@@ -71,10 +71,13 @@ def test_generate_with_overlay_layout(tmp_path: Path) -> None:
             str(ROOT / "data" / "banner.json"),
             "--banner-state",
             str(state_file),
+            "--market-file",
+            str(tmp_path / "mercado.json"),
             "generate",
             "--output",
             str(output),
             "--no-advance",
+            "--no-refresh-market",
         ]
     )
 
@@ -83,7 +86,8 @@ def test_generate_with_overlay_layout(tmp_path: Path) -> None:
     info_file = output.parent / "banner-info.json"
     assert info_file.exists()
     info = json.loads(info_file.read_text(encoding="utf-8"))
+    layout = json.loads((ROOT / "data" / "banner.json").read_text(encoding="utf-8"))
     assert info["imagem"]["total"] == 3
     assert info["imagem"]["titulo"] == "Rede de Dados"
-    assert len(info["camadas"]) == 6
+    assert len(info["camadas"]) == len(layout["camadas"])
     assert not state_file.exists()

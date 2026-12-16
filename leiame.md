@@ -23,6 +23,7 @@ capa-viva/
 ├── data/
 │   ├── banner.json             # composicao atual: fundo + camadas de texto/imagem/campos dinamicos
 │   ├── banner-state.json       # cursor da rotacao de imagens da pasta
+│   ├── mercado.json            # cache das cotacoes reais (dolar, euro, commodities, indices)
 │   ├── imagens.json            # catalogo opcional da biblioteca (titulo/descricao por imagem)
 │   ├── metricas.json           # metricas de apoio (valores, formato, sparkline, meta)
 │   ├── projetos.json           # projetos da timeline (janela, offsets, progresso, cores)
@@ -42,6 +43,7 @@ capa-viva/
 │   ├── config.py               # leitura/escrita do config.toml
 │   ├── editor.py               # validacao/serializacao do layout legado
 │   ├── library.py              # biblioteca de imagens, catalogo e rotacao
+│   ├── market.py               # cotacoes reais: AwesomeAPI, Yahoo Finance, DCE/Sina e BCB
 │   ├── overlay.py              # layout de camadas, campos dinamicos e render do banner
 │   ├── projects.py             # modelo/validacao da timeline de projetos
 │   ├── clock.py                # fuso horario (padrao America/Sao_Paulo, UTC-3)
@@ -149,20 +151,53 @@ O `generate` usa este modo sempre que `data/banner.json` existe. Estrutura resum
   `alinhamento`, `opacidade`, `maiusculas`, `altura_linha`, `espacamento`, `sombra` e fundo em
   pilula (`fundo`, `fundo_opacidade`, `raio`, `padding`).
 - **Camadas de imagem**: arquivo dentro de `assets/` (logo, emblema, icone), com `largura`, `altura`
-  (0 = automatica), `opacidade`, `x` e `y`.
+  (0 = automatica), `opacidade`, `x`, `y` e ajustes de cor `matiz` (-180 a 180 graus), `saturacao`
+  (0 a 2), `brilho` (0.2 a 2) e `contraste` (0.2 a 2). O fundo aceita os mesmos ajustes.
+  Os emblemas oficiais da QuantON ficam em `assets/elementos/quanton-logo.png` (horizontal) e
+  `assets/elementos/quanton-emblema.png` (simbolo), ambos PNG com fundo transparente.
 - **Campos dinamicos**: `{{nome}}`, `{{titulo}}`, `{{localizacao}}`, `{{rodape}}`, `{{saudacao}}`,
   `{{data_hora}}`, `{{data}}`, `{{hora}}`, `{{dia_semana}}`, `{{dia}}`, `{{mes}}`, `{{ano}}`,
   `{{projetos.ativos}}`, `{{projetos.total}}`, `{{projetos.progresso_medio}}`,
   `{{projetos.N.nome|etapa|progresso|ativo}}`, `{{metricas.<chave>}}`, `{{imagem.titulo}}`,
-  `{{imagem.descricao}}`, `{{imagem.indice}}`, `{{imagem.total}}` e `{{imagem.arquivo}}`.
-  Campos desconhecidos viram texto vazio.
+  `{{imagem.descricao}}`, `{{imagem.indice}}`, `{{imagem.total}}`, `{{imagem.arquivo}}` e os campos
+  de mercado `{{mercado.<indicador>}}` (ver secao abaixo). Campos desconhecidos viram texto vazio.
 - **Biblioteca**: qualquer PNG/JPG/WEBP/BMP em `assets/imagens/`; `data/imagens.json` define ordem e
   metadados (`titulo`, `descricao`) exibidos por `{{imagem.*}}`. Imagens fora do catalogo entram
-  depois, em ordem alfabetica.
+  depois, em ordem alfabetica. No editor, o botao **Selecionar pasta do PC** importa as imagens de
+  uma pasta local para `assets/imagens/` (ate 80 por vez).
 - **Saidas**: `public/banner.png` (8K, limite de 7 MB) e `public/banner-info.json` (imagem usada,
   indice/total e textos resolvidos de cada camada).
-- **CLI**: `python -m capa_viva generate` avanca a rotacao; use `--no-advance` para gerar sem mudar o
-  cursor e `--banner-layout`/`--banner-state` para apontar para outros arquivos.
+- **CLI**: `python -m capa_viva generate` avanca a rotacao e atualiza as cotacoes; use
+  `--no-advance` para gerar sem mudar o cursor, `--no-refresh-market` para usar apenas o cache e
+  `--banner-layout`/`--banner-state`/`--market-file` para apontar para outros arquivos.
+
+### Dados de mercado (cotacoes reais)
+
+O `generate` busca cotacoes reais antes de renderizar, grava o cache em `data/mercado.json` e expoe
+cada indicador como campo dinamico `{{mercado.<chave>}}` (valor formatado), alem de
+`{{mercado.<chave>.variacao}}`, `{{mercado.<chave>.valor}}`, `{{mercado.<chave>.unidade}}`,
+`{{mercado.<chave>.nome}}`, `{{mercado.<chave>.data}}`, `{{mercado.<chave>.fonte}}`,
+`{{mercado.<chave>.detalhe}}` e `{{mercado.atualizado}}`. Fontes publicas sem chave de API:
+
+| Grupo | Indicador (`chave`) | Fonte |
+| --- | --- | --- |
+| Cambio | Dolar comercial (`dolar`), Euro (`euro`) | AwesomeAPI (tempo real) com fallback BCB SGS 1 / 21619 |
+| Mineracao e metais | Minerio de ferro (`minerio_ferro`) | Futuro DCE (Dalian) via Sina, convertido para US$/t pelo USD/CNY do Yahoo |
+| Mineracao e metais | Cobre (`cobre`), Ouro (`ouro`), Prata (`prata`), Aluminio (`aluminio`), Vale ON (`vale3`) | Yahoo Finance (HG=F, GC=F, SI=F, ALI=F, VALE3.SA) |
+| Energia e logistica | Brent (`brent`), WTI (`wti`), Diesel (`diesel`), Frete maritimo (`frete_maritimo`) | Yahoo Finance (BZ=F, CL=F, HO=F, BDRY) |
+| Construcao civil | Aco HRC (`aco_hrc`), INCC-M (`incc`), IGP-M (`igpm`) | Yahoo Finance (HRC=F); BCB SGS 192 e 189 (FGV) |
+| Macroeconomia | IPCA mensal (`ipca`), IPCA 12 meses (`ipca_12m`) | BCB SGS 433 e 13522 (IBGE) |
+
+- Cada indicador guarda `valor`, `variacao_pct` (variacao diaria quando existe), `data` de
+  referencia, `fonte` e `stale`.
+- Se uma fonte falhar, os indicadores dela sao mantidos do cache anterior com `stale: true` e o
+  banner continua sendo gerado; se tudo falhar e nao houver cache, o banner e gerado sem os campos
+  de mercado.
+- `python -m capa_viva market refresh` atualiza o cache manualmente e `market list` mostra os
+  valores; no editor, o botao **Atualizar cotacoes** dispara a mesma atualizacao.
+- A previa do editor usa o cache (nao faz rede a cada alteracao), entao os valores exibidos sao os
+  ultimos coletados; o GitHub Actions renova as cotacoes em cada execucao e commita
+  `data/mercado.json` junto com `public/banner.png` e `public/banner-info.json`.
 
 `data/metricas.json` — ate 4 cards aparecem no banner:
 
@@ -220,8 +255,10 @@ python scripts/editor_capa.py
 Abre `http://127.0.0.1:8765` no navegador com:
 
 - **Imagem de fundo**: miniaturas da biblioteca (`assets/imagens/`), envio de novas imagens para a
-  pasta, escolha entre **pasta rotativa** (alterna a cada atualizacao) e **imagem fixa**, alem de
-  escurecer, gradiente de rodape, desfoque, ajuste (`cover`/`contain`) e posicao do recorte.
+  pasta, **Selecionar pasta do PC** (importa as imagens da pasta local para a biblioteca), escolha
+  entre **pasta rotativa** (alterna a cada atualizacao) e **imagem fixa**, alem de escurecer,
+  gradiente de rodape, desfoque, ajuste (`cover`/`contain`), posicao do recorte e controles de
+  **matiz (hue), saturacao, brilho e contraste**.
 - **Camadas sobre a imagem**: adicionar **Texto**, **Imagem** (logo/emblema enviado para
   `assets/elementos/`) e **Campo dinamico**; lista de camadas com reordenar/remover.
 - **Canvas interativo**: previa real do banner gerada pelo mesmo motor da publicacao; arraste as
@@ -229,9 +266,12 @@ Abre `http://127.0.0.1:8765` no navegador com:
   pontilhada no canto inferior esquerdo mostra a area coberta pela foto de perfil do LinkedIn.
 - **Propriedades**: posicao, largura, opacidade, conteudo com `{{campos}}`, tamanho, peso, cor,
   alinhamento, maiusculas, altura de linha, espacamento, sombra e fundo em pilula (cor, opacidade,
-  arredondamento e padding). Para camadas de imagem: arquivo, dimensoes e opacidade.
-- **Campos dinamicos**: lista com o valor atual de cada campo; clique para inserir no texto
-  selecionado (ou criar uma camada nova).
+  arredondamento e padding). Para camadas de imagem: arquivo, dimensoes, opacidade, matiz,
+  saturacao, brilho e contraste.
+- **Campos dinamicos**: lista com o valor atual de cada campo, incluindo os grupos de mercado
+  (Cambio, Mineracao e metais, Energia e logistica, Construcao civil, Macroeconomia); clique para
+  inserir no texto selecionado (ou criar uma camada nova). O botao **Atualizar cotacoes** busca os
+  valores reais na hora e atualiza a previa.
 - **Previa ao vivo**: renderizada em 1584x396 pelo mesmo `render_overlay_banner`, sem gravar no
   historico.
 - **Salvar local**: grava `data/banner.json`; **Publicar no GitHub** grava, faz commit/push e dispara
@@ -273,9 +313,9 @@ tokens no navegador; a publicacao usa o `git` e o `gh` autenticados na sua maqui
 1. Crie um repositorio e copie o conteudo de `capa-viva/` para a raiz dele.
 2. Em **Settings > Pages**, defina **Source: GitHub Actions**.
 3. `.github/workflows/atualizar-capa.yml` roda `0 * * * *`: gera o banner, commita
-   `public/banner.png`, `public/banner-info.json`, `data/historico.json` e `data/banner-state.json`
-   (cursor da rotacao), publica a pasta `public/` no GitHub Pages e executa o job
-   `publicar-linkedin`, que envia o banner para a capa do perfil.
+   `public/banner.png`, `public/banner-info.json`, `data/historico.json`, `data/banner-state.json`
+   (cursor da rotacao) e `data/mercado.json` (cotacoes), publica a pasta `public/` no GitHub Pages e
+   executa o job `publicar-linkedin`, que envia o banner para a capa do perfil.
 4. URL publica do banner: `https://<usuario>.github.io/<repo>/banner.png`.
 
 ### Agendamento externo (opcional, mais confiavel)

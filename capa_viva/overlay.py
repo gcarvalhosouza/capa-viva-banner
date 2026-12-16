@@ -6,10 +6,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 from .config import Config
 from .library import LibraryImage, normalize_asset_path, resolve_asset
+from .market import MarketSnapshot, build_market_context, market_field_entries
 from .metrics import Metric, format_value
 from .projects import Timeline
 from .render import (
@@ -151,6 +152,10 @@ class BackgroundSettings:
     desfoque: float = 0.0
     escurecer: float = 0.25
     gradiente: float = 0.30
+    matiz: float = 0.0
+    saturacao: float = 1.0
+    brilho: float = 1.0
+    contraste: float = 1.0
 
     @classmethod
     def from_payload(cls, payload: Any) -> BackgroundSettings:
@@ -173,6 +178,10 @@ class BackgroundSettings:
             desfoque=_as_float(data.get("desfoque"), "Desfoque", 0.0, 80.0, 0.0),
             escurecer=_as_float(data.get("escurecer"), "Escurecer", 0.0, 1.0, 0.25),
             gradiente=_as_float(data.get("gradiente"), "Gradiente", 0.0, 1.0, 0.30),
+            matiz=_as_float(data.get("matiz"), "Matiz", -180.0, 180.0, 0.0),
+            saturacao=_as_float(data.get("saturacao"), "Saturacao", 0.0, 2.0, 1.0),
+            brilho=_as_float(data.get("brilho"), "Brilho", 0.2, 2.0, 1.0),
+            contraste=_as_float(data.get("contraste"), "Contraste", 0.2, 2.0, 1.0),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -185,6 +194,10 @@ class BackgroundSettings:
             "desfoque": round(self.desfoque, 2),
             "escurecer": round(self.escurecer, 3),
             "gradiente": round(self.gradiente, 3),
+            "matiz": round(self.matiz, 2),
+            "saturacao": round(self.saturacao, 3),
+            "brilho": round(self.brilho, 3),
+            "contraste": round(self.contraste, 3),
         }
 
 
@@ -246,6 +259,10 @@ class ImageLayer:
     largura: float
     altura: float = 0.0
     opacidade: float = 1.0
+    matiz: float = 0.0
+    saturacao: float = 1.0
+    brilho: float = 1.0
+    contraste: float = 1.0
     tipo: str = field(default="imagem", init=False)
 
     def to_dict(self) -> dict[str, Any]:
@@ -259,6 +276,10 @@ class ImageLayer:
             "largura": round(self.largura, 4),
             "altura": round(self.altura, 4),
             "opacidade": round(self.opacidade, 3),
+            "matiz": round(self.matiz, 2),
+            "saturacao": round(self.saturacao, 3),
+            "brilho": round(self.brilho, 3),
+            "contraste": round(self.contraste, 3),
         }
 
 
@@ -320,6 +341,10 @@ def _image_layer_from_payload(payload: dict[str, Any], fallback_id: str) -> Imag
         largura=_as_float(payload.get("largura"), "Largura da camada", 0.005, 1.0, 0.1),
         altura=_as_float(payload.get("altura"), "Altura da camada", 0.0, 1.0, 0.0),
         opacidade=_as_float(payload.get("opacidade"), "Opacidade da camada", 0.0, 1.0, 1.0),
+        matiz=_as_float(payload.get("matiz"), "Matiz", -180.0, 180.0, 0.0),
+        saturacao=_as_float(payload.get("saturacao"), "Saturacao", 0.0, 2.0, 1.0),
+        brilho=_as_float(payload.get("brilho"), "Brilho", 0.2, 2.0, 1.0),
+        contraste=_as_float(payload.get("contraste"), "Contraste", 0.2, 2.0, 1.0),
     )
 
 
@@ -389,6 +414,7 @@ def build_context(
     image: LibraryImage | None = None,
     image_index: int = 0,
     image_total: int = 0,
+    market: MarketSnapshot | None = None,
 ) -> dict[str, str]:
     today = now.date()
     context: dict[str, str] = {
@@ -429,6 +455,7 @@ def build_context(
     context["imagem.caminho"] = image.arquivo if image else ""
     context["imagem.indice"] = str(image_index + 1) if image else ""
     context["imagem.total"] = str(image_total) if image else ""
+    context.update(build_market_context(market, config.fuso_horario))
     return context
 
 
@@ -443,8 +470,15 @@ def available_fields(context: dict[str, str]) -> list[dict[str, str]]:
         for key in keys:
             listed.add(key)
             fields.append({"chave": key, "exemplo": context.get(key, ""), "grupo": group})
+    for entry in market_field_entries(context):
+        if entry["chave"] in listed:
+            continue
+        listed.add(entry["chave"])
+        fields.append(entry)
     for key in sorted(context):
         if key in listed:
+            continue
+        if key.startswith("mercado."):
             continue
         if key.startswith("metricas.") and not key.endswith((".rotulo", ".valor")):
             fields.append({"chave": key, "exemplo": context[key], "grupo": "Métricas"})
@@ -638,6 +672,30 @@ def _draw_text_layer(
         )
 
 
+def _apply_adjustments(
+    image: Image.Image,
+    matiz: float,
+    saturacao: float,
+    brilho: float,
+    contraste: float,
+) -> Image.Image:
+    result = image.convert("RGB")
+    if matiz:
+        hsv = result.convert("HSV")
+        hue, sat, val = hsv.split()
+        shift = int(round(matiz / 360.0 * 256.0)) % 256
+        if shift:
+            hue = hue.point(lambda value: (value + shift) % 256)
+        result = Image.merge("HSV", (hue, sat, val)).convert("RGB")
+    if saturacao != 1.0:
+        result = ImageEnhance.Color(result).enhance(saturacao)
+    if brilho != 1.0:
+        result = ImageEnhance.Brightness(result).enhance(brilho)
+    if contraste != 1.0:
+        result = ImageEnhance.Contrast(result).enhance(contraste)
+    return result
+
+
 def _draw_image_layer(
     canvas: Image.Image,
     layer: ImageLayer,
@@ -654,6 +712,15 @@ def _draw_image_layer(
             image = source.convert("RGBA")
     except (OSError, ValueError):
         return
+    if layer.matiz or layer.saturacao != 1.0 or layer.brilho != 1.0 or layer.contraste != 1.0:
+        adjusted = _apply_adjustments(
+            image.convert("RGB"),
+            layer.matiz,
+            layer.saturacao,
+            layer.brilho,
+            layer.contraste,
+        )
+        image = Image.merge("RGBA", (*adjusted.split(), image.getchannel("A")))
     target_width = max(1, round(layer.largura * width))
     if layer.altura > 0:
         target_height = max(1, round(layer.altura * height))
@@ -709,6 +776,15 @@ def _build_background(
         )
         contained = source_image.resize(target, Image.Resampling.LANCZOS)
         base.paste(contained, ((width - contained.width) // 2, (height - contained.height) // 2))
+
+    if fundo.matiz or fundo.saturacao != 1.0 or fundo.brilho != 1.0 or fundo.contraste != 1.0:
+        base = _apply_adjustments(
+            base,
+            fundo.matiz,
+            fundo.saturacao,
+            fundo.brilho,
+            fundo.contraste,
+        )
 
     if fundo.desfoque > 0:
         base = base.filter(ImageFilter.GaussianBlur(fundo.desfoque * scale.uniform))

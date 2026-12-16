@@ -212,6 +212,8 @@
         justify-content: center;
       }
       .element-preview img { max-width: 100%; max-height: 80px; object-fit: contain; }
+      .market-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+      .market-status { font-size: 11px; color: var(--muted); line-height: 1.4; }
       .fields-panel details { border: 1px solid var(--border); border-radius: 10px; background: #0b1221; margin-bottom: 8px; overflow: hidden; }
       .fields-panel summary { cursor: pointer; padding: 8px 10px; font-size: 12px; font-weight: 600; color: #dbeafe; }
       .field-list { display: flex; flex-direction: column; gap: 5px; padding: 0 8px 8px; }
@@ -366,7 +368,12 @@
               Enviar imagem para a biblioteca
               <input type="file" id="lib-upload" accept="image/png,image/jpeg,image/webp" />
             </label>
+            <label class="btn small file-btn">
+              Selecionar pasta do PC
+              <input type="file" id="folder-upload" webkitdirectory multiple />
+            </label>
           </div>
+          <p class="hint" style="margin-top: 6px">Ao escolher uma pasta do PC, as imagens (PNG, JPG, WEBP, BMP) são copiadas para <code>assets/imagens/</code> e entram na biblioteca e na rotação. Limite de 80 imagens por vez.</p>
           <div class="grid two" style="margin-top: 12px">
             <div class="field">
               <label for="bg-escurecer">Escurecer a imagem</label>
@@ -404,6 +411,34 @@
                 <option value="bottom">Base</option>
               </select>
             </div>
+            <div class="field">
+              <label for="bg-matiz">Matiz / hue</label>
+              <div class="range-wrap">
+                <input type="range" id="bg-matiz" min="-180" max="180" step="1" />
+                <span class="range-value" id="bg-matiz-val">0°</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="bg-saturacao">Saturação</label>
+              <div class="range-wrap">
+                <input type="range" id="bg-saturacao" min="0" max="200" step="1" />
+                <span class="range-value" id="bg-saturacao-val">100%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="bg-brilho">Brilho</label>
+              <div class="range-wrap">
+                <input type="range" id="bg-brilho" min="30" max="180" step="1" />
+                <span class="range-value" id="bg-brilho-val">100%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="bg-contraste">Contraste</label>
+              <div class="range-wrap">
+                <input type="range" id="bg-contraste" min="30" max="200" step="1" />
+                <span class="range-value" id="bg-contraste-val">100%</span>
+              </div>
+            </div>
           </div>
           <p class="hint">As imagens ficam na pasta da biblioteca (<code id="bg-folder">assets/imagens</code>) ou no catálogo <code>data/imagens.json</code>. No modo pasta rotativa, cada atualização usa a próxima imagem em sequência; a miniatura selecionada acima serve de prévia no editor.</p>
         </section>
@@ -429,7 +464,11 @@
 
         <section class="panel fields-panel">
           <h2>Campos dinâmicos</h2>
-          <p class="hint" style="margin-top: 0; margin-bottom: 10px">Clique em um campo para inserir no texto selecionado. Se a camada selecionada não for de texto, uma nova camada dinâmica é criada. Os valores são resolvidos a cada atualização.</p>
+          <div class="market-bar">
+            <span class="market-status" id="market-status">Mercado ainda não atualizado</span>
+            <button class="btn small" id="btn-refresh-market" type="button">Atualizar cotações</button>
+          </div>
+          <p class="hint" style="margin-top: 0; margin-bottom: 10px">Clique em um campo para inserir no texto selecionado. Se a camada selecionada não for de texto, uma nova camada dinâmica é criada. Os valores são resolvidos a cada atualização; as cotações são buscadas automaticamente no GitHub Actions e podem ser atualizadas agora pelo botão.</p>
           <div id="fields"></div>
         </section>
       </section>
@@ -513,14 +552,16 @@
       function normalizeLayout(raw) {
         const fundo = Object.assign({
           modo: "pasta", imagem: "", pasta: "assets/imagens", ajuste: "cover", posicao: "center",
-          desfoque: 0, escurecer: 0.25, gradiente: 0.3
+          desfoque: 0, escurecer: 0.25, gradiente: 0.3, matiz: 0, saturacao: 1, brilho: 1, contraste: 1
         }, raw.fundo || {});
         const camadas = (raw.camadas || []).map((layer) => {
           if (layer.tipo === "imagem") {
             return {
               id: String(layer.id), tipo: "imagem", rotulo: String(layer.rotulo || ""), arquivo: String(layer.arquivo || ""),
               x: Number(layer.x) || 0, y: Number(layer.y) || 0, largura: Number(layer.largura) || 0.1,
-              altura: Number(layer.altura) || 0, opacidade: layer.opacidade === undefined ? 1 : Number(layer.opacidade)
+              altura: Number(layer.altura) || 0, opacidade: layer.opacidade === undefined ? 1 : Number(layer.opacidade),
+              matiz: Number(layer.matiz) || 0, saturacao: layer.saturacao === undefined ? 1 : Number(layer.saturacao),
+              brilho: layer.brilho === undefined ? 1 : Number(layer.brilho), contraste: layer.contraste === undefined ? 1 : Number(layer.contraste)
             };
           }
           return {
@@ -581,8 +622,18 @@
         renderProps();
         renderFields();
         renderQuickFields();
+        updateMarketStatus();
         updateInfo();
         renderOverlay();
+      }
+
+      function updateMarketStatus() {
+        const el = $("market-status");
+        if (!el) return;
+        const extras = (state && state.extras) || {};
+        const when = extras.mercado_atualizado || "";
+        const total = Number(extras.mercado_total || 0);
+        el.textContent = when ? "Mercado: " + total + " indicadores · atualizado em " + when : "Mercado ainda não atualizado — use Atualizar cotações.";
       }
 
       function renderBackgroundControls() {
@@ -596,6 +647,14 @@
         $("bg-gradiente-val").textContent = Math.round(fundo.gradiente * 100) + "%";
         $("bg-desfoque").value = Math.round(fundo.desfoque);
         $("bg-desfoque-val").textContent = String(Math.round(fundo.desfoque));
+        $("bg-matiz").value = Math.round(fundo.matiz || 0);
+        $("bg-matiz-val").textContent = Math.round(fundo.matiz || 0) + "°";
+        $("bg-saturacao").value = Math.round((fundo.saturacao === undefined ? 1 : fundo.saturacao) * 100);
+        $("bg-saturacao-val").textContent = Math.round((fundo.saturacao === undefined ? 1 : fundo.saturacao) * 100) + "%";
+        $("bg-brilho").value = Math.round((fundo.brilho === undefined ? 1 : fundo.brilho) * 100);
+        $("bg-brilho-val").textContent = Math.round((fundo.brilho === undefined ? 1 : fundo.brilho) * 100) + "%";
+        $("bg-contraste").value = Math.round((fundo.contraste === undefined ? 1 : fundo.contraste) * 100);
+        $("bg-contraste-val").textContent = Math.round((fundo.contraste === undefined ? 1 : fundo.contraste) * 100) + "%";
         $("bg-folder").textContent = fundo.pasta;
         const total = state.biblioteca.length;
         if (fundo.modo === "pasta") {
@@ -678,7 +737,7 @@
         });
         groups.forEach((items, group) => {
           const details = document.createElement("details");
-          details.open = group === "Perfil" || group === "Data e hora";
+          details.open = group === "Perfil" || group === "Data e hora" || group === "Mercado — Câmbio" || group === "Mercado — Mineração e metais";
           const summary = document.createElement("summary");
           summary.textContent = group + " (" + items.length + ")";
           details.appendChild(summary);
@@ -953,6 +1012,15 @@
           });
           replaceLabel.appendChild(replaceInput);
           container.appendChild(replaceLabel);
+
+          const adjustGrid = document.createElement("div");
+          adjustGrid.className = "grid two";
+          adjustGrid.style.marginTop = "10px";
+          adjustGrid.appendChild(field("Matiz / hue", makeRange(Math.round(layer.matiz || 0), { min: -180, max: 180, step: 1, format: (v) => v + "°" }, (v) => { layer.matiz = v; commitChange(); })));
+          adjustGrid.appendChild(field("Saturação", makeRange(Math.round((layer.saturacao === undefined ? 1 : layer.saturacao) * 100), { min: 0, max: 200, step: 1, format: (v) => v + "%" }, (v) => { layer.saturacao = v / 100; commitChange(); })));
+          adjustGrid.appendChild(field("Brilho", makeRange(Math.round((layer.brilho === undefined ? 1 : layer.brilho) * 100), { min: 30, max: 180, step: 1, format: (v) => v + "%" }, (v) => { layer.brilho = v / 100; commitChange(); })));
+          adjustGrid.appendChild(field("Contraste", makeRange(Math.round((layer.contraste === undefined ? 1 : layer.contraste) * 100), { min: 30, max: 200, step: 1, format: (v) => v + "%" }, (v) => { layer.contraste = v / 100; commitChange(); })));
+          container.appendChild(adjustGrid);
         }
       }
 
@@ -1223,6 +1291,42 @@
         }
       }
 
+      async function uploadFolder(fileList) {
+        const MAX_FOLDER_FILES = 80;
+        const files = Array.from(fileList || []).filter((file) => /\.(png|jpe?g|webp|bmp)$/i.test(file.name));
+        if (!files.length) {
+          showStatus("A pasta selecionada não tem imagens PNG, JPG, WEBP ou BMP.", "error");
+          return;
+        }
+        const limited = files.slice(0, MAX_FOLDER_FILES);
+        const skipped = files.length - limited.length;
+        let first = null;
+        let failed = 0;
+        for (let i = 0; i < limited.length; i++) {
+          showStatus("Importando pasta: " + (i + 1) + " de " + limited.length + " — " + limited[i].name, "info");
+          try {
+            const up = await uploadImage("biblioteca", limited[i]);
+            if (!state.biblioteca.some((item) => item.arquivo === up.arquivo)) {
+              state.biblioteca.push({ arquivo: up.arquivo, titulo: up.titulo, descricao: "", url: up.url });
+            }
+            if (!first) first = up.arquivo;
+          } catch (err) {
+            failed += 1;
+          }
+        }
+        if (first) layout.fundo.imagem = first;
+        state.extras.total_imagens = state.biblioteca.length;
+        renderLibrary();
+        renderBackgroundControls();
+        updateInfo();
+        markDirty();
+        schedulePreview(0);
+        let message = (limited.length - failed) + " imagem(ns) da pasta adicionada(s) à biblioteca.";
+        if (failed) message += " " + failed + " falharam.";
+        if (skipped) message += " " + skipped + " ignorada(s) (limite de " + MAX_FOLDER_FILES + " por vez).";
+        showStatus(message, failed ? "info" : "ok");
+      }
+
       function aspectHeight(largura, larguraPx, alturaPx) {
         const canvasRatio = state.extras.largura / state.extras.altura;
         return largura * (alturaPx / Math.max(1, larguraPx)) * canvasRatio;
@@ -1242,7 +1346,8 @@
           altura = round4(Math.max(0.015, Math.min(1, altura)));
           const layer = {
             id: nextId("imagem"), tipo: "imagem", rotulo: file.name, arquivo: up.arquivo,
-            x: 0.42, y: 0.28, largura, altura, opacidade: 1
+            x: 0.42, y: 0.28, largura, altura, opacidade: 1,
+            matiz: 0, saturacao: 1, brilho: 1, contraste: 1
           };
           layout.camadas.push(layer);
           selectedId = layer.id;
@@ -1371,6 +1476,40 @@
           event.target.value = "";
           if (file) uploadLibraryImage(file);
         });
+        $("folder-upload").addEventListener("change", (event) => {
+          const files = Array.from(event.target.files || []);
+          event.target.value = "";
+          if (files.length) uploadFolder(files);
+        });
+        $("btn-refresh-market").addEventListener("click", async () => {
+          const btn = $("btn-refresh-market");
+          if (btn.disabled) return;
+          btn.disabled = true;
+          btn.textContent = "Atualizando…";
+          try {
+            const result = await apiJson("/api/refresh-market", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: "{}"
+            });
+            if (Array.isArray(result.campos)) state.campos = result.campos;
+            if (result.extras) state.extras = Object.assign({}, state.extras, result.extras);
+            fieldMap = {};
+            state.campos.forEach((item) => { fieldMap[item.chave] = item.exemplo; });
+            renderFields();
+            renderQuickFields();
+            updateMarketStatus();
+            renderOverlay();
+            schedulePreview(0);
+            const warnings = Array.isArray(result.avisos) ? result.avisos : [];
+            showStatus(warnings.length ? "Cotações atualizadas com avisos: " + warnings.join(" · ") : "Cotações de mercado atualizadas.", warnings.length ? "info" : "ok");
+          } catch (err) {
+            showStatus("Erro ao atualizar cotações: " + err.message, "error");
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Atualizar cotações";
+          }
+        });
         $("bg-modo").addEventListener("change", (event) => {
           layout.fundo.modo = event.target.value;
           renderBackgroundControls();
@@ -1405,6 +1544,30 @@
           $("bg-desfoque-val").textContent = event.target.value;
           markDirty();
           schedulePreview(180);
+        });
+        $("bg-matiz").addEventListener("input", (event) => {
+          layout.fundo.matiz = Number(event.target.value);
+          $("bg-matiz-val").textContent = event.target.value + "°";
+          markDirty();
+          schedulePreview(140);
+        });
+        $("bg-saturacao").addEventListener("input", (event) => {
+          layout.fundo.saturacao = Number(event.target.value) / 100;
+          $("bg-saturacao-val").textContent = event.target.value + "%";
+          markDirty();
+          schedulePreview(140);
+        });
+        $("bg-brilho").addEventListener("input", (event) => {
+          layout.fundo.brilho = Number(event.target.value) / 100;
+          $("bg-brilho-val").textContent = event.target.value + "%";
+          markDirty();
+          schedulePreview(140);
+        });
+        $("bg-contraste").addEventListener("input", (event) => {
+          layout.fundo.contraste = Number(event.target.value) / 100;
+          $("bg-contraste-val").textContent = event.target.value + "%";
+          markDirty();
+          schedulePreview(140);
         });
         $("show-safe").addEventListener("change", (event) => {
           $("safe-zone").hidden = !event.target.checked;

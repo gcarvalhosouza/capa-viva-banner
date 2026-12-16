@@ -34,6 +34,7 @@ from capa_viva.library import (  # noqa: E402
     scan_library,
     title_from_filename,
 )
+from capa_viva.market import load_snapshot, refresh_market_file  # noqa: E402
 from capa_viva.metrics import load_metrics  # noqa: E402
 from capa_viva.overlay import (  # noqa: E402
     BackgroundSettings,
@@ -53,6 +54,7 @@ HISTORY_PATH = ROOT / "data" / "historico.json"
 BANNER_PATH = ROOT / "data" / "banner.json"
 CATALOG_PATH = ROOT / "data" / "imagens.json"
 STATE_PATH = ROOT / "data" / "banner-state.json"
+MARKET_PATH = ROOT / "data" / "mercado.json"
 EDITOR_HTML = ROOT / "editor" / "index.html"
 ASSETS_DIR = ROOT / "assets"
 DEFAULT_FOLDER = "assets/imagens"
@@ -167,7 +169,8 @@ def _state_payload() -> dict[str, Any]:
     library = _library_for(layout)
     image, image_index, total = _preview_selection(layout, library)
     now = now_in_timezone(config.fuso_horario)
-    context = build_context(config, metrics, timeline, now, image, image_index, total)
+    market = load_snapshot(MARKET_PATH)
+    context = build_context(config, metrics, timeline, now, image, image_index, total, market=market)
     rotation = load_rotation_state(STATE_PATH)
     return {
         "layout": layout.to_dict(),
@@ -190,6 +193,8 @@ def _state_payload() -> dict[str, Any]:
             "modo_rotacao": layout.fundo.modo,
             "proximo_indice": rotation.get("proximo_indice", 0),
             "imagem_preview": image.arquivo if image else "",
+            "mercado_atualizado": context.get("mercado.atualizado", ""),
+            "mercado_total": len(market.indicadores) if market is not None else 0,
         },
     }
 
@@ -204,7 +209,8 @@ def _render_preview(payload: Any) -> bytes:
     library = _library_for(layout)
     image, image_index, total = _preview_selection(layout, library)
     now = now_in_timezone(config.fuso_horario)
-    context = build_context(config, metrics, timeline, now, image, image_index, total)
+    market = load_snapshot(MARKET_PATH)
+    context = build_context(config, metrics, timeline, now, image, image_index, total, market=market)
     width = min(1584, config.image.largura)
     height = max(1, round(width * config.image.altura / max(1, config.image.largura)))
     image_path = resolve_asset(ROOT, image.arquivo) if image is not None else None
@@ -377,6 +383,20 @@ class EditorHandler(BaseHTTPRequestHandler):
             if path == "/api/upload-imagem":
                 payload = self._read_json()
                 self._send_json(_handle_upload(payload))
+                return
+
+            if path == "/api/refresh-market":
+                _snapshot, errors = refresh_market_file(MARKET_PATH)
+                fresh = _state_payload()
+                self._send_json(
+                    {
+                        "ok": True,
+                        "campos": fresh["campos"],
+                        "extras": fresh["extras"],
+                        "mercado_atualizado": fresh["extras"]["mercado_atualizado"],
+                        "avisos": errors,
+                    }
+                )
                 return
 
             if path == "/api/publish":

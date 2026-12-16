@@ -7,6 +7,13 @@ from .clock import now_in_timezone
 from .config import load_config
 from .history import History
 from .library import resolve_asset, scan_library, select_background
+from .market import (
+    MarketSnapshot,
+    format_indicator_value,
+    format_variation,
+    load_snapshot,
+    refresh_market_file,
+)
 from .metrics import Metric, find_metric, format_value, load_metrics, save_metrics
 from .overlay import build_context, layout_info, load_layout, render_overlay_banner
 from .projects import load_timeline
@@ -20,6 +27,7 @@ DEFAULT_HISTORY = ROOT / "data" / "historico.json"
 DEFAULT_PROJECTS = ROOT / "data" / "projetos.json"
 DEFAULT_BANNER_LAYOUT = ROOT / "data" / "banner.json"
 DEFAULT_BANNER_STATE = ROOT / "data" / "banner-state.json"
+DEFAULT_MARKET = ROOT / "data" / "mercado.json"
 DEFAULT_CATALOG = ROOT / "data" / "imagens.json"
 DEFAULT_OUTPUT = ROOT / "public" / "banner.png"
 
@@ -63,6 +71,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--projects-file", type=Path, default=DEFAULT_PROJECTS)
     parser.add_argument("--banner-layout", type=Path, default=DEFAULT_BANNER_LAYOUT)
     parser.add_argument("--banner-state", type=Path, default=DEFAULT_BANNER_STATE)
+    parser.add_argument("--market-file", type=Path, default=DEFAULT_MARKET)
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     generate = subparsers.add_parser("generate", help="Gera o banner PNG e registra o historico")
@@ -72,6 +81,16 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Nao avanca a rotacao de imagens da pasta",
     )
+    generate.add_argument(
+        "--no-refresh-market",
+        action="store_true",
+        help="Usa apenas o cache de mercado (data/mercado.json) sem buscar na internet",
+    )
+
+    market = subparsers.add_parser("market", help="Atualiza e lista indicadores de mercado")
+    market_subparsers = market.add_subparsers(dest="market_command", required=True)
+    market_subparsers.add_parser("refresh", help="Busca cotacoes reais e grava data/mercado.json")
+    market_subparsers.add_parser("list", help="Lista os indicadores do cache")
 
     metrics = subparsers.add_parser("metrics", help="Gerencia as metricas exibidas")
     metrics_subparsers = metrics.add_subparsers(dest="metrics_command", required=True)
@@ -109,7 +128,23 @@ def _command_generate(args: argparse.Namespace) -> int:
             args.banner_state,
             advance=not args.no_advance,
         )
-        context = build_context(config, metrics, timeline, now, image, image_index, image_total)
+        market_snapshot: MarketSnapshot | None
+        if args.no_refresh_market:
+            market_snapshot = load_snapshot(args.market_file)
+        else:
+            market_snapshot, market_errors = refresh_market_file(args.market_file)
+            for error in market_errors:
+                print(f"  aviso mercado: {error}")
+        context = build_context(
+            config,
+            metrics,
+            timeline,
+            now,
+            image,
+            image_index,
+            image_total,
+            market=market_snapshot,
+        )
         image_path = resolve_asset(root, image.arquivo) if image is not None else None
         output = render_overlay_banner(
             config,
@@ -127,6 +162,10 @@ def _command_generate(args: argparse.Namespace) -> int:
         print(f"Banner gerado: {output}")
         if image is not None:
             print(f"Imagem de fundo: {image.arquivo} ({image_index + 1}/{max(1, image_total)})")
+        if market_snapshot is not None:
+            print(f"Mercado: {len(market_snapshot.indicadores)} indicadores em {args.market_file}")
+        else:
+            print("Mercado: sem dados disponiveis (banner gerado sem campos de mercado)")
         print(f"Informacoes do banner: {info_path}")
     else:
         output = render_banner(config, metrics, history, args.output, now, timeline=timeline)
@@ -177,6 +216,37 @@ def _command_history(args: argparse.Namespace) -> int:
     return 0
 
 
+def _print_market(snapshot: MarketSnapshot) -> None:
+    for chave, indicator in snapshot.indicadores.items():
+        valor = format_indicator_value(indicator)
+        variacao = format_variation(indicator.variacao_pct)
+        detail = f" ({variacao})" if variacao else ""
+        suffix = " [cache]" if indicator.stale else ""
+        print(
+            f"  {chave}: {valor}{detail}  ref={indicator.data or '-'}  fonte={indicator.fonte or '-'}{suffix}"
+        )
+
+
+def _command_market(args: argparse.Namespace) -> int:
+    if args.market_command == "refresh":
+        snapshot, errors = refresh_market_file(args.market_file)
+        for error in errors:
+            print(f"  aviso mercado: {error}")
+        if snapshot is None:
+            print("Nenhum indicador de mercado disponivel.")
+            return 1
+        print(f"Mercado atualizado em {snapshot.atualizado_em} -> {args.market_file}")
+        _print_market(snapshot)
+        return 0
+    snapshot = load_snapshot(args.market_file)
+    if snapshot is None:
+        print("Nenhum dado de mercado em cache. Rode: python -m capa_viva market refresh")
+        return 1
+    print(f"Mercado (cache) de {snapshot.atualizado_em}")
+    _print_market(snapshot)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -184,4 +254,6 @@ def main(argv: list[str] | None = None) -> int:
         return _command_generate(args)
     if args.command == "metrics":
         return _command_metrics(args)
+    if args.command == "market":
+        return _command_market(args)
     return _command_history(args)
