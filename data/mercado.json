@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-17T19:30:43+00:00",
+  "atualizado_em": "2026-12-17T19:45:31+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -27,7 +27,7 @@
       "grupo": "Energia e logística",
       "valor": 87.44,
       "variacao_pct": 1.4620558022306525,
-      "data": "17/12/2026 16:20",
+      "data": "17/12/2026 16:35",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -35,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 80.79,
-      "variacao_pct": 3.1273982341564017,
-      "data": "17/12/2026 16:20",
+      "valor": 80.69,
+      "variacao_pct": 2.9997495174412574,
+      "data": "17/12/2026 16:35",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.485,
-      "variacao_pct": 5.026331455384665,
-      "data": "17/12/2026 16:20",
+      "valor": 5.482,
+      "variacao_pct": 4.9688877007144425,
+      "data": "17/12/2026 16:35",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3730.0,
-      "variacao_pct": 2.5063193895813516,
-      "data": "17/12/2026 16:20",
+      "valor": 3728.0,
+      "variacao_pct": 2.4513562156459194,
+      "data": "17/12/2026 16:35",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 43.755,
-      "variacao_pct": 5.73693108295605,
-      "data": "17/12/2026 16:20",
+      "valor": 43.77,
+      "variacao_pct": 5.773179602353705,
+      "data": "17/12/2026 16:35",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -95,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.3383,
-      "variacao_pct": 2.97992004074525,
-      "data": "17/12/2026 16:20",
+      "valor": 3.342,
+      "variacao_pct": 3.094057686897718,
+      "data": "17/12/2026 16:35",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
@@ -117,7 +117,7 @@
       "grupo": "Mineração e metais",
       "valor": 55.11,
       "variacao_pct": 0.9525551309005771,
-      "data": "17/12/2026 16:15",
+      "data": "17/12/2026 16:30",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
@@ -125,7 +125,7 @@
       "chave": "minerio_ferro",
       "nome": "Minério de ferro (DCE)",
       "grupo": "Mineração e metais",
-      "valor": 93.24374766703994,
+      "valor": 93.13667004712761,
       "variacao_pct": -0.08,
       "data": "17/12/2026",
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
