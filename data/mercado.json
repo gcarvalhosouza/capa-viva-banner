@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-17T20:30:46+00:00",
+  "atualizado_em": "2026-12-17T20:50:58+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -25,9 +25,9 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 87.46,
-      "variacao_pct": 1.4852630428075533,
-      "data": "17/12/2026 17:18",
+      "valor": 87.39,
+      "variacao_pct": 1.404037700788392,
+      "data": "17/12/2026 17:39",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -35,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 80.65,
-      "variacao_pct": 2.948690030755214,
-      "data": "17/12/2026 17:20",
+      "valor": 80.59,
+      "variacao_pct": 2.8721008007261313,
+      "data": "17/12/2026 17:40",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -47,7 +47,7 @@
       "grupo": "Mineração e metais",
       "valor": 5.49,
       "variacao_pct": 5.122071046501694,
-      "data": "17/12/2026 17:19",
+      "data": "17/12/2026 17:40",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3728.4,
-      "variacao_pct": 2.462348850433009,
-      "data": "17/12/2026 17:20",
+      "valor": 3731.5,
+      "variacao_pct": 2.547541770032926,
+      "data": "17/12/2026 17:40",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 43.85,
-      "variacao_pct": 5.966505039141188,
-      "data": "17/12/2026 17:19",
+      "valor": 43.845,
+      "variacao_pct": 5.954422199341964,
+      "data": "17/12/2026 17:40",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -95,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.3462,
-      "variacao_pct": 3.223619339286997,
-      "data": "17/12/2026 17:20",
+      "valor": 3.3466,
+      "variacao_pct": 3.2359585442764502,
+      "data": "17/12/2026 17:40",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
@@ -115,9 +115,9 @@
       "chave": "vale3",
       "nome": "Vale ON (VALE3)",
       "grupo": "Mineração e metais",
-      "valor": 55.14,
-      "variacao_pct": 1.007510250732316,
-      "data": "17/12/2026 17:15",
+      "valor": 54.97,
+      "variacao_pct": 0.6960979050191375,
+      "data": "17/12/2026 17:35",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
@@ -170,7 +170,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
-      "stale": true
+      "stale": false
     }
   }
 }
