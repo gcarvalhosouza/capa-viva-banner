@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-17T15:30:35+00:00",
+  "atualizado_em": "2026-12-17T15:45:36+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -11,23 +11,13 @@
       "fonte": "Banco Central (SGS 1)",
       "stale": false
     },
-    "euro": {
-      "chave": "euro",
-      "nome": "Euro",
-      "grupo": "Câmbio",
-      "valor": 6.1643,
-      "variacao_pct": -0.9082433127571979,
-      "data": "16/12/2026",
-      "fonte": "Banco Central (SGS 21619)",
-      "stale": false
-    },
     "brent": {
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 86.72,
-      "variacao_pct": 0.6265951414620573,
-      "data": "17/12/2026 12:20",
+      "valor": 86.91,
+      "variacao_pct": 0.8470639269426564,
+      "data": "17/12/2026 12:35",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -35,9 +25,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 80.29,
-      "variacao_pct": 2.4891546505807343,
-      "data": "17/12/2026 12:20",
+      "valor": 80.5,
+      "variacao_pct": 2.7572169556825066,
+      "data": "17/12/2026 12:35",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +35,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.45,
-      "variacao_pct": 4.356154317565434,
-      "data": "17/12/2026 12:20",
+      "valor": 5.461,
+      "variacao_pct": 4.566781418022908,
+      "data": "17/12/2026 12:35",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +45,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3690.0,
-      "variacao_pct": 1.4070559108727048,
-      "data": "17/12/2026 12:20",
+      "valor": 3687.9,
+      "variacao_pct": 1.3493445782405034,
+      "data": "17/12/2026 12:35",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +55,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 43.41,
-      "variacao_pct": 4.903215136809999,
-      "data": "17/12/2026 12:20",
+      "valor": 43.315,
+      "variacao_pct": 4.673641180624862,
+      "data": "17/12/2026 12:35",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -87,7 +77,7 @@
       "grupo": "Construção civil",
       "valor": 1450.0,
       "variacao_pct": 2.4734982332155475,
-      "data": "17/12/2026 12:07",
+      "data": "17/12/2026 12:34",
       "fonte": "Yahoo Finance (HRC=F)",
       "stale": false
     },
@@ -95,9 +85,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.3311,
-      "variacao_pct": 2.7578143509350688,
-      "data": "17/12/2026 12:20",
+      "valor": 3.336,
+      "variacao_pct": 2.908969612055884,
+      "data": "17/12/2026 12:35",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
@@ -107,7 +97,7 @@
       "grupo": "Energia e logística",
       "valor": 14.68,
       "variacao_pct": 4.261364201314686,
-      "data": "17/12/2026 12:16",
+      "data": "17/12/2026 12:37",
       "fonte": "Yahoo Finance (BDRY)",
       "stale": false
     },
@@ -115,9 +105,9 @@
       "chave": "vale3",
       "nome": "Vale ON (VALE3)",
       "grupo": "Mineração e metais",
-      "valor": 55.16,
-      "variacao_pct": 1.0441469972868,
-      "data": "17/12/2026 12:15",
+      "valor": 55.02,
+      "variacao_pct": 0.7876897714053733,
+      "data": "17/12/2026 12:30",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
@@ -171,6 +161,16 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
+    },
+    "euro": {
+      "chave": "euro",
+      "nome": "Euro",
+      "grupo": "Câmbio",
+      "valor": 6.1643,
+      "variacao_pct": -0.9082433127571979,
+      "data": "16/12/2026",
+      "fonte": "Banco Central (SGS 21619)",
+      "stale": true
     }
   }
 }
