@@ -2,7 +2,7 @@
   "versao": 1,
   "fundo": {
     "modo": "pasta",
-    "imagem": "assets/imagens/WhatsApp-Image-2026-12-16-at-12.18.50-1.webp",
+    "imagem": "assets/imagens/WhatsApp-Image-2026-12-16-at-12.22.10.webp",
     "pasta": "assets/imagens",
     "ajuste": "cover",
     "posicao": "center",
@@ -59,7 +59,7 @@
       "texto": "QuantON Ai - A sua melhor versão está aqui.",
       "x": 0.0403,
       "y": 0.0508,
-      "largura": 0.2273,
+      "largura": 0.2704,
       "tamanho": 0.04,
       "peso": "bold",
       "cor": "#FFFFFF",
