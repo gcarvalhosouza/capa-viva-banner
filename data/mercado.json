@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-17T23:59:00+00:00",
+  "atualizado_em": "2026-12-18T00:01:06+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.481,
-      "variacao_pct": 4.949739782491029,
-      "data": "17/12/2026 20:48",
+      "valor": 5.482,
+      "variacao_pct": 4.9688877007144425,
+      "data": "17/12/2026 20:50",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3713.3,
-      "variacao_pct": 2.047376887220497,
-      "data": "17/12/2026 20:48",
+      "valor": 3713.4,
+      "variacao_pct": 2.050125045917266,
+      "data": "17/12/2026 20:50",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 43.545,
-      "variacao_pct": 5.229451811388895,
-      "data": "17/12/2026 20:47",
+      "valor": 43.555,
+      "variacao_pct": 5.2536174909873266,
+      "data": "17/12/2026 20:50",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
