@@ -16,27 +16,12 @@
   },
   "camadas": [
     {
-      "id": "emblema",
-      "tipo": "imagem",
-      "rotulo": "Emblema oficial QuantON",
-      "arquivo": "assets/elementos/quanton-emblema.png",
-      "x": 0.0,
-      "y": 0.0,
-      "largura": 0.0373,
-      "altura": 0.151,
-      "opacidade": 1.0,
-      "matiz": 0.0,
-      "saturacao": 1.0,
-      "brilho": 1.0,
-      "contraste": 1.0
-    },
-    {
       "id": "selo",
       "tipo": "texto",
       "rotulo": "Selo dinâmico",
       "texto": "{{saudacao}}  ·  {{data_hora}}",
-      "x": 0.0089,
-      "y": 0.209,
+      "x": 0.0019,
+      "y": 0.0058,
       "largura": 0.2893,
       "tamanho": 0.058,
       "peso": "bold",
@@ -50,28 +35,6 @@
       "fundo": "",
       "fundo_opacidade": 0.55,
       "raio": 0.03,
-      "padding": 0.014
-    },
-    {
-      "id": "legenda",
-      "tipo": "texto",
-      "rotulo": "Legenda da imagem",
-      "texto": "QuantON Ai - A sua melhor versão está aqui.",
-      "x": 0.0389,
-      "y": 0.0508,
-      "largura": 0.2704,
-      "tamanho": 0.04,
-      "peso": "bold",
-      "cor": "#FFFFFF",
-      "alinhamento": "left",
-      "opacidade": 1.0,
-      "maiusculas": false,
-      "altura_linha": 1.15,
-      "espacamento": 0.0,
-      "sombra": true,
-      "fundo": "#000000",
-      "fundo_opacidade": 0.45,
-      "raio": 0.035,
       "padding": 0.014
     }
   ]
