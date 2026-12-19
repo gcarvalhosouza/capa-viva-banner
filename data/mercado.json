@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-19T02:50:07+00:00",
+  "atualizado_em": "2026-12-19T03:00:43+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -116,7 +116,7 @@
       "nome": "Vale ON (VALE3)",
       "grupo": "Mineração e metais",
       "valor": 55.02,
-      "variacao_pct": -0.14518779734388493,
+      "variacao_pct": 0.7876897714053733,
       "data": "18/12/2026 18:05",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
