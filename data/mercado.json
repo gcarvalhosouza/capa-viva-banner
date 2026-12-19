@@ -1,6 +1,26 @@
 {
-  "atualizado_em": "2026-12-19T08:30:52+00:00",
+  "atualizado_em": "2026-12-19T08:44:42+00:00",
   "indicadores": {
+    "dolar": {
+      "chave": "dolar",
+      "nome": "Dólar comercial",
+      "grupo": "Câmbio",
+      "valor": 5.6807,
+      "variacao_pct": -0.784197289367056,
+      "data": "18/12/2026",
+      "fonte": "Banco Central (SGS 1)",
+      "stale": false
+    },
+    "euro": {
+      "chave": "euro",
+      "nome": "Euro",
+      "grupo": "Câmbio",
+      "valor": 6.0664,
+      "variacao_pct": -0.9890647951689242,
+      "data": "18/12/2026",
+      "fonte": "Banco Central (SGS 21619)",
+      "stale": false
+    },
     "brent": {
       "chave": "brent",
       "nome": "Petróleo Brent",
@@ -96,7 +116,7 @@
       "nome": "Vale ON (VALE3)",
       "grupo": "Mineração e metais",
       "valor": 55.02,
-      "variacao_pct": 0.7876897714053733,
+      "variacao_pct": -0.14518779734388493,
       "data": "18/12/2026 18:05",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
@@ -112,26 +132,6 @@
       "stale": false,
       "detalhe": "DCE 620,00 CNY/t"
     },
-    "dolar": {
-      "chave": "dolar",
-      "nome": "Dólar comercial",
-      "grupo": "Câmbio",
-      "valor": 5.6807,
-      "variacao_pct": -0.784197289367056,
-      "data": "18/12/2026",
-      "fonte": "Banco Central (SGS 1)",
-      "stale": true
-    },
-    "euro": {
-      "chave": "euro",
-      "nome": "Euro",
-      "grupo": "Câmbio",
-      "valor": 6.0664,
-      "variacao_pct": -0.9890647951689242,
-      "data": "18/12/2026",
-      "fonte": "Banco Central (SGS 21619)",
-      "stale": true
-    },
     "ipca": {
       "chave": "ipca",
       "nome": "IPCA (mensal)",
@@ -140,7 +140,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 433)",
-      "stale": true
+      "stale": false
     },
     "ipca_12m": {
       "chave": "ipca_12m",
@@ -150,7 +150,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 13522)",
-      "stale": true
+      "stale": false
     },
     "igpm": {
       "chave": "igpm",
@@ -160,7 +160,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 189)",
-      "stale": true
+      "stale": false
     },
     "incc": {
       "chave": "incc",
@@ -170,7 +170,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
-      "stale": true
+      "stale": false
     }
   }
 }
