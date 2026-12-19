@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-19T05:30:38+00:00",
+  "atualizado_em": "2026-12-19T05:45:30+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -25,8 +25,8 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 88.23,
-      "variacao_pct": -1.9884433568286217,
+      "valor": 87.8,
+      "variacao_pct": -2.466115003168465,
       "data": "18/12/2026 18:59",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
@@ -35,8 +35,8 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 81.05,
-      "variacao_pct": -0.564350538798483,
+      "valor": 80.69,
+      "variacao_pct": -0.689230769230772,
       "data": "18/12/2026 18:59",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
