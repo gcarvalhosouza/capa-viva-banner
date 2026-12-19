@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-19T21:00:40+00:00",
+  "atualizado_em": "2026-12-19T21:15:36+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -170,7 +170,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
-      "stale": false
+      "stale": true
     }
   }
 }
