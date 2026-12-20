@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-20T18:15:33+00:00",
+  "atualizado_em": "2026-12-20T18:30:38+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -85,8 +85,8 @@
       "chave": "aco_hrc",
       "nome": "Aço HRC (EUA)",
       "grupo": "Construção civil",
-      "valor": 1470.0,
-      "variacao_pct": 3.9603960396039604,
+      "valor": 1458.0,
+      "variacao_pct": 3.1117397454031117,
       "data": "18/12/2026 17:53",
       "fonte": "Yahoo Finance (HRC=F)",
       "stale": false
