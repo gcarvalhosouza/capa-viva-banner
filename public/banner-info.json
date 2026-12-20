@@ -1,11 +1,11 @@
 {
-  "gerado_em": "2026-12-20T05:30:33-03:00",
+  "gerado_em": "2026-12-20T05:45:29-03:00",
   "fuso_horario": "America/Sao_Paulo",
   "imagem": {
-    "arquivo": "assets/imagens/WhatsApp-Image-2026-12-16-at-12.26.04.webp",
-    "titulo": "Whatsapp Image 2026 12 16 At 12.26.04",
+    "arquivo": "assets/imagens/WhatsApp-Image-2026-12-16-at-12.26.47.webp",
+    "titulo": "Whatsapp Image 2026 12 16 At 12.26.47",
     "descricao": "",
-    "indice": 21,
+    "indice": 22,
     "total": 23
   },
   "camadas": [
@@ -14,7 +14,7 @@
       "tipo": "texto",
       "rotulo": "Selo dinâmico",
       "modelo": "{{saudacao}}  ·  {{data_hora}}",
-      "texto": "Bom dia  ·  20 dez 2026, 05:30"
+      "texto": "Bom dia  ·  20 dez 2026, 05:45"
     }
   ],
   "campos": {
@@ -23,9 +23,9 @@
     "localizacao": "",
     "rodape": "Real-Time Insights by QuantON Ai",
     "saudacao": "Bom dia",
-    "data_hora": "20 dez 2026, 05:30",
+    "data_hora": "20 dez 2026, 05:45",
     "data": "20/12/2026",
-    "hora": "05:30",
+    "hora": "05:45",
     "dia_semana": "domingo",
     "dia": "20",
     "mes": "dezembro",
@@ -65,11 +65,11 @@
     "projetos.5.etapa": "Runnning",
     "projetos.5.progresso": "40",
     "projetos.5.ativo": "sim",
-    "imagem.titulo": "Whatsapp Image 2026 12 16 At 12.26.04",
+    "imagem.titulo": "Whatsapp Image 2026 12 16 At 12.26.47",
     "imagem.descricao": "",
-    "imagem.arquivo": "WhatsApp-Image-2026-12-16-at-12.26.04.webp",
-    "imagem.caminho": "assets/imagens/WhatsApp-Image-2026-12-16-at-12.26.04.webp",
-    "imagem.indice": "21",
+    "imagem.arquivo": "WhatsApp-Image-2026-12-16-at-12.26.47.webp",
+    "imagem.caminho": "assets/imagens/WhatsApp-Image-2026-12-16-at-12.26.47.webp",
+    "imagem.indice": "22",
     "imagem.total": "23",
     "mercado.dolar": "R$ 5,6807",
     "mercado.dolar.valor": "5,6807",
@@ -94,7 +94,7 @@
     "mercado.brent.fonte": "Yahoo Finance (BZ=F)",
     "mercado.wti": "US$ 80,69/barril",
     "mercado.wti.valor": "80,69",
-    "mercado.wti.variacao": "-1,01%",
+    "mercado.wti.variacao": "-0,69%",
     "mercado.wti.unidade": "US$/barril",
     "mercado.wti.nome": "Petróleo WTI",
     "mercado.wti.data": "18/12/2026 18:59",
@@ -191,7 +191,7 @@
     "mercado.incc.nome": "INCC-M (mensal)",
     "mercado.incc.data": "11/2026",
     "mercado.incc.fonte": "Banco Central (SGS 192)",
-    "mercado.atualizado": "20 dez 2026, 05:30",
+    "mercado.atualizado": "20 dez 2026, 05:45",
     "mercado.total": "17"
   }
 }

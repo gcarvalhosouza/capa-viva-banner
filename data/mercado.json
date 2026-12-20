@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-20T08:30:36+00:00",
+  "atualizado_em": "2026-12-20T08:45:34+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -36,7 +36,7 @@
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
       "valor": 80.69,
-      "variacao_pct": -1.0060141267816105,
+      "variacao_pct": -0.689230769230772,
       "data": "18/12/2026 18:59",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
