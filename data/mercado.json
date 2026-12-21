@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-21T22:45:32+00:00",
+  "atualizado_em": "2026-12-21T23:00:45+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -45,8 +45,8 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.498,
-      "variacao_pct": 2.1363571465206475,
+      "valor": 5.4985,
+      "variacao_pct": 2.145645647534331,
       "data": "21/12/2026 18:59",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
