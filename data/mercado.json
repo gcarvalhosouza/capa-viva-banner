@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-21T23:30:35+00:00",
+  "atualizado_em": "2026-12-21T23:42:01+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -35,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 81.78,
-      "variacao_pct": 0.6523076923076937,
-      "data": "21/12/2026 20:20",
+      "valor": 81.76,
+      "variacao_pct": 0.627692307692314,
+      "data": "21/12/2026 20:31",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.493,
-      "variacao_pct": 2.0434721363837625,
-      "data": "21/12/2026 20:19",
+      "valor": 5.4915,
+      "variacao_pct": 2.0156066333426956,
+      "data": "21/12/2026 20:31",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3643.9,
-      "variacao_pct": -0.9244379468316524,
-      "data": "21/12/2026 20:20",
+      "valor": 3642.8,
+      "variacao_pct": -0.9543463192508945,
+      "data": "21/12/2026 20:31",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 42.385,
-      "variacao_pct": -0.8445197123190249,
-      "data": "21/12/2026 20:18",
+      "valor": 42.38,
+      "variacao_pct": -0.8562167136505798,
+      "data": "21/12/2026 20:31",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -95,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.3711,
-      "variacao_pct": 1.1856180151588651,
-      "data": "21/12/2026 20:19",
+      "valor": 3.3696,
+      "variacao_pct": 1.140594602319512,
+      "data": "21/12/2026 20:31",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
