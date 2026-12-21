@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-21T13:15:35+00:00",
+  "atualizado_em": "2026-12-21T13:30:39+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -25,9 +25,9 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 88.4,
-      "variacao_pct": -1.7995964268803128,
-      "data": "21/12/2026 10:05",
+      "valor": 88.23,
+      "variacao_pct": -1.9884433568286217,
+      "data": "21/12/2026 10:20",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -35,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 81.28,
-      "variacao_pct": 0.03692307692307832,
-      "data": "21/12/2026 10:05",
+      "valor": 81.17,
+      "variacao_pct": -0.09846153846153635,
+      "data": "21/12/2026 10:20",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.497,
-      "variacao_pct": 2.117780144493264,
-      "data": "21/12/2026 10:05",
+      "valor": 5.486,
+      "variacao_pct": 1.9134331221921108,
+      "data": "21/12/2026 10:20",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3660.8,
-      "variacao_pct": -0.46493658875416555,
-      "data": "21/12/2026 10:05",
+      "valor": 3659.4,
+      "variacao_pct": -0.5030017900150248,
+      "data": "21/12/2026 10:20",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 42.91,
-      "variacao_pct": 0.38366542749535215,
-      "data": "21/12/2026 10:05",
+      "valor": 42.82,
+      "variacao_pct": 0.1731194035271813,
+      "data": "21/12/2026 10:20",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -75,9 +75,9 @@
       "chave": "aluminio",
       "nome": "Alumínio (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 2779.0,
-      "variacao_pct": -5.121201775349949,
-      "data": "21/12/2026 10:00",
+      "valor": 2777.0,
+      "variacao_pct": -5.189484465687948,
+      "data": "21/12/2026 10:06",
       "fonte": "Yahoo Finance (ALI=F)",
       "stale": false
     },
@@ -95,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.3527,
-      "variacao_pct": 0.6333308176628127,
-      "data": "21/12/2026 10:05",
+      "valor": 3.3536,
+      "variacao_pct": 0.6603448653664274,
+      "data": "21/12/2026 10:20",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
@@ -115,9 +115,9 @@
       "chave": "vale3",
       "nome": "Vale ON (VALE3)",
       "grupo": "Mineração e metais",
-      "valor": 55.02,
-      "variacao_pct": -0.14518779734388493,
-      "data": "18/12/2026 18:05",
+      "valor": 55.11,
+      "variacao_pct": 0.16357604777814583,
+      "data": "21/12/2026 10:15",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
@@ -142,16 +142,6 @@
       "fonte": "Banco Central (SGS 433)",
       "stale": false
     },
-    "ipca_12m": {
-      "chave": "ipca_12m",
-      "nome": "IPCA 12 meses",
-      "grupo": "Macroeconomia",
-      "valor": 4.82,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 13522)",
-      "stale": false
-    },
     "igpm": {
       "chave": "igpm",
       "nome": "IGP-M (mensal)",
@@ -171,6 +161,16 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
+    },
+    "ipca_12m": {
+      "chave": "ipca_12m",
+      "nome": "IPCA 12 meses",
+      "grupo": "Macroeconomia",
+      "valor": 4.82,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 13522)",
+      "stale": true
     }
   }
 }
