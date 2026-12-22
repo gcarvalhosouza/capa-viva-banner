@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-22T19:00:45+00:00",
+  "atualizado_em": "2026-12-22T19:15:50+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -25,9 +25,9 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 90.99,
-      "variacao_pct": 0.41937908298062637,
-      "data": "22/12/2026 15:50",
+      "valor": 90.96,
+      "variacao_pct": 0.3862701548292962,
+      "data": "22/12/2026 16:05",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -37,7 +37,7 @@
       "grupo": "Energia e logística",
       "valor": 83.92,
       "variacao_pct": 2.416399194043972,
-      "data": "22/12/2026 15:50",
+      "data": "22/12/2026 16:05",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.469,
-      "variacao_pct": 0.9785840418905383,
-      "data": "22/12/2026 15:50",
+      "valor": 5.47,
+      "variacao_pct": 0.9970478531982425,
+      "data": "22/12/2026 16:05",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3607.9,
-      "variacao_pct": -0.7700955223134938,
-      "data": "22/12/2026 15:50",
+      "valor": 3608.8,
+      "variacao_pct": -0.7453423656212553,
+      "data": "22/12/2026 16:05",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 41.385,
-      "variacao_pct": -1.288012514936922,
-      "data": "22/12/2026 15:50",
+      "valor": 41.425,
+      "variacao_pct": -1.1926040456992166,
+      "data": "22/12/2026 16:05",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -95,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.42,
-      "variacao_pct": 2.881899028918705,
-      "data": "22/12/2026 15:50",
+      "valor": 3.4166,
+      "variacao_pct": 2.7796187784221167,
+      "data": "22/12/2026 16:05",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
@@ -115,9 +115,9 @@
       "chave": "vale3",
       "nome": "Vale ON (VALE3)",
       "grupo": "Mineração e metais",
-      "valor": 54.65,
-      "variacao_pct": -1.97309417040359,
-      "data": "22/12/2026 15:45",
+      "valor": 54.71,
+      "variacao_pct": -1.8654708520179357,
+      "data": "22/12/2026 16:00",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
@@ -132,26 +132,6 @@
       "stale": false,
       "detalhe": "DCE 621,50 CNY/t"
     },
-    "ipca": {
-      "chave": "ipca",
-      "nome": "IPCA (mensal)",
-      "grupo": "Macroeconomia",
-      "valor": 0.36,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 433)",
-      "stale": false
-    },
-    "igpm": {
-      "chave": "igpm",
-      "nome": "IGP-M (mensal)",
-      "grupo": "Construção civil",
-      "valor": 1.24,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 189)",
-      "stale": false
-    },
     "ipca_12m": {
       "chave": "ipca_12m",
       "nome": "IPCA 12 meses",
@@ -160,7 +140,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 13522)",
-      "stale": true
+      "stale": false
     },
     "incc": {
       "chave": "incc",
@@ -170,6 +150,26 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
+      "stale": false
+    },
+    "ipca": {
+      "chave": "ipca",
+      "nome": "IPCA (mensal)",
+      "grupo": "Macroeconomia",
+      "valor": 0.36,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 433)",
+      "stale": true
+    },
+    "igpm": {
+      "chave": "igpm",
+      "nome": "IGP-M (mensal)",
+      "grupo": "Construção civil",
+      "valor": 1.24,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 189)",
       "stale": true
     }
   }
