@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-22T18:45:35+00:00",
+  "atualizado_em": "2026-12-22T19:00:45+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -25,9 +25,9 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 91.15,
-      "variacao_pct": 0.5959600331210593,
-      "data": "22/12/2026 15:35",
+      "valor": 90.99,
+      "variacao_pct": 0.41937908298062637,
+      "data": "22/12/2026 15:50",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -35,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 84.26,
-      "variacao_pct": 2.831336941016986,
-      "data": "22/12/2026 15:35",
+      "valor": 83.92,
+      "variacao_pct": 2.416399194043972,
+      "data": "22/12/2026 15:50",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.4665,
-      "variacao_pct": 0.9324245136212448,
-      "data": "22/12/2026 15:35",
+      "valor": 5.469,
+      "variacao_pct": 0.9785840418905383,
+      "data": "22/12/2026 15:50",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3606.6,
-      "variacao_pct": -0.8058500819800616,
-      "data": "22/12/2026 15:35",
+      "valor": 3607.9,
+      "variacao_pct": -0.7700955223134938,
+      "data": "22/12/2026 15:50",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 41.335,
-      "variacao_pct": -1.4072731014840496,
-      "data": "22/12/2026 15:35",
+      "valor": 41.385,
+      "variacao_pct": -1.288012514936922,
+      "data": "22/12/2026 15:50",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -87,7 +87,7 @@
       "grupo": "Construção civil",
       "valor": 1487.0,
       "variacao_pct": 5.162659123055162,
-      "data": "22/12/2026 15:29",
+      "data": "22/12/2026 15:46",
       "fonte": "Yahoo Finance (HRC=F)",
       "stale": false
     },
@@ -95,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.4289,
-      "variacao_pct": 3.149632625806831,
-      "data": "22/12/2026 15:35",
+      "valor": 3.42,
+      "variacao_pct": 2.881899028918705,
+      "data": "22/12/2026 15:50",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
@@ -115,9 +115,9 @@
       "chave": "vale3",
       "nome": "Vale ON (VALE3)",
       "grupo": "Mineração e metais",
-      "valor": 54.6,
-      "variacao_pct": -2.0627802690582935,
-      "data": "22/12/2026 15:30",
+      "valor": 54.65,
+      "variacao_pct": -1.97309417040359,
+      "data": "22/12/2026 15:45",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
@@ -125,7 +125,7 @@
       "chave": "minerio_ferro",
       "nome": "Minério de ferro (DCE)",
       "grupo": "Mineração e metais",
-      "valor": 92.82353819729668,
+      "valor": 92.67819862809424,
       "variacao_pct": 0.40387722132471726,
       "data": "22/12/2026",
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
@@ -142,16 +142,6 @@
       "fonte": "Banco Central (SGS 433)",
       "stale": false
     },
-    "ipca_12m": {
-      "chave": "ipca_12m",
-      "nome": "IPCA 12 meses",
-      "grupo": "Macroeconomia",
-      "valor": 4.82,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 13522)",
-      "stale": false
-    },
     "igpm": {
       "chave": "igpm",
       "nome": "IGP-M (mensal)",
@@ -161,6 +151,16 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 189)",
       "stale": false
+    },
+    "ipca_12m": {
+      "chave": "ipca_12m",
+      "nome": "IPCA 12 meses",
+      "grupo": "Macroeconomia",
+      "valor": 4.82,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 13522)",
+      "stale": true
     },
     "incc": {
       "chave": "incc",
