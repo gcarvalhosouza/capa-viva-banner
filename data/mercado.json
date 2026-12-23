@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-23T00:15:31+00:00",
+  "atualizado_em": "2026-12-23T00:30:36+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -25,9 +25,9 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 91.3,
-      "variacao_pct": 0.7615046738776945,
-      "data": "22/12/2026 21:04",
+      "valor": 91.31,
+      "variacao_pct": 0.7725409832614765,
+      "data": "22/12/2026 21:20",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -37,7 +37,7 @@
       "grupo": "Energia e logística",
       "valor": 84.29,
       "variacao_pct": 2.8679490951616646,
-      "data": "22/12/2026 21:05",
+      "data": "22/12/2026 21:20",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.492,
-      "variacao_pct": 1.4032517019679658,
-      "data": "22/12/2026 21:05",
+      "valor": 5.49,
+      "variacao_pct": 1.3663240793525406,
+      "data": "22/12/2026 21:20",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3619.9,
-      "variacao_pct": -0.4400534330836819,
-      "data": "22/12/2026 21:04",
+      "valor": 3614.4,
+      "variacao_pct": -0.591322723980679,
+      "data": "22/12/2026 21:20",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 41.745,
-      "variacao_pct": -0.4293362917975561,
-      "data": "22/12/2026 21:05",
+      "valor": 41.71,
+      "variacao_pct": -0.512818702380542,
+      "data": "22/12/2026 21:20",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -95,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.424,
-      "variacao_pct": 3.0022287353852763,
-      "data": "22/12/2026 21:02",
+      "valor": 3.423,
+      "variacao_pct": 2.972146308768637,
+      "data": "22/12/2026 21:20",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
