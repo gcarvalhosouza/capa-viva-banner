@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-23T22:45:30+00:00",
+  "atualizado_em": "2026-12-23T23:00:45+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -45,8 +45,8 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.509,
-      "variacao_pct": 2.236239799570008,
+      "valor": 5.5085,
+      "variacao_pct": 2.2269607798023823,
       "data": "23/12/2026 18:59",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
@@ -95,8 +95,8 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.299,
-      "variacao_pct": -3.5746627519551972,
+      "valor": 3.2986,
+      "variacao_pct": -3.5863542144890603,
       "data": "23/12/2026 18:59",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
