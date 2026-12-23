@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-23T03:15:32+00:00",
+  "atualizado_em": "2026-12-23T03:17:38+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -35,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 84.09,
-      "variacao_pct": -0.29641492618646004,
-      "data": "23/12/2026 00:04",
+      "valor": 84.13,
+      "variacao_pct": -0.24898784326397522,
+      "data": "23/12/2026 00:07",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.46,
-      "variacao_pct": 1.326895862343838,
-      "data": "23/12/2026 00:05",
+      "valor": 5.463,
+      "variacao_pct": 1.3825699809495238,
+      "data": "23/12/2026 00:06",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3618.9,
-      "variacao_pct": 0.3215687914744845,
-      "data": "23/12/2026 00:05",
+      "valor": 3619.1,
+      "variacao_pct": 0.3271131043204533,
+      "data": "23/12/2026 00:07",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 41.625,
-      "variacao_pct": 1.5813719671845,
-      "data": "23/12/2026 00:05",
+      "valor": 41.67,
+      "variacao_pct": 1.6911896666084874,
+      "data": "23/12/2026 00:07",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -125,12 +125,12 @@
       "chave": "minerio_ferro",
       "nome": "Minério de ferro (DCE)",
       "grupo": "Mineração e metais",
-      "valor": 92.98891888264157,
-      "variacao_pct": 0.7269789983844911,
+      "valor": 93.0607131671961,
+      "variacao_pct": 0.8077544426494345,
       "data": "23/12/2026",
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
       "stale": false,
-      "detalhe": "DCE 623,50 CNY/t"
+      "detalhe": "DCE 624,00 CNY/t"
     },
     "ipca": {
       "chave": "ipca",
