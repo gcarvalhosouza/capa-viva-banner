@@ -1,6 +1,26 @@
 {
-  "atualizado_em": "2026-12-24T21:15:56+00:00",
+  "atualizado_em": "2026-12-24T21:30:09+00:00",
   "indicadores": {
+    "dolar": {
+      "chave": "dolar",
+      "nome": "Dólar comercial",
+      "grupo": "Câmbio",
+      "valor": 5.6779,
+      "variacao_pct": 0.37300240418612224,
+      "data": "24/12/2026",
+      "fonte": "Banco Central (SGS 1)",
+      "stale": false
+    },
+    "euro": {
+      "chave": "euro",
+      "nome": "Euro",
+      "grupo": "Câmbio",
+      "valor": 6.0765,
+      "variacao_pct": 0.6743099506279231,
+      "data": "24/12/2026",
+      "fonte": "Banco Central (SGS 21619)",
+      "stale": false
+    },
     "brent": {
       "chave": "brent",
       "nome": "Petróleo Brent",
@@ -112,26 +132,6 @@
       "stale": false,
       "detalhe": "DCE 620,00 CNY/t"
     },
-    "dolar": {
-      "chave": "dolar",
-      "nome": "Dólar comercial",
-      "grupo": "Câmbio",
-      "valor": 5.6779,
-      "variacao_pct": 0.37300240418612224,
-      "data": "24/12/2026",
-      "fonte": "Banco Central (SGS 1)",
-      "stale": true
-    },
-    "euro": {
-      "chave": "euro",
-      "nome": "Euro",
-      "grupo": "Câmbio",
-      "valor": 6.0765,
-      "variacao_pct": 0.6743099506279231,
-      "data": "24/12/2026",
-      "fonte": "Banco Central (SGS 21619)",
-      "stale": true
-    },
     "ipca": {
       "chave": "ipca",
       "nome": "IPCA (mensal)",
@@ -140,7 +140,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 433)",
-      "stale": true
+      "stale": false
     },
     "ipca_12m": {
       "chave": "ipca_12m",
@@ -150,7 +150,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 13522)",
-      "stale": true
+      "stale": false
     },
     "igpm": {
       "chave": "igpm",
@@ -160,7 +160,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 189)",
-      "stale": true
+      "stale": false
     },
     "incc": {
       "chave": "incc",
@@ -170,7 +170,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
-      "stale": true
+      "stale": false
     }
   }
 }
