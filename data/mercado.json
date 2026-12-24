@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-24T01:30:32+00:00",
+  "atualizado_em": "2026-12-24T01:45:28+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -25,9 +25,9 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 88.39,
-      "variacao_pct": -2.4931069915467314,
-      "data": "23/12/2026 22:20",
+      "valor": 88.5,
+      "variacao_pct": -2.371761157957753,
+      "data": "23/12/2026 22:34",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -35,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 81.28,
-      "variacao_pct": -0.012302762227466431,
-      "data": "23/12/2026 22:20",
+      "valor": 81.37,
+      "variacao_pct": 0.0984119615840477,
+      "data": "23/12/2026 22:35",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.491,
-      "variacao_pct": 1.4784740047070315,
-      "data": "23/12/2026 22:20",
+      "valor": 5.4945,
+      "variacao_pct": 1.5431570604375993,
+      "data": "23/12/2026 22:35",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3628.9,
-      "variacao_pct": 0.2846377622777739,
-      "data": "23/12/2026 22:20",
+      "valor": 3628.2,
+      "variacao_pct": 0.26529326492771693,
+      "data": "23/12/2026 22:35",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 42.095,
-      "variacao_pct": 1.529151460995703,
-      "data": "23/12/2026 22:20",
+      "valor": 42.105,
+      "variacao_pct": 1.5532705134867295,
+      "data": "23/12/2026 22:35",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -75,9 +75,9 @@
       "chave": "aluminio",
       "nome": "Alumínio (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 2685.0,
-      "variacao_pct": -2.585034013605442,
-      "data": "23/12/2026 22:09",
+      "valor": 2673.75,
+      "variacao_pct": -2.9931972789115644,
+      "data": "23/12/2026 22:29",
       "fonte": "Yahoo Finance (ALI=F)",
       "stale": false
     },
@@ -95,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.3042,
-      "variacao_pct": 0.538567564626555,
-      "data": "23/12/2026 22:19",
+      "valor": 3.3162,
+      "variacao_pct": 0.9036976447595735,
+      "data": "23/12/2026 22:34",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
@@ -125,12 +125,12 @@
       "chave": "minerio_ferro",
       "nome": "Minério de ferro (DCE)",
       "grupo": "Mineração e metais",
-      "valor": 93.50121730818061,
-      "variacao_pct": 0.5622489959839357,
+      "valor": 93.8125541513549,
+      "variacao_pct": 0.8835341365461846,
       "data": "24/12/2026",
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
       "stale": false,
-      "detalhe": "DCE 626,00 CNY/t"
+      "detalhe": "DCE 628,00 CNY/t"
     },
     "ipca": {
       "chave": "ipca",
