@@ -1,11 +1,11 @@
 {
-  "gerado_em": "2026-12-25T20:00:39-03:00",
+  "gerado_em": "2026-12-25T20:15:27-03:00",
   "fuso_horario": "America/Sao_Paulo",
   "imagem": {
-    "arquivo": "assets/imagens/WhatsApp-Image-2026-12-16-at-12.28.11.webp",
-    "titulo": "Whatsapp Image 2026 12 16 At 12.28.11",
-    "descricao": "",
-    "indice": 23,
+    "arquivo": "assets/imagens/quanton-01.png",
+    "titulo": "Rede de Dados",
+    "descricao": "Conexões que viram insight",
+    "indice": 1,
     "total": 23
   },
   "camadas": [
@@ -14,7 +14,7 @@
       "tipo": "texto",
       "rotulo": "Selo dinâmico",
       "modelo": "{{saudacao}}  ·  {{data_hora}}",
-      "texto": "Boa noite  ·  25 dez 2026, 20:00"
+      "texto": "Boa noite  ·  25 dez 2026, 20:15"
     }
   ],
   "campos": {
@@ -23,9 +23,9 @@
     "localizacao": "",
     "rodape": "Real-Time Insights by QuantON Ai",
     "saudacao": "Boa noite",
-    "data_hora": "25 dez 2026, 20:00",
+    "data_hora": "25 dez 2026, 20:15",
     "data": "25/12/2026",
-    "hora": "20:00",
+    "hora": "20:15",
     "dia_semana": "sexta-feira",
     "dia": "25",
     "mes": "dezembro",
@@ -65,11 +65,11 @@
     "projetos.5.etapa": "Runnning",
     "projetos.5.progresso": "40",
     "projetos.5.ativo": "sim",
-    "imagem.titulo": "Whatsapp Image 2026 12 16 At 12.28.11",
-    "imagem.descricao": "",
-    "imagem.arquivo": "WhatsApp-Image-2026-12-16-at-12.28.11.webp",
-    "imagem.caminho": "assets/imagens/WhatsApp-Image-2026-12-16-at-12.28.11.webp",
-    "imagem.indice": "23",
+    "imagem.titulo": "Rede de Dados",
+    "imagem.descricao": "Conexões que viram insight",
+    "imagem.arquivo": "quanton-01.png",
+    "imagem.caminho": "assets/imagens/quanton-01.png",
+    "imagem.indice": "1",
     "imagem.total": "23",
     "mercado.dolar": "R$ 5,6779",
     "mercado.dolar.valor": "5,6779",
@@ -191,7 +191,7 @@
     "mercado.incc.nome": "INCC-M (mensal)",
     "mercado.incc.data": "11/2026",
     "mercado.incc.fonte": "Banco Central (SGS 192)",
-    "mercado.atualizado": "25 dez 2026, 20:00",
+    "mercado.atualizado": "25 dez 2026, 20:15",
     "mercado.total": "17"
   }
 }
