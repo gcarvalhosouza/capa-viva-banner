@@ -1,6 +1,16 @@
 {
-  "atualizado_em": "2026-12-25T04:45:32+00:00",
+  "atualizado_em": "2026-12-25T05:00:41+00:00",
   "indicadores": {
+    "dolar": {
+      "chave": "dolar",
+      "nome": "Dólar comercial",
+      "grupo": "Câmbio",
+      "valor": 5.6779,
+      "variacao_pct": 0.37300240418612224,
+      "data": "24/12/2026",
+      "fonte": "Banco Central (SGS 1)",
+      "stale": false
+    },
     "euro": {
       "chave": "euro",
       "nome": "Euro",
@@ -16,7 +26,7 @@
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
       "valor": 88.22,
-      "variacao_pct": -2.6806414616387917,
+      "variacao_pct": -2.841412957097766,
       "data": "24/12/2026 15:43",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
@@ -36,7 +46,7 @@
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
       "valor": 5.5135,
-      "variacao_pct": 1.8942936486891666,
+      "variacao_pct": 1.0724120460518862,
       "data": "24/12/2026 15:44",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
@@ -56,7 +66,7 @@
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
       "valor": 42.753,
-      "variacao_pct": 3.1161851149055573,
+      "variacao_pct": 0.7755049389018109,
       "data": "24/12/2026 15:44",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
@@ -66,7 +76,7 @@
       "nome": "Alumínio (COMEX)",
       "grupo": "Mineração e metais",
       "valor": 2644.5,
-      "variacao_pct": -4.054421768707483,
+      "variacao_pct": -3.326631328824712,
       "data": "24/12/2026 15:34",
       "fonte": "Yahoo Finance (ALI=F)",
       "stale": false
@@ -76,7 +86,7 @@
       "nome": "Aço HRC (EUA)",
       "grupo": "Construção civil",
       "valor": 1466.0,
-      "variacao_pct": 3.531073446327684,
+      "variacao_pct": 3.166783954961295,
       "data": "24/12/2026 14:05",
       "fonte": "Yahoo Finance (HRC=F)",
       "stale": false
@@ -115,7 +125,7 @@
       "chave": "minerio_ferro",
       "nome": "Minério de ferro (DCE)",
       "grupo": "Mineração e metais",
-      "valor": 93.37263762737733,
+      "valor": 93.37543208583358,
       "variacao_pct": 0.24096385542168677,
       "data": "25/12/2026",
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
@@ -161,16 +171,6 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
-    },
-    "dolar": {
-      "chave": "dolar",
-      "nome": "Dólar comercial",
-      "grupo": "Câmbio",
-      "valor": 5.6779,
-      "variacao_pct": 0.37300240418612224,
-      "data": "24/12/2026",
-      "fonte": "Banco Central (SGS 1)",
-      "stale": true
     }
   }
 }
