@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-25T00:45:32+00:00",
+  "atualizado_em": "2026-12-25T01:00:44+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -106,7 +106,7 @@
       "nome": "Frete marítimo (ETF BDRY)",
       "grupo": "Energia e logística",
       "valor": 14.86,
-      "variacao_pct": 0.20229316553123522,
+      "variacao_pct": 0.06733749679057713,
       "data": "24/12/2026 15:00",
       "fonte": "Yahoo Finance (BDRY)",
       "stale": false
@@ -125,12 +125,12 @@
       "chave": "minerio_ferro",
       "nome": "Minério de ferro (DCE)",
       "grupo": "Mineração e metais",
-      "valor": 92.84216831386642,
-      "variacao_pct": -0.4016064257028112,
-      "data": "24/12/2026",
+      "valor": 92.73836834450393,
+      "variacao_pct": -0.642570281124498,
+      "data": "25/12/2026",
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
       "stale": false,
-      "detalhe": "DCE 620,00 CNY/t"
+      "detalhe": "DCE 618,50 CNY/t"
     },
     "ipca": {
       "chave": "ipca",
