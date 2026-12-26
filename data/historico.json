@@ -1,15 +1,6 @@
 {
   "snapshots": [
     {
-      "timestamp": "2026-12-22T07:00:46.089486-03:00",
-      "values": {
-        "linhas_analisadas": 1285000.0,
-        "datasets_tratados": 86.0,
-        "obras_acompanhadas": 34.0,
-        "projetos_desenvolvidos": 21.0
-      }
-    },
-    {
       "timestamp": "2026-12-22T07:15:58.718777-03:00",
       "values": {
         "linhas_analisadas": 1285000.0,
@@ -3593,6 +3584,15 @@
     },
     {
       "timestamp": "2026-12-26T07:15:27.738076-03:00",
+      "values": {
+        "linhas_analisadas": 1285000.0,
+        "datasets_tratados": 86.0,
+        "obras_acompanhadas": 34.0,
+        "projetos_desenvolvidos": 21.0
+      }
+    },
+    {
+      "timestamp": "2026-12-26T07:30:33.642047-03:00",
       "values": {
         "linhas_analisadas": 1285000.0,
         "datasets_tratados": 86.0,
