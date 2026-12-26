@@ -1,11 +1,11 @@
 {
-  "gerado_em": "2026-12-26T04:15:31-03:00",
+  "gerado_em": "2026-12-26T04:30:34-03:00",
   "fuso_horario": "America/Sao_Paulo",
   "imagem": {
-    "arquivo": "assets/imagens/WhatsApp-Image-2026-12-16-at-12.18.50-1.webp",
-    "titulo": "Whatsapp Image 2026 12 16 At 12.18.50 1",
+    "arquivo": "assets/imagens/WhatsApp-Image-2026-12-16-at-12.18.50-2.webp",
+    "titulo": "Whatsapp Image 2026 12 16 At 12.18.50 2",
     "descricao": "",
-    "indice": 12,
+    "indice": 13,
     "total": 23
   },
   "camadas": [
@@ -14,7 +14,7 @@
       "tipo": "texto",
       "rotulo": "Selo dinâmico",
       "modelo": "{{saudacao}}  ·  {{data_hora}}",
-      "texto": "Boa noite  ·  26 dez 2026, 04:15"
+      "texto": "Boa noite  ·  26 dez 2026, 04:30"
     }
   ],
   "campos": {
@@ -23,9 +23,9 @@
     "localizacao": "",
     "rodape": "Real-Time Insights by QuantON Ai",
     "saudacao": "Boa noite",
-    "data_hora": "26 dez 2026, 04:15",
+    "data_hora": "26 dez 2026, 04:30",
     "data": "26/12/2026",
-    "hora": "04:15",
+    "hora": "04:30",
     "dia_semana": "sábado",
     "dia": "26",
     "mes": "dezembro",
@@ -65,19 +65,12 @@
     "projetos.5.etapa": "Runnning",
     "projetos.5.progresso": "40",
     "projetos.5.ativo": "sim",
-    "imagem.titulo": "Whatsapp Image 2026 12 16 At 12.18.50 1",
+    "imagem.titulo": "Whatsapp Image 2026 12 16 At 12.18.50 2",
     "imagem.descricao": "",
-    "imagem.arquivo": "WhatsApp-Image-2026-12-16-at-12.18.50-1.webp",
-    "imagem.caminho": "assets/imagens/WhatsApp-Image-2026-12-16-at-12.18.50-1.webp",
-    "imagem.indice": "12",
+    "imagem.arquivo": "WhatsApp-Image-2026-12-16-at-12.18.50-2.webp",
+    "imagem.caminho": "assets/imagens/WhatsApp-Image-2026-12-16-at-12.18.50-2.webp",
+    "imagem.indice": "13",
     "imagem.total": "23",
-    "mercado.dolar": "R$ 5,6779",
-    "mercado.dolar.valor": "5,6779",
-    "mercado.dolar.variacao": "+0,37%",
-    "mercado.dolar.unidade": "R$",
-    "mercado.dolar.nome": "Dólar comercial",
-    "mercado.dolar.data": "24/12/2026",
-    "mercado.dolar.fonte": "Banco Central (SGS 1)",
     "mercado.euro": "R$ 6,0765",
     "mercado.euro.valor": "6,0765",
     "mercado.euro.variacao": "+0,67%",
@@ -191,7 +184,14 @@
     "mercado.incc.nome": "INCC-M (mensal)",
     "mercado.incc.data": "11/2026",
     "mercado.incc.fonte": "Banco Central (SGS 192)",
-    "mercado.atualizado": "26 dez 2026, 04:15",
+    "mercado.dolar": "R$ 5,6779",
+    "mercado.dolar.valor": "5,6779",
+    "mercado.dolar.variacao": "+0,37%",
+    "mercado.dolar.unidade": "R$",
+    "mercado.dolar.nome": "Dólar comercial",
+    "mercado.dolar.data": "24/12/2026",
+    "mercado.dolar.fonte": "Banco Central (SGS 1)",
+    "mercado.atualizado": "26 dez 2026, 04:30",
     "mercado.total": "17"
   }
 }
