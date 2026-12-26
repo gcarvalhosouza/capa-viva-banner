@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-26T20:30:44+00:00",
+  "atualizado_em": "2026-12-26T20:45:33+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -25,8 +25,8 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 88.22,
-      "variacao_pct": -2.841412957097766,
+      "valor": 87.94,
+      "variacao_pct": -3.1497829907864165,
       "data": "24/12/2026 15:43",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
@@ -35,8 +35,8 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 80.93,
-      "variacao_pct": -0.44286002149444254,
+      "valor": 80.63,
+      "variacao_pct": -0.8119091008661563,
       "data": "24/12/2026 15:44",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
@@ -95,8 +95,8 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.1708,
-      "variacao_pct": -3.520461826185496,
+      "valor": 3.1781,
+      "variacao_pct": 0.5727820784078755,
       "data": "24/12/2026 15:44",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
