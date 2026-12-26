@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-26T12:15:38+00:00",
+  "atualizado_em": "2026-12-26T12:30:38+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -142,6 +142,16 @@
       "fonte": "Banco Central (SGS 433)",
       "stale": false
     },
+    "ipca_12m": {
+      "chave": "ipca_12m",
+      "nome": "IPCA 12 meses",
+      "grupo": "Macroeconomia",
+      "valor": 4.82,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 13522)",
+      "stale": false
+    },
     "igpm": {
       "chave": "igpm",
       "nome": "IGP-M (mensal)",
@@ -161,16 +171,6 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
-    },
-    "ipca_12m": {
-      "chave": "ipca_12m",
-      "nome": "IPCA 12 meses",
-      "grupo": "Macroeconomia",
-      "valor": 4.82,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 13522)",
-      "stale": true
     }
   }
 }
