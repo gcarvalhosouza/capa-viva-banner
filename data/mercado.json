@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-27T06:30:38+00:00",
+  "atualizado_em": "2026-12-27T06:45:29+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -45,8 +45,8 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.5135,
-      "variacao_pct": 1.8942936486891666,
+      "valor": 5.5125,
+      "variacao_pct": 1.875812775623304,
       "data": "24/12/2026 15:44",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
@@ -55,8 +55,8 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3646.7,
-      "variacao_pct": 0.7765406948933095,
+      "valor": 3651.5,
+      "variacao_pct": 0.9091886767222249,
       "data": "24/12/2026 15:44",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
@@ -65,8 +65,8 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 42.753,
-      "variacao_pct": 3.1161851149055573,
+      "valor": 42.81,
+      "variacao_pct": 3.25366371410444,
       "data": "24/12/2026 15:44",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
@@ -75,8 +75,8 @@
       "chave": "aluminio",
       "nome": "Alumínio (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 2644.5,
-      "variacao_pct": -4.054421768707483,
+      "valor": 2624.5,
+      "variacao_pct": -4.780045351473923,
       "data": "24/12/2026 15:34",
       "fonte": "Yahoo Finance (ALI=F)",
       "stale": false
@@ -85,8 +85,8 @@
       "chave": "aco_hrc",
       "nome": "Aço HRC (EUA)",
       "grupo": "Construção civil",
-      "valor": 1466.0,
-      "variacao_pct": 3.531073446327684,
+      "valor": 1472.0,
+      "variacao_pct": 3.954802259887006,
       "data": "24/12/2026 14:05",
       "fonte": "Yahoo Finance (HRC=F)",
       "stale": false
