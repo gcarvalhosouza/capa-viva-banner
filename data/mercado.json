@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-27T10:45:38+00:00",
+  "atualizado_em": "2026-12-27T11:00:45+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -26,7 +26,7 @@
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
       "valor": 87.94,
-      "variacao_pct": -3.1497829907864165,
+      "variacao_pct": -2.9895217653198305,
       "data": "24/12/2026 15:43",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
