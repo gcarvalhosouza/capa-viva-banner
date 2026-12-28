@@ -1,6 +1,16 @@
 {
-  "atualizado_em": "2026-12-28T22:45:44+00:00",
+  "atualizado_em": "2026-12-28T23:00:43+00:00",
   "indicadores": {
+    "dolar": {
+      "chave": "dolar",
+      "nome": "Dólar comercial",
+      "grupo": "Câmbio",
+      "valor": 5.6691,
+      "variacao_pct": -0.15498687895172367,
+      "data": "28/12/2026",
+      "fonte": "Banco Central (SGS 1)",
+      "stale": false
+    },
     "euro": {
       "chave": "euro",
       "nome": "Euro",
@@ -132,6 +142,16 @@
       "fonte": "Banco Central (SGS 433)",
       "stale": false
     },
+    "ipca_12m": {
+      "chave": "ipca_12m",
+      "nome": "IPCA 12 meses",
+      "grupo": "Macroeconomia",
+      "valor": 4.82,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 13522)",
+      "stale": false
+    },
     "igpm": {
       "chave": "igpm",
       "nome": "IGP-M (mensal)",
@@ -151,26 +171,6 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
-    },
-    "dolar": {
-      "chave": "dolar",
-      "nome": "Dólar comercial",
-      "grupo": "Câmbio",
-      "valor": 5.6691,
-      "variacao_pct": -0.15498687895172367,
-      "data": "28/12/2026",
-      "fonte": "Banco Central (SGS 1)",
-      "stale": true
-    },
-    "ipca_12m": {
-      "chave": "ipca_12m",
-      "nome": "IPCA 12 meses",
-      "grupo": "Macroeconomia",
-      "valor": 4.82,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 13522)",
-      "stale": true
     }
   }
 }
