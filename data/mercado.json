@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-28T18:00:44+00:00",
+  "atualizado_em": "2026-12-28T18:15:36+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -25,9 +25,9 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 87.54,
-      "variacao_pct": -3.5903116103416206,
-      "data": "28/12/2026 14:50",
+      "valor": 87.91,
+      "variacao_pct": -3.182822637253059,
+      "data": "28/12/2026 15:05",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -35,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 79.51,
-      "variacao_pct": -1.7546031135810607,
-      "data": "28/12/2026 14:50",
+      "valor": 79.99,
+      "variacao_pct": -1.1614979632165772,
+      "data": "28/12/2026 15:05",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.4515,
-      "variacao_pct": -0.064159922181569,
-      "data": "28/12/2026 14:50",
+      "valor": 5.45,
+      "variacao_pct": -0.09165763109044422,
+      "data": "28/12/2026 15:05",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3602.3,
-      "variacao_pct": -1.2175378223154005,
-      "data": "28/12/2026 14:50",
+      "valor": 3598.2,
+      "variacao_pct": -1.3299682403617994,
+      "data": "28/12/2026 15:05",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 41.86,
-      "variacao_pct": -1.3294356713580395,
-      "data": "28/12/2026 14:50",
+      "valor": 41.78,
+      "variacao_pct": -1.5180081784361854,
+      "data": "28/12/2026 15:05",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -85,9 +85,9 @@
       "chave": "aco_hrc",
       "nome": "Aço HRC (EUA)",
       "grupo": "Construção civil",
-      "valor": 1496.0,
-      "variacao_pct": 5.277973258268824,
-      "data": "28/12/2026 14:09",
+      "valor": 1497.0,
+      "variacao_pct": 5.348346235045742,
+      "data": "28/12/2026 15:01",
       "fonte": "Yahoo Finance (HRC=F)",
       "stale": false
     },
@@ -95,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.1799,
-      "variacao_pct": 0.6297441021771447,
-      "data": "28/12/2026 14:50",
+      "valor": 3.1793,
+      "variacao_pct": 0.6107567609207217,
+      "data": "28/12/2026 15:05",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
@@ -115,9 +115,9 @@
       "chave": "vale3",
       "nome": "Vale ON (VALE3)",
       "grupo": "Mineração e metais",
-      "valor": 54.83,
-      "variacao_pct": -0.49001539310006714,
-      "data": "28/12/2026 14:45",
+      "valor": 54.94,
+      "variacao_pct": -0.29037836397807304,
+      "data": "28/12/2026 15:00",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
@@ -131,6 +131,16 @@
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
       "stale": false,
       "detalhe": "DCE 618,50 CNY/t"
+    },
+    "ipca": {
+      "chave": "ipca",
+      "nome": "IPCA (mensal)",
+      "grupo": "Macroeconomia",
+      "valor": 0.36,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 433)",
+      "stale": false
     },
     "ipca_12m": {
       "chave": "ipca_12m",
@@ -152,16 +162,6 @@
       "fonte": "Banco Central (SGS 189)",
       "stale": false
     },
-    "ipca": {
-      "chave": "ipca",
-      "nome": "IPCA (mensal)",
-      "grupo": "Macroeconomia",
-      "valor": 0.36,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 433)",
-      "stale": true
-    },
     "incc": {
       "chave": "incc",
       "nome": "INCC-M (mensal)",
@@ -170,7 +170,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
-      "stale": true
+      "stale": false
     }
   }
 }
