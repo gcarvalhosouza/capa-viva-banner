@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-29T22:30:41+00:00",
+  "atualizado_em": "2026-12-29T22:45:32+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -125,12 +125,22 @@
       "chave": "minerio_ferro",
       "nome": "Minério de ferro (DCE)",
       "grupo": "Mineração e metais",
-      "valor": 91.22254703545462,
+      "valor": 91.35402122836254,
       "variacao_pct": -1.2175324675324677,
       "data": "29/12/2026",
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
       "stale": false,
       "detalhe": "DCE 608,50 CNY/t"
+    },
+    "ipca": {
+      "chave": "ipca",
+      "nome": "IPCA (mensal)",
+      "grupo": "Macroeconomia",
+      "valor": 0.36,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 433)",
+      "stale": false
     },
     "ipca_12m": {
       "chave": "ipca_12m",
@@ -151,16 +161,6 @@
       "data": "12/2026",
       "fonte": "Banco Central (SGS 189)",
       "stale": false
-    },
-    "ipca": {
-      "chave": "ipca",
-      "nome": "IPCA (mensal)",
-      "grupo": "Macroeconomia",
-      "valor": 0.36,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 433)",
-      "stale": true
     },
     "incc": {
       "chave": "incc",
