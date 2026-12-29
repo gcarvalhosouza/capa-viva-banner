@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-29T22:15:31+00:00",
+  "atualizado_em": "2026-12-29T22:30:41+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -132,16 +132,6 @@
       "stale": false,
       "detalhe": "DCE 608,50 CNY/t"
     },
-    "ipca": {
-      "chave": "ipca",
-      "nome": "IPCA (mensal)",
-      "grupo": "Macroeconomia",
-      "valor": 0.36,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 433)",
-      "stale": false
-    },
     "ipca_12m": {
       "chave": "ipca_12m",
       "nome": "IPCA 12 meses",
@@ -162,6 +152,16 @@
       "fonte": "Banco Central (SGS 189)",
       "stale": false
     },
+    "ipca": {
+      "chave": "ipca",
+      "nome": "IPCA (mensal)",
+      "grupo": "Macroeconomia",
+      "valor": 0.36,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 433)",
+      "stale": true
+    },
     "incc": {
       "chave": "incc",
       "nome": "INCC-M (mensal)",
@@ -170,7 +170,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
-      "stale": false
+      "stale": true
     }
   }
 }
