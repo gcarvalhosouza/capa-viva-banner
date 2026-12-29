@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-29T15:00:59+00:00",
+  "atualizado_em": "2026-12-29T15:15:35+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -25,9 +25,9 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 88.5,
-      "variacao_pct": -1.8302845235174496,
-      "data": "29/12/2026 11:50",
+      "valor": 88.55,
+      "variacao_pct": -1.7748214074290443,
+      "data": "29/12/2026 12:05",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -35,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 80.22,
-      "variacao_pct": 0.41306873560236934,
-      "data": "29/12/2026 11:50",
+      "valor": 80.29,
+      "variacao_pct": 0.5006892144292567,
+      "data": "29/12/2026 12:05",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.4845,
-      "variacao_pct": 1.6589438255774691,
-      "data": "29/12/2026 11:50",
+      "valor": 5.4785,
+      "variacao_pct": 1.5477297380665935,
+      "data": "29/12/2026 12:05",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -57,7 +57,7 @@
       "grupo": "Mineração e metais",
       "valor": 3588.4,
       "variacao_pct": -0.4079847147685975,
-      "data": "29/12/2026 11:50",
+      "data": "29/12/2026 12:05",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 42.14,
-      "variacao_pct": 1.412650293265229,
-      "data": "29/12/2026 11:50",
+      "valor": 42.22,
+      "variacao_pct": 1.60517549553056,
+      "data": "29/12/2026 12:05",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -85,9 +85,9 @@
       "chave": "aco_hrc",
       "nome": "Aço HRC (EUA)",
       "grupo": "Construção civil",
-      "valor": 1377.0,
-      "variacao_pct": -3.096410978184377,
-      "data": "29/12/2026 10:35",
+      "valor": 1375.0,
+      "variacao_pct": -3.2371569317382125,
+      "data": "29/12/2026 11:51",
       "fonte": "Yahoo Finance (HRC=F)",
       "stale": false
     },
@@ -95,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.1798,
-      "variacao_pct": 0.8947873145212986,
-      "data": "29/12/2026 11:50",
+      "valor": 3.1914,
+      "variacao_pct": 1.2628543416451452,
+      "data": "29/12/2026 12:05",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
@@ -107,7 +107,7 @@
       "grupo": "Energia e logística",
       "valor": 15.154,
       "variacao_pct": 5.163082307190346,
-      "data": "29/12/2026 11:50",
+      "data": "29/12/2026 12:15",
       "fonte": "Yahoo Finance (BDRY)",
       "stale": false
     },
@@ -115,9 +115,9 @@
       "chave": "vale3",
       "nome": "Vale ON (VALE3)",
       "grupo": "Mineração e metais",
-      "valor": 55.07,
-      "variacao_pct": -0.27164291450049105,
-      "data": "29/12/2026 11:45",
+      "valor": 55.12,
+      "variacao_pct": -0.1810960132062348,
+      "data": "29/12/2026 12:00",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
@@ -125,7 +125,7 @@
       "chave": "minerio_ferro",
       "nome": "Minério de ferro (DCE)",
       "grupo": "Mineração e metais",
-      "valor": 91.35539274561614,
+      "valor": 91.21024072908234,
       "variacao_pct": -1.2175324675324677,
       "data": "29/12/2026",
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
@@ -152,6 +152,16 @@
       "fonte": "Banco Central (SGS 13522)",
       "stale": false
     },
+    "igpm": {
+      "chave": "igpm",
+      "nome": "IGP-M (mensal)",
+      "grupo": "Construção civil",
+      "valor": 0.43,
+      "variacao_pct": null,
+      "data": "12/2026",
+      "fonte": "Banco Central (SGS 189)",
+      "stale": false
+    },
     "incc": {
       "chave": "incc",
       "nome": "INCC-M (mensal)",
@@ -161,16 +171,6 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
-    },
-    "igpm": {
-      "chave": "igpm",
-      "nome": "IGP-M (mensal)",
-      "grupo": "Construção civil",
-      "valor": 0.43,
-      "variacao_pct": null,
-      "data": "12/2026",
-      "fonte": "Banco Central (SGS 189)",
-      "stale": true
     }
   }
 }
