@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-29T22:45:32+00:00",
+  "atualizado_em": "2026-12-29T23:00:42+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -95,8 +95,8 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.0918,
-      "variacao_pct": -1.8974453050390139,
+      "valor": 3.092,
+      "variacao_pct": -1.8910993218127412,
       "data": "29/12/2026 18:59",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
@@ -170,7 +170,7 @@
       "variacao_pct": null,
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
-      "stale": true
+      "stale": false
     }
   }
 }
