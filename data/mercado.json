@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-30T16:45:33+00:00",
+  "atualizado_em": "2026-12-30T17:00:52+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -107,7 +107,7 @@
       "grupo": "Energia e logística",
       "valor": 15.58,
       "variacao_pct": 1.168833674860216,
-      "data": "30/12/2026 13:34",
+      "data": "30/12/2026 13:50",
       "fonte": "Yahoo Finance (BDRY)",
       "stale": false
     },
@@ -115,9 +115,9 @@
       "chave": "vale3",
       "nome": "Vale ON (VALE3)",
       "grupo": "Mineração e metais",
-      "valor": 54.54,
-      "variacao_pct": -0.5470462285798052,
-      "data": "30/12/2026 13:30",
+      "valor": 54.59,
+      "variacao_pct": -0.45587190352348994,
+      "data": "30/12/2026 13:45",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
@@ -125,7 +125,7 @@
       "chave": "minerio_ferro",
       "nome": "Minério de ferro (DCE)",
       "grupo": "Mineração e metais",
-      "valor": 90.49365642474896,
+      "valor": 90.49501676112021,
       "variacao_pct": -0.8237232289950577,
       "data": "30/12/2026",
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
