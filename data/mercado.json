@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-30T19:00:40+00:00",
+  "atualizado_em": "2026-12-30T19:15:32+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -9,6 +9,16 @@
       "variacao_pct": -0.051059034808182586,
       "data": "30/12/2026",
       "fonte": "Banco Central (SGS 1)",
+      "stale": false
+    },
+    "euro": {
+      "chave": "euro",
+      "nome": "Euro",
+      "grupo": "Câmbio",
+      "valor": 6.0288,
+      "variacao_pct": -0.4261222871865917,
+      "data": "30/12/2026",
+      "fonte": "Banco Central (SGS 21619)",
       "stale": false
     },
     "brent": {
@@ -105,9 +115,9 @@
       "chave": "vale3",
       "nome": "Vale ON (VALE3)",
       "grupo": "Mineração e metais",
-      "valor": 54.65,
-      "variacao_pct": -0.34646271345592977,
-      "data": "30/12/2026 15:45",
+      "valor": 54.66,
+      "variacao_pct": -0.32822784844467195,
+      "data": "30/12/2026 16:00",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
@@ -161,16 +171,6 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
-    },
-    "euro": {
-      "chave": "euro",
-      "nome": "Euro",
-      "grupo": "Câmbio",
-      "valor": 6.0288,
-      "variacao_pct": -0.4261222871865917,
-      "data": "30/12/2026",
-      "fonte": "Banco Central (SGS 21619)",
-      "stale": true
     }
   }
 }
