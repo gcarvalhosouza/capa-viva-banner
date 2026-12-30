@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-30T19:30:40+00:00",
+  "atualizado_em": "2026-12-30T19:45:32+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -105,9 +105,9 @@
       "chave": "frete_maritimo",
       "nome": "Frete marítimo (ETF BDRY)",
       "grupo": "Energia e logística",
-      "valor": 15.498,
-      "variacao_pct": 0.6363661292030521,
-      "data": "30/12/2026 15:05",
+      "valor": 15.58,
+      "variacao_pct": 1.168833674860216,
+      "data": "30/12/2026 16:43",
       "fonte": "Yahoo Finance (BDRY)",
       "stale": false
     },
@@ -115,9 +115,9 @@
       "chave": "vale3",
       "nome": "Vale ON (VALE3)",
       "grupo": "Mineração e metais",
-      "valor": 54.71,
-      "variacao_pct": -0.23705352338835667,
-      "data": "30/12/2026 16:15",
+      "valor": 54.55,
+      "variacao_pct": -0.5288113635685474,
+      "data": "30/12/2026 16:30",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
