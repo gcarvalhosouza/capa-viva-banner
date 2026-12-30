@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-30T04:30:38+00:00",
+  "atualizado_em": "2026-12-30T04:45:54+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -25,9 +25,9 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 86.29,
-      "variacao_pct": -3.4463496161186145,
-      "data": "30/12/2026 01:16",
+      "valor": 86.07,
+      "variacao_pct": -3.6925172263220585,
+      "data": "30/12/2026 01:34",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -35,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 78.08,
-      "variacao_pct": -1.0769039679327668,
-      "data": "30/12/2026 01:20",
+      "valor": 77.93,
+      "variacao_pct": -1.266945776396,
+      "data": "30/12/2026 01:35",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.4395,
-      "variacao_pct": 1.1435518766131894,
-      "data": "30/12/2026 01:20",
+      "valor": 5.437,
+      "variacao_pct": 1.0970661923239196,
+      "data": "30/12/2026 01:35",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3557.8,
-      "variacao_pct": -0.17956206889488832,
-      "data": "30/12/2026 01:20",
+      "valor": 3558.4,
+      "variacao_pct": -0.16272799650221476,
+      "data": "30/12/2026 01:35",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -67,7 +67,7 @@
       "grupo": "Mineração e metais",
       "valor": 41.2,
       "variacao_pct": 0.16288765900485067,
-      "data": "30/12/2026 01:20",
+      "data": "30/12/2026 01:35",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -75,9 +75,9 @@
       "chave": "aluminio",
       "nome": "Alumínio (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 2570.25,
-      "variacao_pct": -3.735955056179775,
-      "data": "29/12/2026 23:41",
+      "valor": 2576.5,
+      "variacao_pct": -3.50187265917603,
+      "data": "30/12/2026 01:22",
       "fonte": "Yahoo Finance (ALI=F)",
       "stale": false
     },
@@ -95,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.077,
-      "variacao_pct": -0.05846313560703602,
-      "data": "30/12/2026 01:16",
+      "valor": 3.072,
+      "variacao_pct": -0.2208640729882366,
+      "data": "30/12/2026 01:33",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
