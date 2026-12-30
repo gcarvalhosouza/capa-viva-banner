@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-30T17:30:38+00:00",
+  "atualizado_em": "2026-12-30T17:45:30+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -117,7 +117,7 @@
       "grupo": "Mineração e metais",
       "valor": 54.6,
       "variacao_pct": -0.4376370385122321,
-      "data": "30/12/2026 14:15",
+      "data": "30/12/2026 14:30",
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
