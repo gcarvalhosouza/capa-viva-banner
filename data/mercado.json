@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-30T12:30:39+00:00",
+  "atualizado_em": "2026-12-30T12:45:32+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -25,9 +25,9 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 85.03,
-      "variacao_pct": -4.856218656374624,
-      "data": "30/12/2026 09:04",
+      "valor": 85.1,
+      "variacao_pct": -4.777892598582631,
+      "data": "30/12/2026 09:34",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -35,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 76.72,
-      "variacao_pct": -2.7999496979995113,
-      "data": "30/12/2026 09:04",
+      "valor": 76.75,
+      "variacao_pct": -2.761941336306861,
+      "data": "30/12/2026 09:35",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.5055,
-      "variacao_pct": 2.3707739418501514,
-      "data": "30/12/2026 09:20",
+      "valor": 5.5015,
+      "variacao_pct": 2.2963968469873133,
+      "data": "30/12/2026 09:35",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3544.2,
-      "variacao_pct": -0.5611343764622236,
-      "data": "30/12/2026 09:20",
+      "valor": 3547.9,
+      "variacao_pct": -0.4573242633740467,
+      "data": "30/12/2026 09:04",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 41.025,
-      "variacao_pct": -0.2625614997409327,
-      "data": "30/12/2026 09:20",
+      "valor": 41.035,
+      "variacao_pct": -0.2382501192411791,
+      "data": "30/12/2026 09:35",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -97,7 +97,7 @@
       "grupo": "Energia e logística",
       "valor": 3.08,
       "variacao_pct": 0.038977426821690093,
-      "data": "30/12/2026 09:20",
+      "data": "30/12/2026 09:35",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
