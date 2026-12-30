@@ -1,16 +1,6 @@
 {
-  "atualizado_em": "2026-12-30T23:15:37+00:00",
+  "atualizado_em": "2026-12-30T23:30:39+00:00",
   "indicadores": {
-    "dolar": {
-      "chave": "dolar",
-      "nome": "Dólar comercial",
-      "grupo": "Câmbio",
-      "valor": 5.6768,
-      "variacao_pct": -0.051059034808182586,
-      "data": "30/12/2026",
-      "fonte": "Banco Central (SGS 1)",
-      "stale": false
-    },
     "euro": {
       "chave": "euro",
       "nome": "Euro",
@@ -25,9 +15,9 @@
       "chave": "brent",
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
-      "valor": 85.44,
-      "variacao_pct": -4.397451746450055,
-      "data": "30/12/2026 18:59",
+      "valor": 85.46,
+      "variacao_pct": -4.375072872795202,
+      "data": "30/12/2026 20:00",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -35,9 +25,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 77.43,
-      "variacao_pct": -1.9004184712734795,
-      "data": "30/12/2026 18:59",
+      "valor": 77.42,
+      "variacao_pct": -1.9130879251710358,
+      "data": "30/12/2026 20:04",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +35,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 5.51,
-      "variacao_pct": 2.4544481735708565,
-      "data": "30/12/2026 18:59",
+      "valor": 5.509,
+      "variacao_pct": 2.435853899855155,
+      "data": "30/12/2026 20:04",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +45,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3537.0,
-      "variacao_pct": -0.763143245174332,
-      "data": "30/12/2026 18:59",
+      "valor": 3534.5,
+      "variacao_pct": -0.8332852134771491,
+      "data": "30/12/2026 20:04",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -67,7 +57,7 @@
       "grupo": "Mineração e metais",
       "valor": 40.65,
       "variacao_pct": -1.1742382684818748,
-      "data": "30/12/2026 18:59",
+      "data": "30/12/2026 20:04",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -95,9 +85,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.033,
-      "variacao_pct": -1.4875913845616329,
-      "data": "30/12/2026 18:59",
+      "valor": 3.034,
+      "variacao_pct": -1.4551111970853956,
+      "data": "30/12/2026 20:03",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
@@ -171,6 +161,16 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
+    },
+    "dolar": {
+      "chave": "dolar",
+      "nome": "Dólar comercial",
+      "grupo": "Câmbio",
+      "valor": 5.6768,
+      "variacao_pct": -0.051059034808182586,
+      "data": "30/12/2026",
+      "fonte": "Banco Central (SGS 1)",
+      "stale": true
     }
   }
 }
