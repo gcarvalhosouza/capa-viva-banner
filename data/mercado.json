@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-31T18:00:40+00:00",
+  "atualizado_em": "2026-12-31T18:15:48+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -105,9 +105,9 @@
       "chave": "frete_maritimo",
       "nome": "Frete marítimo (ETF BDRY)",
       "grupo": "Energia e logística",
-      "valor": 15.7,
-      "variacao_pct": 1.2903225806451568,
-      "data": "31/12/2026 14:56",
+      "valor": 15.647,
+      "variacao_pct": 0.9483870967741951,
+      "data": "31/12/2026 15:14",
       "fonte": "Yahoo Finance (BDRY)",
       "stale": false
     },
