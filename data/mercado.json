@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-31T16:20:11+00:00",
+  "atualizado_em": "2026-12-31T16:30:35+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -107,7 +107,7 @@
       "grupo": "Energia e logística",
       "valor": 15.57,
       "variacao_pct": 0.4516129032258083,
-      "data": "31/12/2026 13:15",
+      "data": "31/12/2026 13:29",
       "fonte": "Yahoo Finance (BDRY)",
       "stale": false
     },
@@ -131,16 +131,6 @@
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
       "stale": false,
       "detalhe": "DCE 606,50 CNY/t"
-    },
-    "ipca": {
-      "chave": "ipca",
-      "nome": "IPCA (mensal)",
-      "grupo": "Macroeconomia",
-      "valor": 0.36,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 433)",
-      "stale": false
     },
     "ipca_12m": {
       "chave": "ipca_12m",
@@ -171,6 +161,16 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
+    },
+    "ipca": {
+      "chave": "ipca",
+      "nome": "IPCA (mensal)",
+      "grupo": "Macroeconomia",
+      "valor": 0.36,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 433)",
+      "stale": true
     }
   }
 }
