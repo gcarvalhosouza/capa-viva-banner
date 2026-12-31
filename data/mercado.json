@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-31T09:30:56+00:00",
+  "atualizado_em": "2026-12-31T09:45:31+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -125,7 +125,7 @@
       "chave": "minerio_ferro",
       "nome": "Minério de ferro (DCE)",
       "grupo": "Mineração e metais",
-      "valor": 90.98273353235025,
+      "valor": 91.14681174013015,
       "variacao_pct": -0.08237232289950577,
       "data": "31/12/2026",
       "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
