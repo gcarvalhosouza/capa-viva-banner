@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-31T04:45:52+00:00",
+  "atualizado_em": "2026-12-31T05:00:48+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -26,7 +26,7 @@
       "nome": "Petróleo Brent",
       "grupo": "Energia e logística",
       "valor": 87.32,
-      "variacao_pct": 0.33321983772347824,
+      "variacao_pct": -2.2938376228934834,
       "data": "31/12/2026 01:04",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
@@ -86,7 +86,7 @@
       "nome": "Aço HRC (EUA)",
       "grupo": "Construção civil",
       "valor": 1488.0,
-      "variacao_pct": 4.714989444053484,
+      "variacao_pct": 1.8480492813141685,
       "data": "30/12/2026 17:39",
       "fonte": "Yahoo Finance (HRC=F)",
       "stale": false
