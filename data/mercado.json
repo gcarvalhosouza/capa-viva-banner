@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-31T17:45:30+00:00",
+  "atualizado_em": "2026-12-31T18:00:40+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -107,7 +107,7 @@
       "grupo": "Energia e logística",
       "valor": 15.7,
       "variacao_pct": 1.2903225806451568,
-      "data": "31/12/2026 14:33",
+      "data": "31/12/2026 14:56",
       "fonte": "Yahoo Finance (BDRY)",
       "stale": false
     },
