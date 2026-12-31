@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-31T21:15:28+00:00",
+  "atualizado_em": "2026-12-31T21:30:37+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -27,7 +27,7 @@
       "grupo": "Energia e logística",
       "valor": 90.16,
       "variacao_pct": 3.596462443531255,
-      "data": "31/12/2026 17:04",
+      "data": "31/12/2026 18:03",
       "fonte": "Yahoo Finance (BZ=F)",
       "stale": false
     },
@@ -35,9 +35,9 @@
       "chave": "wti",
       "nome": "Petróleo WTI",
       "grupo": "Energia e logística",
-      "valor": 80.7,
-      "variacao_pct": 5.683603136404504,
-      "data": "31/12/2026 17:04",
+      "valor": 80.63,
+      "variacao_pct": 5.591932105183326,
+      "data": "31/12/2026 18:04",
       "fonte": "Yahoo Finance (CL=F)",
       "stale": false
     },
@@ -45,9 +45,9 @@
       "chave": "cobre",
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 6.035,
-      "variacao_pct": 11.090660416625342,
-      "data": "31/12/2026 17:04",
+      "valor": 6.0215,
+      "variacao_pct": 10.842156039554174,
+      "data": "31/12/2026 18:04",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
     },
@@ -55,9 +55,9 @@
       "chave": "ouro",
       "nome": "Ouro (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 3587.8,
-      "variacao_pct": 1.5338436961131974,
-      "data": "31/12/2026 17:04",
+      "valor": 3584.8,
+      "variacao_pct": 1.448944445572939,
+      "data": "31/12/2026 18:04",
       "fonte": "Yahoo Finance (GC=F)",
       "stale": false
     },
@@ -65,9 +65,9 @@
       "chave": "prata",
       "nome": "Prata (COMEX)",
       "grupo": "Mineração e metais",
-      "valor": 42.665,
-      "variacao_pct": 5.936837271622766,
-      "data": "31/12/2026 17:04",
+      "valor": 42.475,
+      "variacao_pct": 5.46506886469418,
+      "data": "31/12/2026 18:04",
       "fonte": "Yahoo Finance (SI=F)",
       "stale": false
     },
@@ -95,9 +95,9 @@
       "chave": "diesel",
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
-      "valor": 3.1468,
-      "variacao_pct": 5.328688819951757,
-      "data": "31/12/2026 17:04",
+      "valor": 3.1441,
+      "variacao_pct": 5.238315278635543,
+      "data": "31/12/2026 18:04",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
     },
