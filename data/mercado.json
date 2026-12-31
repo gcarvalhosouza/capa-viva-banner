@@ -1,13 +1,13 @@
 {
-  "atualizado_em": "2026-12-31T16:00:42+00:00",
+  "atualizado_em": "2026-12-31T16:15:31+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
       "nome": "Dólar comercial",
       "grupo": "Câmbio",
       "valor": 5.6768,
-      "variacao_pct": -0.051059034808182586,
-      "data": "30/12/2026",
+      "variacao_pct": 0.0,
+      "data": "31/12/2026",
       "fonte": "Banco Central (SGS 1)",
       "stale": false
     },
@@ -15,9 +15,9 @@
       "chave": "euro",
       "nome": "Euro",
       "grupo": "Câmbio",
-      "valor": 6.0288,
-      "variacao_pct": -0.4261222871865917,
-      "data": "30/12/2026",
+      "valor": 6.0106,
+      "variacao_pct": -0.3018842887473496,
+      "data": "31/12/2026",
       "fonte": "Banco Central (SGS 21619)",
       "stale": false
     },
@@ -105,9 +105,9 @@
       "chave": "frete_maritimo",
       "nome": "Frete marítimo (ETF BDRY)",
       "grupo": "Energia e logística",
-      "valor": 15.7,
-      "variacao_pct": 1.2903225806451568,
-      "data": "31/12/2026 12:59",
+      "valor": 15.5,
+      "variacao_pct": 0.0,
+      "data": "31/12/2026 13:10",
       "fonte": "Yahoo Finance (BDRY)",
       "stale": false
     },
@@ -142,6 +142,16 @@
       "fonte": "Banco Central (SGS 433)",
       "stale": false
     },
+    "ipca_12m": {
+      "chave": "ipca_12m",
+      "nome": "IPCA 12 meses",
+      "grupo": "Macroeconomia",
+      "valor": 4.82,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 13522)",
+      "stale": false
+    },
     "igpm": {
       "chave": "igpm",
       "nome": "IGP-M (mensal)",
@@ -161,16 +171,6 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
-    },
-    "ipca_12m": {
-      "chave": "ipca_12m",
-      "nome": "IPCA 12 meses",
-      "grupo": "Macroeconomia",
-      "valor": 4.82,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 13522)",
-      "stale": true
     }
   }
 }
