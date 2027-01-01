@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2027-01-01T03:45:28+00:00",
+  "atualizado_em": "2027-01-01T04:00:42+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -9,16 +9,6 @@
       "variacao_pct": 0.0,
       "data": "31/12/2026",
       "fonte": "Banco Central (SGS 1)",
-      "stale": false
-    },
-    "euro": {
-      "chave": "euro",
-      "nome": "Euro",
-      "grupo": "Câmbio",
-      "valor": 6.0106,
-      "variacao_pct": -0.3018842887473496,
-      "data": "31/12/2026",
-      "fonte": "Banco Central (SGS 21619)",
       "stale": false
     },
     "brent": {
@@ -171,6 +161,16 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
+    },
+    "euro": {
+      "chave": "euro",
+      "nome": "Euro",
+      "grupo": "Câmbio",
+      "valor": 6.0106,
+      "variacao_pct": -0.3018842887473496,
+      "data": "31/12/2026",
+      "fonte": "Banco Central (SGS 21619)",
+      "stale": true
     }
   }
 }
