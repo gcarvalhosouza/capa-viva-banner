@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2027-01-01T14:30:38+00:00",
+  "atualizado_em": "2027-01-01T14:45:56+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -121,17 +121,6 @@
       "fonte": "Yahoo Finance (VALE3.SA)",
       "stale": false
     },
-    "minerio_ferro": {
-      "chave": "minerio_ferro",
-      "nome": "Minério de ferro (DCE)",
-      "grupo": "Mineração e metais",
-      "valor": 90.99774943735935,
-      "variacao_pct": -0.08237232289950577,
-      "data": "31/12/2026",
-      "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
-      "stale": false,
-      "detalhe": "DCE 606,50 CNY/t"
-    },
     "ipca": {
       "chave": "ipca",
       "nome": "IPCA (mensal)",
@@ -171,6 +160,17 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
+    },
+    "minerio_ferro": {
+      "chave": "minerio_ferro",
+      "nome": "Minério de ferro (DCE)",
+      "grupo": "Mineração e metais",
+      "valor": 90.99774943735935,
+      "variacao_pct": -0.08237232289950577,
+      "data": "31/12/2026",
+      "fonte": "DCE via Sina (convertido por USD/CNY Yahoo)",
+      "stale": true,
+      "detalhe": "DCE 606,50 CNY/t"
     }
   }
 }
