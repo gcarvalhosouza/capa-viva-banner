@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2027-01-01T04:45:26+00:00",
+  "atualizado_em": "2027-01-01T05:00:33+00:00",
   "indicadores": {
     "dolar": {
       "chave": "dolar",
@@ -46,7 +46,7 @@
       "nome": "Cobre (COMEX)",
       "grupo": "Mineração e metais",
       "valor": 6.026,
-      "variacao_pct": 10.92499083191123,
+      "variacao_pct": 0.7439580392877424,
       "data": "31/12/2026 18:59",
       "fonte": "Yahoo Finance (HG=F)",
       "stale": false
@@ -76,7 +76,7 @@
       "nome": "Alumínio (COMEX)",
       "grupo": "Mineração e metais",
       "valor": 2547.75,
-      "variacao_pct": -3.173396674584323,
+      "variacao_pct": -2.310199386503067,
       "data": "31/12/2026 13:15",
       "fonte": "Yahoo Finance (ALI=F)",
       "stale": false
@@ -86,7 +86,7 @@
       "nome": "Aço HRC (EUA)",
       "grupo": "Construção civil",
       "valor": 1487.0,
-      "variacao_pct": 1.7796030116358659,
+      "variacao_pct": 1.6404647983595353,
       "data": "31/12/2026 18:26",
       "fonte": "Yahoo Finance (HRC=F)",
       "stale": false
@@ -96,7 +96,7 @@
       "nome": "Diesel (NY Harbor ULSD)",
       "grupo": "Energia e logística",
       "valor": 3.1444,
-      "variacao_pct": 5.24835678322624,
+      "variacao_pct": 0.5050220056714174,
       "data": "31/12/2026 18:59",
       "fonte": "Yahoo Finance (HO=F)",
       "stale": false
@@ -142,6 +142,16 @@
       "fonte": "Banco Central (SGS 433)",
       "stale": false
     },
+    "ipca_12m": {
+      "chave": "ipca_12m",
+      "nome": "IPCA 12 meses",
+      "grupo": "Macroeconomia",
+      "valor": 4.82,
+      "variacao_pct": null,
+      "data": "11/2026",
+      "fonte": "Banco Central (SGS 13522)",
+      "stale": false
+    },
     "igpm": {
       "chave": "igpm",
       "nome": "IGP-M (mensal)",
@@ -161,16 +171,6 @@
       "data": "11/2026",
       "fonte": "Banco Central (SGS 192)",
       "stale": false
-    },
-    "ipca_12m": {
-      "chave": "ipca_12m",
-      "nome": "IPCA 12 meses",
-      "grupo": "Macroeconomia",
-      "valor": 4.82,
-      "variacao_pct": null,
-      "data": "11/2026",
-      "fonte": "Banco Central (SGS 13522)",
-      "stale": true
     }
   }
 }
